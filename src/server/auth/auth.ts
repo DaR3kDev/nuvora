@@ -24,6 +24,8 @@ function createAuth() {
       provider: 'sqlite',
       schema: { user: users, session: sessions, account: credentials, verification: verifications },
     }),
+    // Expo Hosting writes this header itself. Password attempts are limited by address.
+    advanced: { ipAddress: { ipAddressHeaders: ['x-real-ip'] } },
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     plugins: [expo()],
     databaseHooks: { user: { create: { after: (user) => setUpUser(user.id) } } },
