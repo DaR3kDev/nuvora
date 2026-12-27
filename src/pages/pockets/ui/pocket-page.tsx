@@ -1,5 +1,5 @@
 import IconPencil from '@tabler/icons-react-native/IconPencil';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useLayoutEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
@@ -10,21 +10,33 @@ import {
   usePocketMovements,
 } from '~/entities/pocket';
 import { formatDate, formatMoney, formatPercent } from '~/shared/lib';
+import type { ScreenProps } from '~/shared/navigation';
 import { Spacing } from '~/shared/theme';
 import { Button, FormScreen, Icon, LoadStatus, Section, StaleNotice, Text } from '~/shared/ui';
 
 import { MovementHistory } from './movement-history';
 import { StatusActions } from './status-actions';
 
-export function PocketPage() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+export function PocketPage({ route, navigation }: ScreenProps<'Pocket'>) {
+  const { id } = route.params;
   const pocket = usePocket(id);
   const movements = usePocketMovements(id);
+  const name = pocket.data?.name;
+  const editable = pocket.data !== undefined && pocket.data.status !== 'archived';
+
+  useLayoutEffect(() => {
+    if (!name) return;
+    navigation.setOptions({
+      title: name,
+      headerRight: editable
+        ? () => <EditButton onPress={() => navigation.navigate('PocketEditor', { id })} />
+        : undefined,
+    });
+  }, [navigation, id, name, editable]);
 
   if (!pocket.data || !movements.data) {
     return (
       <FormScreen>
-        <Stack.Screen options={{ title: 'Cajita' }} />
         <LoadStatus
           error={(pocket.error ?? movements.error)?.message}
           onRetry={() => {
@@ -36,20 +48,13 @@ export function PocketPage() {
     );
   }
 
-  const { name, description, status, accountName, balance, goalAmount, deadline } = pocket.data;
+  const { description, status, accountName, balance, goalAmount, deadline } = pocket.data;
   const { autoAmount, autoDay, incomePercent } = pocket.data;
-  const move = (type: PocketMovementType) =>
-    router.push({ pathname: '/pocket/move/[id]', params: { id, type } });
+  const move = (type: PocketMovementType) => navigation.navigate('PocketMove', { id, type });
   const receives = status === 'active' || status === 'paused';
 
   return (
     <FormScreen>
-      <Stack.Screen
-        options={{
-          title: name,
-          headerRight: () => status !== 'archived' && <EditButton id={id} />,
-        }}
-      />
       <StaleNotice queries={[pocket, movements]} />
       <View className="gap-4">
         <View>
@@ -91,12 +96,12 @@ export function PocketPage() {
   );
 }
 
-function EditButton({ id }: { id: string }) {
+function EditButton({ onPress }: { onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Editar cajita"
-      onPress={() => router.push({ pathname: '/pocket/edit/[id]', params: { id } })}
+      onPress={onPress}
       className="size-12 items-center justify-center rounded-full active:bg-secondary"
     >
       <Icon icon={IconPencil} size={22} />

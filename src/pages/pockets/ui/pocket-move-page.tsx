@@ -1,23 +1,14 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
-
 import { useAccounts } from '~/entities/account';
-import { type PocketMovementType, usePockets } from '~/entities/pocket';
+import { usePockets } from '~/entities/pocket';
 import { MoveForm } from '~/features/move-pocket-money';
-import { useClose } from '~/shared/lib';
+import type { ScreenProps } from '~/shared/navigation';
 import { EmptyState, FormScreen, LoadStatus } from '~/shared/ui';
 
-const titles: Record<PocketMovementType, string> = {
-  deposit: 'Aportar',
-  withdrawal: 'Retirar',
-  transfer: 'Trasladar',
-};
-
-export function PocketMovePage() {
-  const params = useLocalSearchParams<{ id: string; type?: string }>();
+export function PocketMovePage({ route, navigation }: ScreenProps<'PocketMove'>) {
+  const { params } = route;
   const type = params.type === 'withdrawal' || params.type === 'transfer' ? params.type : 'deposit';
   const pockets = usePockets();
   const accounts = useAccounts();
-  const close = useClose({ pathname: '/pocket/[id]', params: { id: params.id } });
 
   function content() {
     if (!pockets.data || !accounts.data) {
@@ -56,15 +47,10 @@ export function PocketMovePage() {
         pocket={pocket}
         available={account.balance - account.reserved}
         targets={targets}
-        onDone={close}
+        onDone={navigation.goBack}
       />
     );
   }
 
-  return (
-    <FormScreen>
-      <Stack.Screen options={{ title: titles[type] }} />
-      {content()}
-    </FormScreen>
-  );
+  return <FormScreen>{content()}</FormScreen>;
 }

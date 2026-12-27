@@ -26,6 +26,8 @@ const titles: Record<WidgetTopic, string> = {
 };
 
 const TOP_CATEGORIES = 3;
+/** Every line makes the widget heavier to send to the home screen, and few of them fit. */
+const MAX_LINES = 6;
 const pocketsUrl = 'nuvora://pockets';
 const pocketUrl = ({ id }: Pocket) => `nuvora://pocket/${encodeURIComponent(id)}`;
 
@@ -39,6 +41,16 @@ export const signedOut = (topic: WidgetTopic) =>
 export const turnedOff = (topic: WidgetTopic) =>
   message(topic, 'Toca para elegir qué muestra.', 'nuvora://widgets');
 
+type Line = WidgetContent['lines'][number];
+
+/** The first lines, and how many were left out. */
+function fit(lines: Line[], url: string): Line[] {
+  if (lines.length <= MAX_LINES) return lines;
+  const shown = lines.slice(0, MAX_LINES - 1);
+  const rest = { name: `${lines.length - shown.length} más`, detail: 'Toca para ver todo' };
+  return [...shown, { ...rest, percent: null, url }];
+}
+
 const updated = (time: number) => `Al ${formatMoment(time)}`;
 
 /** What is free, and then what each pocket holds. */
@@ -51,15 +63,18 @@ export function balanceContent(
     title: titles.balance,
     amount: formatMoney(balance - reserved),
     note: updated(time),
-    lines: pockets
-      .filter(({ status }) => status !== 'archived')
-      .sort((a, b) => b.balance - a.balance)
-      .map((pocket) => ({
-        name: pocket.name,
-        detail: formatMoney(pocket.balance),
-        percent: null,
-        url: pocketUrl(pocket),
-      })),
+    lines: fit(
+      pockets
+        .filter(({ status }) => status !== 'archived')
+        .sort((a, b) => b.balance - a.balance)
+        .map((pocket) => ({
+          name: pocket.name,
+          detail: formatMoney(pocket.balance),
+          percent: null,
+          url: pocketUrl(pocket),
+        })),
+      pocketsUrl,
+    ),
     url: 'nuvora://',
   };
 }
@@ -79,15 +94,18 @@ export function salaryContent(
     title: `Reparto de ${formatMonth(month).toLowerCase()}`,
     amount: null,
     note: updated(time),
-    lines: parts.map((part) => {
-      const { percent, text } = partProgress(part);
-      return {
-        name: `${part.name}: ${formatMoney(part.assigned)} al mes`,
-        detail: text,
-        percent,
-        url,
-      };
-    }),
+    lines: fit(
+      parts.map((part) => {
+        const { percent, text } = partProgress(part);
+        return {
+          name: `${part.name}: ${formatMoney(part.assigned)} al mes`,
+          detail: text,
+          percent,
+          url,
+        };
+      }),
+      url,
+    ),
     url,
   };
 }
@@ -121,7 +139,13 @@ export function goalsContent(pockets: Pocket[], time: number): WidgetContent {
     return [{ name, detail, percent, url: pocketUrl(pocket) }];
   });
   if (lines.length === 0) return message('goals', 'Aún no tienes cajitas con meta.', pocketsUrl);
-  return { title: titles.goals, amount: null, note: updated(time), lines, url: pocketsUrl };
+  return {
+    title: titles.goals,
+    amount: null,
+    note: updated(time),
+    lines: fit(lines, pocketsUrl),
+    url: pocketsUrl,
+  };
 }
 
 export function favoritesContent(
@@ -140,5 +164,11 @@ export function favoritesContent(
   if (lines.length === 0) {
     return message('favorites', 'Toca para elegir tus cajitas.', 'nuvora://widgets');
   }
-  return { title: titles.favorites, amount: null, note: updated(time), lines, url: pocketsUrl };
+  return {
+    title: titles.favorites,
+    amount: null,
+    note: updated(time),
+    lines: fit(lines, pocketsUrl),
+    url: pocketsUrl,
+  };
 }

@@ -1,21 +1,18 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
-
 import { useAccounts } from '~/entities/account';
 import { useCategories } from '~/entities/category';
 import { useTransaction } from '~/entities/transaction';
 import { TransactionForm } from '~/features/save-transaction';
-import { useClose } from '~/shared/lib';
+import type { ScreenProps } from '~/shared/navigation';
 import { Button, EmptyState, FormScreen, LoadStatus } from '~/shared/ui';
 
-export function TransactionEditorPage() {
-  const params = useLocalSearchParams<{ id: string; type?: string }>();
+export function TransactionEditorPage({ route, navigation }: ScreenProps<'Transaction'>) {
+  const { params } = route;
   // Chosen by the shortcuts on the home screen.
   const initialType = params.type === 'income' ? 'income' : 'expense';
   const id = params.id === 'new' ? null : params.id;
   const transaction = useTransaction(id);
   const accounts = useAccounts();
   const categories = useCategories();
-  const close = useClose('/transactions');
 
   function content() {
     if (!accounts.data || !categories.data || (id && !transaction.data)) {
@@ -39,7 +36,7 @@ export function TransactionEditorPage() {
           />
           <Button
             label="Crear cuenta"
-            onPress={() => router.push({ pathname: '/account/[id]', params: { id: 'new' } })}
+            onPress={() => navigation.navigate('Account', { id: 'new' })}
           />
         </>
       );
@@ -52,15 +49,10 @@ export function TransactionEditorPage() {
         transaction={transaction.data}
         accounts={accounts.data}
         categories={categories.data}
-        onDone={close}
+        onDone={navigation.goBack}
       />
     );
   }
 
-  return (
-    <FormScreen>
-      <Stack.Screen options={{ title: id ? 'Editar movimiento' : 'Nuevo movimiento' }} />
-      {content()}
-    </FormScreen>
-  );
+  return <FormScreen>{content()}</FormScreen>;
 }

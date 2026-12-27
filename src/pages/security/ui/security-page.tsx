@@ -1,4 +1,3 @@
-import { Stack } from 'expo-router';
 import { useState } from 'react';
 
 import { canLock, useLock } from '~/entities/app-lock';
@@ -56,10 +55,5 @@ export function SecurityPage() {
     );
   }
 
-  return (
-    <FormScreen>
-      <Stack.Screen options={{ title: 'Bloqueo de la app' }} />
-      {content()}
-    </FormScreen>
-  );
+  return <FormScreen>{content()}</FormScreen>;
 }

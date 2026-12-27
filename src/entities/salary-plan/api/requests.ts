@@ -15,10 +15,10 @@ export const useSalaryMonth = (month: string | null) =>
 
 export async function saveSalaryPlan(plan: SalaryPlan) {
   await request(path, { method: 'PUT', body: plan });
-  await refreshAll();
+  refreshAll();
 }
 
 export async function deleteSalaryPlan() {
   await request(path, { method: 'DELETE' });
-  await refreshAll();
+  refreshAll();
 }

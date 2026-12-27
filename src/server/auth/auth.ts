@@ -26,6 +26,8 @@ function createAuth() {
     }),
     // Expo Hosting writes this header itself. Password attempts are limited by address.
     advanced: { ipAddress: { ipAddressHeaders: ['x-real-ip'] } },
+    // For five minutes the signed cookie is enough: requests do not look the session up each time.
+    session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     plugins: [expo()],
     databaseHooks: { user: { create: { after: (user) => setUpUser(user.id) } } },

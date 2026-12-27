@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { queryClient, refreshAll, request, saveRecord } from '~/shared/api';
+import { fromList, queryClient, refreshAll, request, saveRecord } from '~/shared/api';
 
 import type { PocketMovement, PocketMovementInput } from '../model/movement';
 import type { Pocket, PocketInput, PocketStatus } from '../model/pocket';
@@ -18,6 +18,7 @@ export const usePocket = (id: string | null) =>
     queryKey: ['pockets', 'detail', id],
     queryFn: ({ signal }) => request<Pocket>(`${path}/${encodeURIComponent(id ?? '')}`, { signal }),
     enabled: id !== null,
+    ...fromList<Pocket>(['pockets', 'list'], id),
   });
 
 export const savePocket = (id: string, isNew: boolean, input: PocketInput) =>
@@ -38,7 +39,7 @@ export const usePocketMovements = (id: string) =>
 /** `id` identifies the operation: sending it again does not move the money twice. */
 export const movePocketMoney = async (id: string, input: PocketMovementInput) => {
   await request('/api/pocket-movements', { method: 'POST', body: { ...input, id } });
-  await refreshAll();
+  refreshAll();
 };
 
 const scheduleKey = 'pocket-schedule';

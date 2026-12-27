@@ -1,4 +1,3 @@
-import { router, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import {
@@ -7,8 +6,9 @@ import {
   type SalaryMonth,
   useSalaryMonth,
 } from '~/entities/salary-plan';
-import { useMonthStore } from '~/features/select-month';
+import { useMonth } from '~/features/select-month';
 import { formatMoney } from '~/shared/lib';
+import { useAppNavigation } from '~/shared/navigation';
 import { Spacing } from '~/shared/theme';
 import {
   Button,
@@ -23,10 +23,10 @@ import {
   Text,
 } from '~/shared/ui';
 
-const edit = () => router.push('/salary/edit');
-
 export function SalaryPage() {
-  const { month, setMonth } = useMonthStore();
+  const navigation = useAppNavigation();
+  const edit = () => navigation.navigate('SalaryEditor');
+  const { month, setMonth } = useMonth();
   const salary = useSalaryMonth(month);
   const { data, error, refetch } = salary;
 
@@ -64,7 +64,6 @@ export function SalaryPage() {
 
   return (
     <FormScreen>
-      <Stack.Screen options={{ title: 'Reparto del salario' }} />
       <StaleNotice queries={[salary]} />
       {content()}
     </FormScreen>
@@ -97,6 +96,7 @@ function Line({ name, amount }: { name: string; amount: number }) {
 }
 
 function Unassigned({ data: { unassigned } }: { data: SalaryMonth }) {
+  const navigation = useAppNavigation();
   if (unassigned.used === 0) return null;
   return (
     <Section title="Sin clasificar">
@@ -110,14 +110,14 @@ function Unassigned({ data: { unassigned } }: { data: SalaryMonth }) {
             key={id}
             title={name}
             trailing={<Text variant="amount">{formatMoney(total)}</Text>}
-            onPress={() => router.push({ pathname: '/category/[id]', params: { id } })}
+            onPress={() => navigation.navigate('Category', { id })}
           />
         ))}
         {unassigned.pocketed > 0 && (
           <ListRow
             title="Pasado a cajitas"
             trailing={<Text variant="amount">{formatMoney(unassigned.pocketed)}</Text>}
-            onPress={edit}
+            onPress={() => navigation.navigate('SalaryEditor')}
           />
         )}
       </List>

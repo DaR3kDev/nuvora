@@ -1,8 +1,8 @@
-import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import type { Pocket } from '~/entities/pocket';
 import { formatMoney } from '~/shared/lib';
+import { type AppNavigation, useAppNavigation } from '~/shared/navigation';
 import { Text } from '~/shared/ui';
 
 /** How strong the violet of each pocket is, from the fullest one. Their count is the row limit. */
@@ -18,7 +18,7 @@ type Props = {
 
 type Part = { key: string; label: string; amount: number; onPress?: () => void };
 
-function toParts(pockets: Pocket[]): Part[] {
+function toParts(pockets: Pocket[], navigation: AppNavigation): Part[] {
   const own = pockets
     .filter(({ status }) => status !== 'archived')
     .sort((a, b) => b.balance - a.balance);
@@ -29,14 +29,14 @@ function toParts(pockets: Pocket[]): Part[] {
     key: id,
     label: name,
     amount: balance,
-    onPress: () => router.push({ pathname: '/pocket/[id]', params: { id } }),
+    onPress: () => navigation.navigate('Pocket', { id }),
   }));
   if (rest.length > 0) {
     parts.push({
       key: 'rest',
       label: `Otras ${rest.length} cajitas`,
       amount: rest.reduce((sum, { balance }) => sum + balance, 0),
-      onPress: () => router.navigate('/pockets'),
+      onPress: () => navigation.navigate('Tabs', { screen: 'Pockets' }),
     });
   }
   return parts;
@@ -44,9 +44,10 @@ function toParts(pockets: Pocket[]): Part[] {
 
 /** What is free to spend, and a bar where each block is the money of one pocket. */
 export function Balance({ balance, reserved, pockets }: Props) {
+  const navigation = useAppNavigation();
   const available = balance - reserved;
   const parts = pockets
-    ? toParts(pockets)
+    ? toParts(pockets, navigation)
     : [{ key: 'reserved', label: 'En cajitas', amount: reserved }];
   const split = reserved > 0 || (pockets !== undefined && parts.length > 0);
 

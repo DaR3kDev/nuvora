@@ -1,49 +1,89 @@
-import { useScrollToTop } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
-import { type ComponentRef, type ReactNode, useRef } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { useHeaderHeight } from '@react-navigation/elements';
+import { useScrollToTop } from '@react-navigation/native';
+import { type ComponentRef, type ReactElement, type ReactNode, useRef } from 'react';
+import { FlatList, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaxContentWidth, Spacing, TabBar, useTheme } from '../theme';
 import { Text } from './text';
 
-/** Scrollable tab screen with a title and an optional action next to it. */
-export function TabScreen({
-  title,
-  leading,
-  action,
-  children,
-}: {
+type TabProps = {
   title: string;
   leading?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
-}) {
+};
+
+function TabHeader({ title, leading, action }: Omit<TabProps, 'children'>) {
+  return (
+    <View style={styles.header}>
+      {leading}
+      <Text variant="title" accessibilityRole="header" style={styles.title}>
+        {title}
+      </Text>
+      {action}
+    </View>
+  );
+}
+
+/** The insets of a tab. The top one stays out of the scroll: content never goes under the clock. */
+function useTabStyles() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  return {
+    screen: [styles.fill, { backgroundColor: theme.background, paddingTop: insets.top }],
+    bottom: { paddingBottom: TabBar.bottom(insets.bottom) + TabBar.height + Spacing.four },
+  };
+}
+
+/** Scrollable tab screen with a title and an optional action next to it. */
+export function TabScreen({ children, ...header }: TabProps) {
+  const { screen, bottom } = useTabStyles();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // Pressing the tab that is already open goes back to the top.
   useScrollToTop(scroll);
   return (
-    // The inset stays out of the scroll, so content never slides under the clock.
-    <View style={[styles.fill, { backgroundColor: theme.background, paddingTop: insets.top }]}>
+    <View style={screen}>
       <ScrollView
         ref={scroll}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={[
-          styles.content,
-          styles.tabContent,
-          { paddingBottom: TabBar.bottom(insets.bottom) + TabBar.height + Spacing.four },
-        ]}
+        contentContainerStyle={[styles.content, styles.tabContent, bottom]}
       >
-        <View style={styles.header}>
-          {leading}
-          <Text variant="title" accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
-          {action}
-        </View>
+        <TabHeader {...header} />
         {children}
       </ScrollView>
+    </View>
+  );
+}
+
+type TabListProps<T> = TabProps & { items: T[]; renderItem: (item: T) => ReactElement };
+
+/** Like `TabScreen`, with a long list after its children. Draws only what is near the screen. */
+export function TabListScreen<T extends { key: string }>({
+  items,
+  renderItem,
+  children,
+  ...header
+}: TabListProps<T>) {
+  const { screen, bottom } = useTabStyles();
+  const scroll = useRef<FlatList<T>>(null);
+  useScrollToTop(scroll);
+  return (
+    <View style={screen}>
+      <FlatList
+        ref={scroll}
+        data={items}
+        renderItem={({ item }) => renderItem(item)}
+        ListHeaderComponent={
+          <View style={[styles.tabContent, styles.listHeader]}>
+            <TabHeader {...header} />
+            {children}
+          </View>
+        }
+        initialNumToRender={6}
+        windowSize={7}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={[styles.content, styles.list, bottom]}
+      />
     </View>
   );
 }
@@ -84,6 +124,9 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
   },
   tabContent: { gap: 40 },
+  list: { gap: Spacing.four },
+  // Together with the gap of the list, as far as the sections of the other tabs.
+  listHeader: { marginBottom: Spacing.three },
   formContent: { gap: 28 },
   // As tall as a button, so the title sits at the same height on every tab.
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },

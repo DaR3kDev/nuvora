@@ -1,1 +1,1 @@
-export { useMonthStore } from './model/month-store';
+export { useMonth } from './model/use-month';

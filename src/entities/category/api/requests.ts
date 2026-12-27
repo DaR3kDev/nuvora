@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { deleteRecord, request, saveRecord } from '~/shared/api';
+import { deleteRecord, fromList, request, saveRecord } from '~/shared/api';
 
 import type { Category, CategoryInput } from '../model/category';
 
@@ -17,6 +17,7 @@ export const useCategory = (id: string | null) =>
     queryFn: ({ signal }) =>
       request<Category>(`${path}/${encodeURIComponent(id ?? '')}`, { signal }),
     enabled: id !== null,
+    ...fromList<Category>(['categories', 'list'], id),
   });
 
 export const saveCategory = (id: string, isNew: boolean, input: CategoryInput) =>

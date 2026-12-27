@@ -33,6 +33,11 @@ export function today(offset = 0) {
   return toDay(date);
 }
 
+function dayBefore(day: string) {
+  const [year, month, date] = day.split('-').map(Number);
+  return toDay(new Date(year, month - 1, date - 1));
+}
+
 export function isDay(value: string) {
   const match = /^(20\d{2})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return false;
@@ -61,10 +66,10 @@ export function formatDate(day: string) {
   return `${date} de ${months[month - 1]} de ${year}`;
 }
 
-/** "2026-12-26" → "Hoy", "Ayer" or "vie 25 de diciembre" */
-export function formatDay(day: string) {
-  if (day === today()) return 'Hoy';
-  if (day === today(-1)) return 'Ayer';
+/** "2026-12-26" → "Hoy", "Ayer" or "vie 25 de diciembre", seen from `now`. */
+export function formatDay(day: string, now: string) {
+  if (day === now) return 'Hoy';
+  if (day === dayBefore(now)) return 'Ayer';
   const [year, month, date] = day.split('-').map(Number);
   const weekday = weekdays[new Date(year, month - 1, date).getDay()];
   return `${weekday} ${date} de ${months[month - 1]}`;

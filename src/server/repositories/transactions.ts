@@ -46,20 +46,22 @@ function toTransaction({ account, category, ...row }: Row): Transaction {
 
 /** The account and category must belong to the user, and the category must match the type. */
 async function checkReferences(tx: Tx, userId: string, input: TransactionInput) {
-  const [account] = await tx
-    .select({ id: accounts.id })
-    .from(accounts)
-    .where(and(eq(accounts.id, input.accountId), eq(accounts.userId, userId)));
-  const [category] = await tx
-    .select({ id: categories.id })
-    .from(categories)
-    .where(
-      and(
-        eq(categories.id, input.categoryId),
-        eq(categories.userId, userId),
-        eq(categories.type, input.type),
+  const [[account], [category]] = await Promise.all([
+    tx
+      .select({ id: accounts.id })
+      .from(accounts)
+      .where(and(eq(accounts.id, input.accountId), eq(accounts.userId, userId))),
+    tx
+      .select({ id: categories.id })
+      .from(categories)
+      .where(
+        and(
+          eq(categories.id, input.categoryId),
+          eq(categories.userId, userId),
+          eq(categories.type, input.type),
+        ),
       ),
-    );
+  ]);
   if (!account || !category) {
     throw new HttpError(400, 'Elige una cuenta y una categoría del mismo tipo que el movimiento.');
   }
