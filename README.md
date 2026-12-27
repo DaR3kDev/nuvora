@@ -2,8 +2,9 @@
 
 Aplicación de finanzas personales para Android, iOS y web, hecha con Expo y Turso.
 
-**Hecho:** inicio de sesión, cuentas, categorías, ingresos y gastos, resumen mensual,
-cajitas de ahorro, reparto del salario, bloqueo de la app y widgets de Android.
+**Hecho:** inicio de sesión, cuentas, categorías, ingresos y gastos, transferencias entre cuentas,
+búsqueda, movimientos que se repiten, recordatorios, resumen y comparación de meses, cajitas de
+ahorro, reparto del salario, descarga de datos, bloqueo de la app y widgets de Android.
 
 ## Empezar
 
@@ -27,6 +28,19 @@ los datos de ese usuario.
 - **Reintentos:** la app elige el id de cada operación, y repetirla no la duplica.
 - **Aportes automáticos:** el porcentaje de un ingreso se aparta en la misma transacción que lo
   guarda. El aporte mensual se hace cuando el usuario abre la app; no hay una tarea en segundo plano.
+
+- **Transferencias:** viven en su propia tabla, así que no cuentan como ingreso ni como gasto. No
+  pueden sacar de una cuenta lo que apartan sus cajitas.
+- **Movimientos que se repiten:** también se registran al abrir la app, con la fecha que les toca. El
+  id sale de la regla y la fecha: dos teléfonos a la vez no los duplican, y uno que se borra no vuelve.
+- **Eliminar la cuenta:** borra al usuario y todo lo que registró. Una tabla nueva con datos del usuario
+  debe agregarse a `server/auth/delete-user-data.ts`.
+
+## Recordatorios
+
+Se activan en Perfil › Recordatorios, solo en Android y iOS: uno el día antes de cada pago que se repite
+y otro diario para anotar los gastos. Los programa el propio teléfono, sin servidor, y nunca muestran
+valores porque pueden aparecer en la pantalla bloqueada. Se cancelan al cerrar sesión.
 
 ## Navegación y velocidad
 
@@ -105,7 +119,8 @@ viven en el entorno `production` de Expo, nunca en la app.
    `bunx eas-cli env:create production --name BETTER_AUTH_URL --value https://nuvora.expo.app --visibility plaintext`.
 2. `bun run db:migrate` si hay migraciones nuevas.
 3. `bunx expo export --platform web`
-4. `bunx eas-cli deploy --prod --environment production`
+4. `bunx eas-cli deploy --prod --environment production --no-source-maps`. Con los mapas de depuración del
+   servidor se pasa del máximo de Expo (60 MB).
 5. `bunx eas-cli build --profile preview --platform android` crea un APK para instalar. Con
    `--profile production` crea el paquete para Google Play.
 6. `bunx eas-cli submit --profile production --platform android` lo sube a Google Play como borrador de
@@ -166,7 +181,10 @@ de la app solo usa lo que hay en `model`, para no cargar componentes en el servi
 ```bash
 bunx tsc --noEmit
 bun run lint
+bun run test
 bunx steiger ./src
 ```
+
+`bun run test` prueba las reglas del dinero con una base de datos temporal, sin tocar la de tu `.env`.
 
 Steiger sugiere fusionar con su página los `features` que usa una sola. Se dejan aparte a propósito.

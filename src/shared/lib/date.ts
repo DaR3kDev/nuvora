@@ -44,6 +44,9 @@ export function isDay(value: string) {
   return toDay(new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))) === value;
 }
 
+/** The month of a moment, in the device's time zone. */
+export const monthOf = (moment: Date) => toDay(moment).slice(0, 7);
+
 export function currentMonth() {
   return today().slice(0, 7);
 }

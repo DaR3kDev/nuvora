@@ -2,7 +2,7 @@ import { and, eq, notExists, or, sql } from 'drizzle-orm';
 import { type Category, categorySchema } from '~/entities/category/model/category';
 
 import { getDb } from '../db/client';
-import { categories, transactions } from '../db/schema';
+import { categories, recurring, transactions } from '../db/schema';
 import { HttpError } from '../http/route';
 import { checkSameRecord, parse, parseNewId } from '../http/validate';
 import { checkSalaryPart } from './salary-plan';
@@ -13,7 +13,10 @@ const owned = (userId: string, id: string) =>
   and(eq(categories.id, id), eq(categories.userId, userId));
 
 const unused = (id: string) =>
-  notExists(getDb().select().from(transactions).where(eq(transactions.categoryId, id)));
+  and(
+    notExists(getDb().select().from(transactions).where(eq(transactions.categoryId, id))),
+    notExists(getDb().select().from(recurring).where(eq(recurring.categoryId, id))),
+  );
 
 const columns = {
   id: categories.id,

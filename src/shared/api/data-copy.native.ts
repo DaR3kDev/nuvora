@@ -8,7 +8,7 @@ import { queryClient } from './query-client';
 const VERSION = 1;
 
 /** What the tabs show. The rest is asked for when it opens. */
-const topics = ['accounts', 'categories', 'pockets', 'summary', 'transactions'];
+const topics = ['accounts', 'categories', 'pockets', 'summary', 'transactions', 'transfers'];
 
 type Copy = { version: number; userId: string; state: DehydratedState };
 
@@ -33,7 +33,8 @@ function save(userId: string) {
       state.status === 'success' &&
       topics.includes(queryKey[0] as string) &&
       queryKey[1] !== 'detail' &&
-      queryKey[1] !== 'movements',
+      queryKey[1] !== 'movements' &&
+      queryKey[1] !== 'search',
   });
   try {
     file().writeSync(JSON.stringify({ version: VERSION, userId, state } satisfies Copy));

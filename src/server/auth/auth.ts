@@ -4,6 +4,7 @@ import { betterAuth } from 'better-auth';
 
 import { getDb } from '../db/client';
 import { credentials, sessions, users, verifications } from '../db/schema';
+import { deleteUserData } from './delete-user-data';
 import { setUpUser } from './set-up-user';
 
 const development = process.env.NODE_ENV !== 'production';
@@ -29,6 +30,9 @@ function createAuth() {
     // For five minutes the signed cookie is enough: requests do not look the session up each time.
     session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
+    user: {
+      deleteUser: { enabled: true, beforeDelete: (user) => deleteUserData(user.id) },
+    },
     plugins: [expo()],
     databaseHooks: { user: { create: { after: (user) => setUpUser(user.id) } } },
   });

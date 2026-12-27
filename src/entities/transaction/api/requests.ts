@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   deleteRecord,
   fromList,
@@ -8,7 +8,7 @@ import {
   saveRecord,
 } from '~/shared/api';
 
-import type { Transaction, TransactionInput } from '../model/transaction';
+import type { Transaction, TransactionInput, TransactionSearch } from '../model/transaction';
 
 const path = '/api/transactions';
 
@@ -25,6 +25,16 @@ export const useTransaction = (id: string | null) =>
       request<Transaction>(`${path}/${encodeURIComponent(id ?? '')}`, { signal }),
     enabled: id !== null,
     ...fromList<Transaction>(['transactions', 'list'], id),
+  });
+
+/** What was found before stays on screen while the next answer arrives. */
+export const useTransactionSearch = (text: string) =>
+  useQuery({
+    queryKey: ['transactions', 'search', text],
+    queryFn: ({ signal }) =>
+      request<TransactionSearch>(`${path}/search?text=${encodeURIComponent(text)}`, { signal }),
+    enabled: text !== '',
+    placeholderData: keepPreviousData,
   });
 
 export const saveTransaction = (id: string, isNew: boolean, input: TransactionInput) =>

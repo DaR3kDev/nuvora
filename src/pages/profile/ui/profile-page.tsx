@@ -1,19 +1,25 @@
 import IconAppWindow from '@tabler/icons-react-native/IconAppWindow';
+import IconBell from '@tabler/icons-react-native/IconBell';
+import IconChartBar from '@tabler/icons-react-native/IconChartBar';
 import IconChartPie from '@tabler/icons-react-native/IconChartPie';
 import IconChevronRight from '@tabler/icons-react-native/IconChevronRight';
+import IconDownload from '@tabler/icons-react-native/IconDownload';
 import IconKey from '@tabler/icons-react-native/IconKey';
 import IconLock from '@tabler/icons-react-native/IconLock';
 import IconPalette from '@tabler/icons-react-native/IconPalette';
 import IconPencil from '@tabler/icons-react-native/IconPencil';
+import IconRepeat from '@tabler/icons-react-native/IconRepeat';
 import IconTags from '@tabler/icons-react-native/IconTags';
+import IconTrash from '@tabler/icons-react-native/IconTrash';
 import Constants from 'expo-constants';
 import { View } from 'react-native';
 
 import { canLock, useLock } from '~/entities/app-lock';
 import { hasHomeWidgets } from '~/entities/home-widgets';
+import { canRemind } from '~/entities/reminders';
 import { Avatar, useSession } from '~/entities/session';
 import { SignOutButton } from '~/features/sign-out';
-import { formatMonth } from '~/shared/lib';
+import { formatMonth, monthOf } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
 import {
   FormScreen,
@@ -31,7 +37,7 @@ export function ProfilePage() {
   const { user } = useSession();
   const { settings } = useLock(user?.id);
   if (!user) return null;
-  const since = new Date(user.createdAt).toISOString().slice(0, 7);
+  const since = monthOf(new Date(user.createdAt));
 
   return (
     <FormScreen>
@@ -62,6 +68,14 @@ export function ProfilePage() {
             detail="Tema, color y qué ver en Inicio"
             onPress={() => navigation.navigate('Personalize')}
           />
+          {canRemind && (
+            <Item
+              icon={IconBell}
+              title="Recordatorios"
+              detail="Pagos próximos y gastos del día"
+              onPress={() => navigation.navigate('Reminders')}
+            />
+          )}
           {hasHomeWidgets && (
             <Item
               icon={IconAppWindow}
@@ -81,14 +95,26 @@ export function ProfilePage() {
             onPress={() => navigation.navigate('Salary')}
           />
           <Item
+            icon={IconRepeat}
+            title="Movimientos que se repiten"
+            detail="Arriendo, servicios, salario"
+            onPress={() => navigation.navigate('RecurringList')}
+          />
+          <Item
             icon={IconTags}
             title="Categorías"
             detail="Cómo se agrupan tus ingresos y gastos"
             onPress={() => navigation.navigate('Categories')}
           />
+          <Item
+            icon={IconChartBar}
+            title="Comparar meses"
+            detail="Tus últimos seis meses"
+            onPress={() => navigation.navigate('Compare')}
+          />
         </List>
       </Section>
-      <Section title="Seguridad">
+      <Section title="Seguridad y datos">
         <List>
           {canLock && (
             <Item
@@ -103,6 +129,18 @@ export function ProfilePage() {
             title="Contraseña"
             detail="Con la que entras a tu cuenta"
             onPress={() => navigation.navigate('Password')}
+          />
+          <Item
+            icon={IconDownload}
+            title="Descargar datos"
+            detail="Un archivo para Excel"
+            onPress={() => navigation.navigate('ExportData')}
+          />
+          <Item
+            icon={IconTrash}
+            title="Eliminar cuenta"
+            detail="Borra tu usuario y tus datos"
+            onPress={() => navigation.navigate('DeleteAccount')}
           />
         </List>
       </Section>

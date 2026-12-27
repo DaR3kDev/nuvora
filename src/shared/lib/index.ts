@@ -5,6 +5,7 @@ export {
   formatMoment,
   formatMonth,
   isDay,
+  monthOf,
   shiftMonth,
   today,
 } from './date';

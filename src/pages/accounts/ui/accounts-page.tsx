@@ -56,6 +56,13 @@ export function AccountsPage() {
               ))}
             </List>
           )}
+          {data.length > 1 && (
+            <Button
+              label="Transferir entre cuentas"
+              variant="secondary"
+              onPress={() => navigation.navigate('Transaction', { id: 'new', type: 'transfer' })}
+            />
+          )}
         </Loaded>
       )}
     </TabScreen>

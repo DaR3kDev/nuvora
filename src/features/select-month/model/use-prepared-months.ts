@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { salaryMonthQuery } from '~/entities/salary-plan';
 import { summaryQuery } from '~/entities/summary';
 import { transactionsQuery } from '~/entities/transaction';
+import { transfersQuery } from '~/entities/transfer';
 import { shiftMonth, useToday } from '~/shared/lib';
 
 import { useMonth } from './use-month';
@@ -29,6 +30,7 @@ export function usePreparedMonths() {
         [
           summaryQuery(other),
           transactionsQuery(other),
+          transfersQuery(other),
           salaryMonthQuery(other),
         ] as QueryObserverOptions[]
       ).map((query) => ({

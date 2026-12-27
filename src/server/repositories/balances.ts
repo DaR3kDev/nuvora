@@ -10,6 +10,9 @@ import { accounts, pockets } from '../db/schema';
 export const accountBalance = sql<number>`accounts.initial_balance + COALESCE((
   SELECT SUM(CASE t.type WHEN 'income' THEN t.amount ELSE -t.amount END)
   FROM transactions t WHERE t.account_id = accounts.id
+), 0) + COALESCE((
+  SELECT SUM(CASE WHEN f.to_account_id = accounts.id THEN f.amount ELSE -f.amount END)
+  FROM transfers f WHERE f.to_account_id = accounts.id OR f.from_account_id = accounts.id
 ), 0)`;
 
 /** Money of the account that its pockets hold. Use in a query that selects from `accounts`. */

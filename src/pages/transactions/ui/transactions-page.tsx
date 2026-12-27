@@ -1,10 +1,14 @@
+import IconRepeat from '@tabler/icons-react-native/IconRepeat';
+import IconSearch from '@tabler/icons-react-native/IconSearch';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useTransactions } from '~/entities/transaction';
+import { useTransfers } from '~/entities/transfer';
 import { useMonth } from '~/features/select-month';
-import { Choices, EmptyState, LoadStatus, MonthPicker, StaleNotice } from '~/shared/ui';
-import { TransactionListScreen } from '~/widgets/transaction-list';
+import { useAppNavigation } from '~/shared/navigation';
+import { Choices, EmptyState, IconButton, LoadStatus, MonthPicker, StaleNotice } from '~/shared/ui';
+import { TransactionListScreen, withTransfers } from '~/widgets/transaction-list';
 
 const filters = [
   { value: 'all', label: 'Todos' },
@@ -16,22 +20,33 @@ export function TransactionsPage() {
   const { month, setMonth } = useMonth();
   const [filter, setFilter] = useState<(typeof filters)[number]['value']>('all');
   const transactions = useTransactions(month);
-  const { data, error, refetch, isPlaceholderData } = transactions;
-  const visible = data?.filter(({ type }) => filter === 'all' || type === filter);
+  const transfers = useTransfers(month);
+  const loaded = transactions.data && (filter !== 'all' || transfers.data);
+  const visible =
+    filter === 'all'
+      ? withTransfers(transactions.data ?? [], transfers.data ?? [])
+      : (transactions.data ?? []).filter(({ type }) => type === filter);
 
   return (
     <TransactionListScreen
       title="Movimientos"
-      transactions={visible ?? []}
-      pending={isPlaceholderData}
+      action={<Actions />}
+      transactions={loaded ? visible : []}
+      pending={transactions.isPlaceholderData || transfers.isPlaceholderData}
     >
-      <StaleNotice queries={[transactions]} />
+      <StaleNotice queries={[transactions, transfers]} />
       <View className="gap-2">
         <MonthPicker month={month} onChange={setMonth} />
         <Choices label="Mostrar" options={filters} value={filter} onChange={setFilter} segmented />
       </View>
-      {!visible ? (
-        <LoadStatus error={error?.message} onRetry={refetch} />
+      {!loaded ? (
+        <LoadStatus
+          error={(transactions.error ?? transfers.error)?.message}
+          onRetry={() => {
+            transactions.refetch();
+            transfers.refetch();
+          }}
+        />
       ) : (
         visible.length === 0 && (
           <EmptyState
@@ -41,5 +56,23 @@ export function TransactionsPage() {
         )
       )}
     </TransactionListScreen>
+  );
+}
+
+function Actions() {
+  const navigation = useAppNavigation();
+  return (
+    <View className="-mr-3 flex-row">
+      <IconButton
+        label="Movimientos que se repiten"
+        icon={IconRepeat}
+        onPress={() => navigation.navigate('RecurringList')}
+      />
+      <IconButton
+        label="Buscar movimientos"
+        icon={IconSearch}
+        onPress={() => navigation.navigate('Search')}
+      />
+    </View>
   );
 }

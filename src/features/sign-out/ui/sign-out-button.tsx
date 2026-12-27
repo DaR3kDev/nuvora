@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { removeLock } from '~/entities/app-lock';
 import { signOut } from '~/entities/session';
+import { deleteExport } from '~/shared/export-file';
 import { Spacing } from '~/shared/theme';
 import { Button, FormError } from '~/shared/ui';
 
@@ -15,6 +16,7 @@ export function SignOutButton() {
     setError(null);
     try {
       await signOut();
+      deleteExport();
       // Without a session there is nothing to protect, and it lets a forgotten PIN be replaced.
       await removeLock();
     } catch (reason) {

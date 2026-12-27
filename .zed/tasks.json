@@ -1,0 +1,18 @@
+[
+  {
+    "label": "Iniciar la app",
+    "command": "bun run start"
+  },
+  {
+    "label": "Pruebas",
+    "command": "bun run test"
+  },
+  {
+    "label": "Revisar tipos",
+    "command": "bunx tsc --noEmit"
+  },
+  {
+    "label": "Revisar formato",
+    "command": "bun run lint"
+  }
+]

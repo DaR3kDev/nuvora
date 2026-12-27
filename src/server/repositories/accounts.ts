@@ -1,8 +1,8 @@
-import { and, eq, notExists, sql } from 'drizzle-orm';
+import { and, eq, notExists, or, sql } from 'drizzle-orm';
 import { type Account, accountSchema } from '~/entities/account/model/account';
 
 import { type Db, getDb, type Tx } from '../db/client';
-import { accounts, pockets, transactions } from '../db/schema';
+import { accounts, pockets, recurring, transactions, transfers } from '../db/schema';
 import { HttpError } from '../http/route';
 import { checkSameRecord, parse, parseNewId } from '../http/validate';
 import { accountBalance, accountReserved } from './balances';
@@ -77,12 +77,22 @@ export const accountRepository = {
           owned(userId, id),
           notExists(db.select().from(transactions).where(eq(transactions.accountId, id))),
           notExists(db.select().from(pockets).where(eq(pockets.accountId, id))),
+          notExists(db.select().from(recurring).where(eq(recurring.accountId, id))),
+          notExists(
+            db
+              .select()
+              .from(transfers)
+              .where(or(eq(transfers.fromAccountId, id), eq(transfers.toAccountId, id))),
+          ),
         ),
       )
       .returning({ id: accounts.id });
     if (deleted.length === 0) {
       await this.get(userId, id);
-      throw new HttpError(409, 'No se puede eliminar: la cuenta tiene movimientos o cajitas.');
+      throw new HttpError(
+        409,
+        'No se puede eliminar: la cuenta tiene movimientos, cajitas o movimientos que se repiten.',
+      );
     }
   },
 };

@@ -16,6 +16,11 @@ export type TabParams = {
 export type RootParams = {
   Tabs: NavigatorScreenParams<TabParams> | undefined;
   Transaction: { id: string; type?: string };
+  Transfer: { id: string };
+  Search: undefined;
+  RecurringList: undefined;
+  Recurring: { id: string };
+  Compare: undefined;
   Account: { id: string };
   Categories: undefined;
   Category: { id: string };
@@ -28,6 +33,9 @@ export type RootParams = {
   ProfileEditor: undefined;
   Password: undefined;
   Personalize: undefined;
+  Reminders: undefined;
+  ExportData: undefined;
+  DeleteAccount: undefined;
   Security: undefined;
   Widgets: undefined;
   SignIn: undefined;
