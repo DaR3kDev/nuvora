@@ -16,11 +16,15 @@ export function TransactionsPage() {
   const { month, setMonth } = useMonth();
   const [filter, setFilter] = useState<(typeof filters)[number]['value']>('all');
   const transactions = useTransactions(month);
-  const { data, error, refetch } = transactions;
+  const { data, error, refetch, isPlaceholderData } = transactions;
   const visible = data?.filter(({ type }) => filter === 'all' || type === filter);
 
   return (
-    <TransactionListScreen title="Movimientos" transactions={visible ?? []}>
+    <TransactionListScreen
+      title="Movimientos"
+      transactions={visible ?? []}
+      pending={isPlaceholderData}
+    >
       <StaleNotice queries={[transactions]} />
       <View className="gap-2">
         <MonthPicker month={month} onChange={setMonth} />

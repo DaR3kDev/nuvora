@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { fromList, queryClient, refreshAll, request, saveRecord } from '~/shared/api';
+import { deleteRecord, fromList, queryClient, refreshAll, request, saveRecord } from '~/shared/api';
 
 import type { PocketMovement, PocketMovementInput } from '../model/movement';
 import type { Pocket, PocketInput, PocketStatus } from '../model/pocket';
@@ -23,6 +23,8 @@ export const usePocket = (id: string | null) =>
 
 export const savePocket = (id: string, isNew: boolean, input: PocketInput) =>
   saveRecord(path, id, isNew, input);
+
+export const deletePocket = (id: string) => deleteRecord(path, id);
 
 export const setPocketStatus = async (id: string, status: PocketStatus) => {
   await request(`${path}/${encodeURIComponent(id)}/status`, { method: 'PUT', body: { status } });

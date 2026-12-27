@@ -1,11 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { request } from '~/shared/api';
+import { keepLastMonth, monthQuery } from '~/shared/api';
 
 import type { Summary } from '../model/summary';
 
+export const summaryQuery = (month: string) =>
+  monthQuery<Summary>(['summary'], '/api/summary', month);
+
 export const useSummary = (month: string, enabled = true) =>
-  useQuery({
-    queryKey: ['summary', month],
-    queryFn: ({ signal }) => request<Summary>(`/api/summary?month=${month}`, { signal }),
-    enabled,
-  });
+  useQuery({ ...summaryQuery(month), enabled });
+
+/** For a month that is chosen on screen. */
+export const useChosenSummary = (month: string) =>
+  useQuery({ ...summaryQuery(month), ...keepLastMonth });

@@ -1,11 +1,12 @@
 import { type Pocket, PocketProgress, pocketStatusLabels, usePockets } from '~/entities/pocket';
-import { formatMoney } from '~/shared/lib';
+import { useMoney } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
 import {
   Button,
   EmptyState,
   List,
   ListRow,
+  Loaded,
   LoadStatus,
   Section,
   StaleNotice,
@@ -35,7 +36,7 @@ export function PocketsPage() {
       {!data ? (
         <LoadStatus error={error?.message} onRetry={refetch} />
       ) : (
-        <>
+        <Loaded>
           {current.length === 0 ? (
             <EmptyState
               title="Aparta dinero para lo que quieres"
@@ -49,13 +50,14 @@ export function PocketsPage() {
               <PocketList pockets={archived} />
             </Section>
           )}
-        </>
+        </Loaded>
       )}
     </TabScreen>
   );
 }
 
 function PocketList({ pockets }: { pockets: Pocket[] }) {
+  const money = useMoney();
   const navigation = useAppNavigation();
   return (
     <List>
@@ -66,7 +68,7 @@ function PocketList({ pockets }: { pockets: Pocket[] }) {
           detail={
             status === 'active' ? accountName : `${accountName}, ${pocketStatusLabels[status]}`
           }
-          trailing={<Text variant="amount">{formatMoney(balance)}</Text>}
+          trailing={<Text variant="amount">{money(balance)}</Text>}
           footer={<PocketProgress balance={balance} goalAmount={goalAmount} />}
           onPress={() => navigation.navigate('Pocket', { id })}
         />

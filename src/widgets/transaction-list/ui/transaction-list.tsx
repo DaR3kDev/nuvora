@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { type Transaction, TransactionRow } from '~/entities/transaction';
 import { formatDay, useToday } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
-import { List, TabListScreen, Text } from '~/shared/ui';
+import { List, Settling, TabListScreen, Text } from '~/shared/ui';
 
 type Day = { key: string; items: Transaction[] };
 
@@ -51,16 +51,26 @@ export function TransactionList({ transactions }: { transactions: Transaction[] 
   );
 }
 
-type ScreenProps = { title: string; transactions: Transaction[]; children: ReactNode };
+type ScreenProps = {
+  title: string;
+  transactions: Transaction[];
+  /** They are from another month, until the chosen one arrives. */
+  pending: boolean;
+  children: ReactNode;
+};
 
 /** A whole month as a tab screen. Only the days near the ones on screen are drawn. */
-export function TransactionListScreen({ transactions, ...props }: ScreenProps) {
+export function TransactionListScreen({ transactions, pending, ...props }: ScreenProps) {
   const today = useToday();
   return (
     <TabListScreen
       {...props}
       items={byDay(transactions)}
-      renderItem={(day) => <DaySection day={day} today={today} />}
+      renderItem={(day) => (
+        <Settling pending={pending}>
+          <DaySection day={day} today={today} />
+        </Settling>
+      )}
     />
   );
 }

@@ -1,11 +1,12 @@
 import { accountTypeLabels, useAccounts } from '~/entities/account';
-import { formatMoney } from '~/shared/lib';
+import { useMoney } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
 import {
   Button,
   EmptyState,
   List,
   ListRow,
+  Loaded,
   LoadStatus,
   StaleNotice,
   TabScreen,
@@ -13,6 +14,7 @@ import {
 } from '~/shared/ui';
 
 export function AccountsPage() {
+  const money = useMoney();
   const navigation = useAppNavigation();
   const open = (id: string) => navigation.navigate('Account', { id });
   const accounts = useAccounts();
@@ -26,31 +28,35 @@ export function AccountsPage() {
       <StaleNotice queries={[accounts]} />
       {!data ? (
         <LoadStatus error={error?.message} onRetry={refetch} />
-      ) : data.length === 0 ? (
-        <EmptyState
-          title="Aún no tienes cuentas"
-          detail="Crea una por cada lugar donde guardas dinero: efectivo, banco o tarjeta."
-        />
       ) : (
-        <List>
-          {data.map(({ id, name, type, balance, reserved }) => (
-            <ListRow
-              key={id}
-              title={name}
-              detail={
-                reserved > 0
-                  ? `Disponible ${formatMoney(balance - reserved)}`
-                  : accountTypeLabels[type]
-              }
-              trailing={
-                <Text variant="amount" color={balance < 0 ? 'expense' : 'text'}>
-                  {formatMoney(balance)}
-                </Text>
-              }
-              onPress={() => open(id)}
+        <Loaded>
+          {data.length === 0 ? (
+            <EmptyState
+              title="Aún no tienes cuentas"
+              detail="Crea una por cada lugar donde guardas dinero: efectivo, banco o tarjeta."
             />
-          ))}
-        </List>
+          ) : (
+            <List>
+              {data.map(({ id, name, type, balance, reserved }) => (
+                <ListRow
+                  key={id}
+                  title={name}
+                  detail={
+                    reserved > 0
+                      ? `Disponible ${money(balance - reserved)}`
+                      : accountTypeLabels[type]
+                  }
+                  trailing={
+                    <Text variant="amount" color={balance < 0 ? 'expense' : 'text'}>
+                      {money(balance)}
+                    </Text>
+                  }
+                  onPress={() => open(id)}
+                />
+              ))}
+            </List>
+          )}
+        </Loaded>
       )}
     </TabScreen>
   );

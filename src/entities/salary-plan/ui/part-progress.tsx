@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { formatMoney } from '~/shared/lib';
+import { useMoney } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
 import { ProgressBar, Text } from '~/shared/ui';
 
@@ -8,8 +8,9 @@ import { type PartStatus, partProgress } from '../model/salary-plan';
 
 /** What to put in this part, or spend from it, each month and how the month is going. */
 export function PartProgress({ part }: { part: PartStatus }) {
+  const money = useMoney();
   const { name, kind, assigned, used } = part;
-  const { percent, exceeded, text } = partProgress(part);
+  const { percent, exceeded, text } = partProgress(part, money);
   return (
     <View style={styles.part}>
       <View style={styles.line}>
@@ -20,8 +21,7 @@ export function PartProgress({ part }: { part: PartStatus }) {
       </View>
       <ProgressBar percent={percent} label={name} />
       <Text variant="small" color="textSecondary">
-        {kind === 'save' ? 'Llevas' : 'Gastaste'} {formatMoney(used)} de {formatMoney(assigned)} al
-        mes
+        {kind === 'save' ? 'Llevas' : 'Gastaste'} {money(used)} de {money(assigned)} al mes
       </Text>
     </View>
   );

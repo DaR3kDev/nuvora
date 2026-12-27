@@ -1,6 +1,6 @@
 import IconPencil from '@tabler/icons-react-native/IconPencil';
 import { useLayoutEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
   type PocketMovementType,
@@ -9,15 +9,26 @@ import {
   usePocket,
   usePocketMovements,
 } from '~/entities/pocket';
-import { formatDate, formatMoney, formatPercent } from '~/shared/lib';
+import { formatDate, formatPercent, useMoney } from '~/shared/lib';
 import type { ScreenProps } from '~/shared/navigation';
 import { Spacing } from '~/shared/theme';
-import { Button, FormScreen, Icon, LoadStatus, Section, StaleNotice, Text } from '~/shared/ui';
+import {
+  Appear,
+  Button,
+  FormScreen,
+  IconButton,
+  Loaded,
+  LoadStatus,
+  Section,
+  StaleNotice,
+  Text,
+} from '~/shared/ui';
 
 import { MovementHistory } from './movement-history';
 import { StatusActions } from './status-actions';
 
 export function PocketPage({ route, navigation }: ScreenProps<'Pocket'>) {
+  const money = useMoney();
   const { id } = route.params;
   const pocket = usePocket(id);
   const movements = usePocketMovements(id);
@@ -29,7 +40,13 @@ export function PocketPage({ route, navigation }: ScreenProps<'Pocket'>) {
     navigation.setOptions({
       title: name,
       headerRight: editable
-        ? () => <EditButton onPress={() => navigation.navigate('PocketEditor', { id })} />
+        ? () => (
+            <IconButton
+              label="Editar cajita"
+              icon={IconPencil}
+              onPress={() => navigation.navigate('PocketEditor', { id })}
+            />
+          )
         : undefined,
     });
   }, [navigation, id, name, editable]);
@@ -56,56 +73,51 @@ export function PocketPage({ route, navigation }: ScreenProps<'Pocket'>) {
   return (
     <FormScreen>
       <StaleNotice queries={[pocket, movements]} />
-      <View className="gap-4">
-        <View>
-          <Text color="textSecondary">Apartado en {accountName}</Text>
-          <Text variant="display" adjustsFontSizeToFit numberOfLines={1}>
-            {formatMoney(balance)}
-          </Text>
+      <Loaded>
+        <View className="gap-4">
+          <View>
+            <Text color="textSecondary">Apartado en {accountName}</Text>
+            <Appear key={balance}>
+              <Text variant="display" adjustsFontSizeToFit numberOfLines={1}>
+                {money(balance)}
+              </Text>
+            </Appear>
+          </View>
+          <PocketProgress balance={balance} goalAmount={goalAmount} />
+          {description ? <Text>{description}</Text> : null}
+          <View>
+            {status !== 'active' && <Detail label="Estado" value={pocketStatusLabels[status]} />}
+            {deadline && <Detail label="Fecha límite" value={formatDate(deadline)} />}
+            {goalAmount !== null && balance < goalAmount && (
+              <Detail label="Falta" value={money(goalAmount - balance)} />
+            )}
+            {autoAmount !== null && (
+              <Detail label={`Aporte del día ${autoDay}`} value={money(autoAmount)} />
+            )}
+            {incomePercent > 0 && (
+              <Detail label="De cada ingreso" value={`${formatPercent(incomePercent)} %`} />
+            )}
+          </View>
         </View>
-        <PocketProgress balance={balance} goalAmount={goalAmount} />
-        {description ? <Text>{description}</Text> : null}
-        <View>
-          {status !== 'active' && <Detail label="Estado" value={pocketStatusLabels[status]} />}
-          {deadline && <Detail label="Fecha límite" value={formatDate(deadline)} />}
-          {goalAmount !== null && balance < goalAmount && (
-            <Detail label="Falta" value={formatMoney(goalAmount - balance)} />
-          )}
-          {autoAmount !== null && (
-            <Detail label={`Aporte del día ${autoDay}`} value={formatMoney(autoAmount)} />
-          )}
-          {incomePercent > 0 && (
-            <Detail label="De cada ingreso" value={`${formatPercent(incomePercent)} %`} />
+        <View style={styles.actions}>
+          {receives && <Button label="Aportar" onPress={() => move('deposit')} />}
+          {balance > 0 && (
+            <>
+              <Button label="Retirar" variant="secondary" onPress={() => move('withdrawal')} />
+              <Button label="Trasladar" variant="secondary" onPress={() => move('transfer')} />
+            </>
           )}
         </View>
-      </View>
-      <View style={styles.actions}>
-        {receives && <Button label="Aportar" onPress={() => move('deposit')} />}
-        {balance > 0 && (
-          <>
-            <Button label="Retirar" variant="secondary" onPress={() => move('withdrawal')} />
-            <Button label="Trasladar" variant="secondary" onPress={() => move('transfer')} />
-          </>
-        )}
-      </View>
-      <Section title="Historial">
-        <MovementHistory pocketId={id} movements={movements.data} />
-      </Section>
-      <StatusActions pocket={pocket.data} />
+        <Section title="Historial">
+          <MovementHistory pocketId={id} movements={movements.data} />
+        </Section>
+        <StatusActions
+          pocket={pocket.data}
+          hasHistory={movements.data.length > 0}
+          onDeleted={navigation.goBack}
+        />
+      </Loaded>
     </FormScreen>
-  );
-}
-
-function EditButton({ onPress }: { onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Editar cajita"
-      onPress={onPress}
-      className="size-12 items-center justify-center rounded-full active:bg-secondary"
-    >
-      <Icon icon={IconPencil} size={22} />
-    </Pressable>
   );
 }
 

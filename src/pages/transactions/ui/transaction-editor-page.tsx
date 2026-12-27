@@ -3,7 +3,7 @@ import { useCategories } from '~/entities/category';
 import { useTransaction } from '~/entities/transaction';
 import { TransactionForm } from '~/features/save-transaction';
 import type { ScreenProps } from '~/shared/navigation';
-import { Button, EmptyState, FormScreen, LoadStatus } from '~/shared/ui';
+import { Button, EmptyState, FormScreen, Loaded, LoadStatus } from '~/shared/ui';
 
 export function TransactionEditorPage({ route, navigation }: ScreenProps<'Transaction'>) {
   const { params } = route;
@@ -29,7 +29,7 @@ export function TransactionEditorPage({ route, navigation }: ScreenProps<'Transa
     }
     if (accounts.data.length === 0) {
       return (
-        <>
+        <Loaded>
           <EmptyState
             title="Primero crea una cuenta"
             detail="Cada movimiento entra o sale de una cuenta."
@@ -38,19 +38,22 @@ export function TransactionEditorPage({ route, navigation }: ScreenProps<'Transa
             label="Crear cuenta"
             onPress={() => navigation.navigate('Account', { id: 'new' })}
           />
-        </>
+        </Loaded>
       );
     }
     return (
-      <TransactionForm
+      <Loaded
         // Another shortcut can arrive while the form is open.
         key={initialType}
-        initialType={initialType}
-        transaction={transaction.data}
-        accounts={accounts.data}
-        categories={categories.data}
-        onDone={navigation.goBack}
-      />
+      >
+        <TransactionForm
+          initialType={initialType}
+          transaction={transaction.data}
+          accounts={accounts.data}
+          categories={categories.data}
+          onDone={navigation.goBack}
+        />
+      </Loaded>
     );
   }
 

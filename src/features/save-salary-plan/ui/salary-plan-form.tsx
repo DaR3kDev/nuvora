@@ -25,6 +25,7 @@ import {
   FormActions,
   FormError,
   FormMoneyField,
+  Glide,
   Icon,
   List,
   ListRow,
@@ -142,51 +143,57 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
           // A part with a mistake opens by itself, so the message can be read.
           const open = openId === id || Boolean(formState.errors.parts?.[index]);
           return (
-            <View key={key} className="gap-4 border-b border-border py-4">
-              <List>
-                <ListRow
-                  title={part.name.trim() || 'Parte nueva'}
-                  detail={`${formatPercent(percents[index])} % · ${part.kind === 'save' ? 'Para ahorrar' : 'Para gastar'}`}
-                  trailing={
-                    <View style={styles.trailing}>
-                      {total > 0 && <Text variant="amount">{formatMoney(amounts[index])}</Text>}
-                      <Icon
-                        icon={open ? IconChevronUp : IconChevronDown}
-                        size={20}
-                        color="textSecondary"
-                      />
-                    </View>
-                  }
-                  onPress={() => setOpenId(open ? null : id)}
-                />
-              </List>
-              {open && (
-                <PartFields
-                  control={control}
-                  index={index}
-                  categories={categories}
-                  pockets={pockets}
-                  amount={total > 0 ? amounts[index] : null}
-                  onToggleCategory={(category) => toggleCategory(index, category)}
-                  onRemove={() => remove(index)}
-                />
-              )}
-            </View>
+            <Glide key={key}>
+              <View className="gap-4 border-b border-border py-4">
+                <List>
+                  <ListRow
+                    title={part.name.trim() || 'Parte nueva'}
+                    detail={`${formatPercent(percents[index])} % · ${part.kind === 'save' ? 'Para ahorrar' : 'Para gastar'}`}
+                    trailing={
+                      <View style={styles.trailing}>
+                        {total > 0 && <Text variant="amount">{formatMoney(amounts[index])}</Text>}
+                        <Icon
+                          icon={open ? IconChevronUp : IconChevronDown}
+                          size={20}
+                          color="textSecondary"
+                        />
+                      </View>
+                    }
+                    onPress={() => setOpenId(open ? null : id)}
+                  />
+                </List>
+                {open && (
+                  <PartFields
+                    control={control}
+                    index={index}
+                    categories={categories}
+                    pockets={pockets}
+                    amount={total > 0 ? amounts[index] : null}
+                    onToggleCategory={(category) => toggleCategory(index, category)}
+                    onRemove={() => remove(index)}
+                  />
+                )}
+              </View>
+            </Glide>
           );
         })}
         {fields.length < MAX_PARTS && (
-          <Button label="Agregar otra parte" variant="secondary" onPress={add} />
+          <Glide>
+            <Button label="Agregar otra parte" variant="secondary" onPress={add} />
+          </Glide>
         )}
         {partsError ? (
           <FormError message={partsError} />
         ) : (
-          <Text color={shared > 100 ? 'expense' : 'textSecondary'}>
-            {shared > 100
-              ? `Las partes suman ${formatPercent(shared)} %. Baja ${formatPercent(shared - 100)} % para poder guardar.`
-              : shared === 100
-                ? 'Repartiste el 100 %'
-                : `Repartiste el ${formatPercent(shared)} %. Queda ${formatPercent(100 - shared)} % libre${total > 0 ? `: ${formatMoney(total - amounts.reduce((sum, amount) => sum + amount, 0))}` : ''}.`}
-          </Text>
+          <Glide>
+            <Text color={shared > 100 ? 'expense' : 'textSecondary'}>
+              {shared > 100
+                ? `Las partes suman ${formatPercent(shared)} %. Baja ${formatPercent(shared - 100)} % para poder guardar.`
+                : shared === 100
+                  ? 'Repartiste el 100 %'
+                  : `Repartiste el ${formatPercent(shared)} %. Queda ${formatPercent(100 - shared)} % libre${total > 0 ? `: ${formatMoney(total - amounts.reduce((sum, amount) => sum + amount, 0))}` : ''}.`}
+            </Text>
+          </Glide>
         )}
       </View>
       <FormActions

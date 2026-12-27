@@ -1,2 +1,4 @@
-export { signIn, signOut, signUp, useSession } from './api/session';
-export { signInSchema, signUpSchema } from './model/credentials';
+export { changePassword, signIn, signOut, signUp, updateProfile, useSession } from './api/session';
+export { avatarSymbols, toImage, toSymbol } from './model/avatar';
+export { passwordSchema, profileSchema, signInSchema, signUpSchema } from './model/credentials';
+export { Avatar, avatarOptions } from './ui/avatar';

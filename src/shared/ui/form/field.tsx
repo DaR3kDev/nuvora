@@ -1,8 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { type TextInput, View } from 'react-native';
+import { StyleSheet, type TextInput } from 'react-native';
 
 import { useTheme } from '../../theme';
 import { Input, InputField } from '../gluestack/input';
+import { Glide } from '../motion';
 import { FormError } from '../status';
 import { Text } from '../text';
 
@@ -10,7 +11,7 @@ type FieldProps = { label?: string; error?: string; hint?: string; children: Rea
 
 export function Field({ label, error, hint, children }: FieldProps) {
   return (
-    <View className="gap-2">
+    <Glide style={styles.field}>
       {label && (
         <Text variant="small" color="textSecondary">
           {label}
@@ -24,7 +25,7 @@ export function Field({ label, error, hint, children }: FieldProps) {
           {hint}
         </Text>
       ) : null}
-    </View>
+    </Glide>
   );
 }
 
@@ -54,3 +55,5 @@ export function TextField({ label, error, hint, large, trailing, ...props }: Tex
     </Field>
   );
 }
+
+const styles = StyleSheet.create({ field: { gap: 8 } });

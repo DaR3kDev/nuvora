@@ -1,12 +1,13 @@
 import { View } from 'react-native';
 
-import { formatMoney } from '~/shared/lib';
+import { useMoney } from '~/shared/lib';
 import { Text } from '~/shared/ui';
 
 type Props = { income: number; expense: number };
 
 /** What came in and went out in the month, and the difference. */
 export function MonthTotals({ income, expense }: Props) {
+  const money = useMoney();
   const left = income - expense;
   return (
     <View className="gap-3">
@@ -17,8 +18,8 @@ export function MonthTotals({ income, expense }: Props) {
       {(income > 0 || expense > 0) && (
         <Text variant="small" color="textSecondary">
           {left >= 0
-            ? `Entraron ${formatMoney(left)} más de lo que salió`
-            : `Salieron ${formatMoney(-left)} más de lo que entró`}
+            ? `Entraron ${money(left)} más de lo que salió`
+            : `Salieron ${money(-left)} más de lo que entró`}
         </Text>
       )}
     </View>
@@ -26,12 +27,13 @@ export function MonthTotals({ income, expense }: Props) {
 }
 
 function Total({ label, amount }: { label: string; amount: number }) {
+  const money = useMoney();
   return (
     <View className="min-w-32 flex-1">
       <Text variant="small" color="textSecondary">
         {label}
       </Text>
-      <Text className="text-xl leading-7 font-medium tabular-nums">{formatMoney(amount)}</Text>
+      <Text className="text-xl leading-7 font-medium tabular-nums">{money(amount)}</Text>
     </View>
   );
 }

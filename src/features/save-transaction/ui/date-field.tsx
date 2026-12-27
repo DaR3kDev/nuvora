@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { type Control, useController } from 'react-hook-form';
-import { View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import type { transactionSchema } from '~/entities/transaction';
 import { today } from '~/shared/lib';
-import { Choices, Field, TextField } from '~/shared/ui';
+import { Choices, Field, Glide, TextField } from '~/shared/ui';
 
 type Values = (typeof transactionSchema)['_input'];
 type Choice = 'today' | 'yesterday' | 'other';
@@ -26,7 +26,7 @@ export function DateField({ control }: { control: Control<Values> }) {
   const [choice, setChoice] = useState(() => toChoice(field.value));
 
   return (
-    <View className="gap-3">
+    <Glide style={styles.date}>
       <Field label="Fecha">
         <Choices
           label="Fecha"
@@ -50,6 +50,8 @@ export function DateField({ control }: { control: Control<Values> }) {
           error={fieldState.error?.message}
         />
       )}
-    </View>
+    </Glide>
   );
 }
+
+const styles = StyleSheet.create({ date: { gap: 12 } });

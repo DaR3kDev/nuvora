@@ -2,7 +2,7 @@ import { useAccounts } from '~/entities/account';
 import { usePockets } from '~/entities/pocket';
 import { MoveForm } from '~/features/move-pocket-money';
 import type { ScreenProps } from '~/shared/navigation';
-import { EmptyState, FormScreen, LoadStatus } from '~/shared/ui';
+import { EmptyState, FormScreen, Loaded, LoadStatus } from '~/shared/ui';
 
 export function PocketMovePage({ route, navigation }: ScreenProps<'PocketMove'>) {
   const { params } = route;
@@ -42,13 +42,15 @@ export function PocketMovePage({ route, navigation }: ScreenProps<'PocketMove'>)
       );
     }
     return (
-      <MoveForm
-        type={type}
-        pocket={pocket}
-        available={account.balance - account.reserved}
-        targets={targets}
-        onDone={navigation.goBack}
-      />
+      <Loaded>
+        <MoveForm
+          type={type}
+          pocket={pocket}
+          available={account.balance - account.reserved}
+          targets={targets}
+          onDone={navigation.goBack}
+        />
+      </Loaded>
     );
   }
 

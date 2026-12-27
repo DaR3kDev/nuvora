@@ -1,6 +1,7 @@
 export {
   deleteTransaction,
   saveTransaction,
+  transactionsQuery,
   useTransaction,
   useTransactions,
 } from './api/requests';

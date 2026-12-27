@@ -1,9 +1,10 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Pocket } from '~/entities/pocket';
-import { formatMoney } from '~/shared/lib';
+import { AmountsButton } from '~/features/personalize';
+import { useMoney } from '~/shared/lib';
 import { type AppNavigation, useAppNavigation } from '~/shared/navigation';
-import { Text } from '~/shared/ui';
+import { Appear, Glide, Text } from '~/shared/ui';
 
 /** How strong the violet of each pocket is, from the fullest one. Their count is the row limit. */
 const SHADES = [0.5, 0.36, 0.26, 0.18, 0.12];
@@ -44,6 +45,7 @@ function toParts(pockets: Pocket[], navigation: AppNavigation): Part[] {
 
 /** What is free to spend, and a bar where each block is the money of one pocket. */
 export function Balance({ balance, reserved, pockets }: Props) {
+  const money = useMoney();
   const navigation = useAppNavigation();
   const available = balance - reserved;
   const parts = pockets
@@ -54,15 +56,20 @@ export function Balance({ balance, reserved, pockets }: Props) {
   return (
     <View className="gap-4">
       <View>
-        <Text color="textSecondary">Libre para gastar</Text>
-        <Text
-          variant="display"
-          color={available < 0 ? 'expense' : 'text'}
-          adjustsFontSizeToFit
-          numberOfLines={1}
-        >
-          {formatMoney(available)}
-        </Text>
+        <View className="-mr-3 flex-row items-center justify-between">
+          <Text color="textSecondary">Libre para gastar</Text>
+          <AmountsButton />
+        </View>
+        <Appear key={money(available)}>
+          <Text
+            variant="display"
+            color={available < 0 ? 'expense' : 'text'}
+            adjustsFontSizeToFit
+            numberOfLines={1}
+          >
+            {money(available)}
+          </Text>
+        </Appear>
       </View>
       {split && (
         <>
@@ -89,7 +96,7 @@ export function Balance({ balance, reserved, pockets }: Props) {
                 <Text numberOfLines={1} className="flex-1">
                   {label}
                 </Text>
-                <Text variant="amount">{formatMoney(amount)}</Text>
+                <Text variant="amount">{money(amount)}</Text>
               </Pressable>
             ))}
             <View className="min-h-11 flex-row items-center gap-3">
@@ -97,7 +104,7 @@ export function Balance({ balance, reserved, pockets }: Props) {
                 Total en tus cuentas
               </Text>
               <Text color="textSecondary" className="tabular-nums">
-                {formatMoney(balance)}
+                {money(balance)}
               </Text>
             </View>
           </View>
@@ -109,9 +116,10 @@ export function Balance({ balance, reserved, pockets }: Props) {
 
 function Block({ amount, opacity }: { amount: number; opacity: number }) {
   return (
-    <View
-      className="min-w-1.5 basis-0 rounded-md bg-primary"
-      style={{ flexGrow: amount, opacity }}
-    />
+    <Glide style={[styles.block, { flexGrow: amount }]}>
+      <View className="flex-1 rounded-md bg-primary" style={{ opacity }} />
+    </Glide>
   );
 }
+
+const styles = StyleSheet.create({ block: { minWidth: 6, flexBasis: 0 } });
