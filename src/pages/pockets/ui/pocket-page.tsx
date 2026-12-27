@@ -9,7 +9,7 @@ import {
   usePocket,
   usePocketMovements,
 } from '~/entities/pocket';
-import { formatDate, formatMoney, formatPercent } from '~/shared/lib';
+import { formatDate, formatPercent, useMoney } from '~/shared/lib';
 import type { ScreenProps } from '~/shared/navigation';
 import { Spacing } from '~/shared/theme';
 import {
@@ -28,6 +28,7 @@ import { MovementHistory } from './movement-history';
 import { StatusActions } from './status-actions';
 
 export function PocketPage({ route, navigation }: ScreenProps<'Pocket'>) {
+  const money = useMoney();
   const { id } = route.params;
   const pocket = usePocket(id);
   const movements = usePocketMovements(id);
@@ -78,7 +79,7 @@ export function PocketPage({ route, navigation }: ScreenProps<'Pocket'>) {
             <Text color="textSecondary">Apartado en {accountName}</Text>
             <Appear key={balance}>
               <Text variant="display" adjustsFontSizeToFit numberOfLines={1}>
-                {formatMoney(balance)}
+                {money(balance)}
               </Text>
             </Appear>
           </View>
@@ -88,10 +89,10 @@ export function PocketPage({ route, navigation }: ScreenProps<'Pocket'>) {
             {status !== 'active' && <Detail label="Estado" value={pocketStatusLabels[status]} />}
             {deadline && <Detail label="Fecha límite" value={formatDate(deadline)} />}
             {goalAmount !== null && balance < goalAmount && (
-              <Detail label="Falta" value={formatMoney(goalAmount - balance)} />
+              <Detail label="Falta" value={money(goalAmount - balance)} />
             )}
             {autoAmount !== null && (
-              <Detail label={`Aporte del día ${autoDay}`} value={formatMoney(autoAmount)} />
+              <Detail label={`Aporte del día ${autoDay}`} value={money(autoAmount)} />
             )}
             {incomePercent > 0 && (
               <Detail label="De cada ingreso" value={`${formatPercent(incomePercent)} %`} />

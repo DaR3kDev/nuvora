@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { PocketMovement } from '~/entities/pocket';
-import { formatDay, formatMoney, useToday } from '~/shared/lib';
+import { formatDay, useMoney, useToday } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
 import { Glide, Text } from '~/shared/ui';
 
@@ -18,6 +18,7 @@ function describe(movement: PocketMovement, received: boolean) {
 }
 
 export function MovementHistory({ pocketId, movements }: Props) {
+  const money = useMoney();
   const today = useToday();
   if (movements.length === 0) {
     return <Text color="textSecondary">Aquí verás cada aporte, retiro y traslado.</Text>;
@@ -36,7 +37,7 @@ export function MovementHistory({ pocketId, movements }: Props) {
               </Text>
             </View>
             <Text variant="amount" color={received ? 'income' : 'text'}>
-              {formatMoney(received ? movement.amount : -movement.amount)}
+              {money(received ? movement.amount : -movement.amount)}
             </Text>
           </Glide>
         );

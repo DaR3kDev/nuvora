@@ -1,5 +1,5 @@
 import { accountTypeLabels, useAccounts } from '~/entities/account';
-import { formatMoney } from '~/shared/lib';
+import { useMoney } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
 import {
   Button,
@@ -14,6 +14,7 @@ import {
 } from '~/shared/ui';
 
 export function AccountsPage() {
+  const money = useMoney();
   const navigation = useAppNavigation();
   const open = (id: string) => navigation.navigate('Account', { id });
   const accounts = useAccounts();
@@ -42,12 +43,12 @@ export function AccountsPage() {
                   title={name}
                   detail={
                     reserved > 0
-                      ? `Disponible ${formatMoney(balance - reserved)}`
+                      ? `Disponible ${money(balance - reserved)}`
                       : accountTypeLabels[type]
                   }
                   trailing={
                     <Text variant="amount" color={balance < 0 ? 'expense' : 'text'}>
-                      {formatMoney(balance)}
+                      {money(balance)}
                     </Text>
                   }
                   onPress={() => open(id)}

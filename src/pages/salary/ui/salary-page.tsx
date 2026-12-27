@@ -7,7 +7,7 @@ import {
   useChosenSalaryMonth,
 } from '~/entities/salary-plan';
 import { useMonth } from '~/features/select-month';
-import { formatMoney } from '~/shared/lib';
+import { useMoney } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
 import { Spacing } from '~/shared/theme';
 import {
@@ -26,6 +26,7 @@ import {
 } from '~/shared/ui';
 
 export function SalaryPage() {
+  const money = useMoney();
   const navigation = useAppNavigation();
   const edit = () => navigation.navigate('SalaryEditor');
   const { month, setMonth } = useMonth();
@@ -58,7 +59,7 @@ export function SalaryPage() {
           <MonthPicker month={month} onChange={setMonth} />
           <Text color="textSecondary">
             {data.total > 0
-              ? `Repartes ${formatMoney(data.total)}${data.plan.salary === null ? ' de ingresos del mes' : ' de salario'}`
+              ? `Repartes ${money(data.total)}${data.plan.salary === null ? ' de ingresos del mes' : ' de salario'}`
               : 'Aún no hay ingresos este mes. Registra tu salario o escríbelo en el reparto para saber cuánto aportar a cada parte.'}
           </Text>
         </View>
@@ -94,40 +95,42 @@ function PartCard({ part }: { part: PartStatus }) {
 }
 
 function Line({ name, amount }: { name: string; amount: number }) {
+  const money = useMoney();
   return (
     <View style={styles.line}>
       <Text variant="small" color="textSecondary" numberOfLines={1} style={styles.name}>
         {name}
       </Text>
       <Text variant="small" color="textSecondary" className="tabular-nums">
-        {formatMoney(amount)}
+        {money(amount)}
       </Text>
     </View>
   );
 }
 
 function Unassigned({ data: { unassigned } }: { data: SalaryMonth }) {
+  const money = useMoney();
   const navigation = useAppNavigation();
   if (unassigned.used === 0) return null;
   return (
     <Section title="Sin clasificar">
       <Text color="textSecondary">
-        {formatMoney(unassigned.used)} no cuentan en ninguna parte. Toca cada categoría o cajita
-        para elegir la suya.
+        {money(unassigned.used)} no cuentan en ninguna parte. Toca cada categoría o cajita para
+        elegir la suya.
       </Text>
       <List>
         {unassigned.categories.map(({ id, name, total }) => (
           <ListRow
             key={id}
             title={name}
-            trailing={<Text variant="amount">{formatMoney(total)}</Text>}
+            trailing={<Text variant="amount">{money(total)}</Text>}
             onPress={() => navigation.navigate('Category', { id })}
           />
         ))}
         {unassigned.pocketed > 0 && (
           <ListRow
             title="Pasado a cajitas"
-            trailing={<Text variant="amount">{formatMoney(unassigned.pocketed)}</Text>}
+            trailing={<Text variant="amount">{money(unassigned.pocketed)}</Text>}
             onPress={() => navigation.navigate('SalaryEditor')}
           />
         )}

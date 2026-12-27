@@ -1,15 +1,16 @@
-import IconUserCircle from '@tabler/icons-react-native/IconUserCircle';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { usePockets } from '~/entities/pocket';
+import { Avatar, useSession } from '~/entities/session';
 import { useChosenSummary } from '~/entities/summary';
 import { useTransactions } from '~/entities/transaction';
 import { useMonth } from '~/features/select-month';
 import { useAppNavigation } from '~/shared/navigation';
+import { usePreferences } from '~/shared/preferences';
 import {
   Button,
   EmptyState,
-  IconButton,
   Loaded,
   LoadStatus,
   Logo,
@@ -18,6 +19,7 @@ import {
   Settling,
   StaleNotice,
   TabScreen,
+  usePressScale,
 } from '~/shared/ui';
 import { TransactionList } from '~/widgets/transaction-list';
 
@@ -34,6 +36,7 @@ export function DashboardPage() {
   const summary = useChosenSummary(month);
   const transactions = useTransactions(month);
   const pockets = usePockets();
+  const hidden = usePreferences(({ hiddenSections }) => hiddenSections);
   const error = summary.error ?? transactions.error;
   const header = { title: 'Nuvora', leading: <Logo size={24} />, action: <ProfileButton /> };
 
@@ -82,7 +85,7 @@ export function DashboardPage() {
             <MonthTotals income={income} expense={expense} />
           </Settling>
         </View>
-        <SalarySection month={month} />
+        {!hidden.includes('salary') && <SalarySection month={month} />}
         <Settling pending={pending} style={styles.details}>
           {transactions.data.length === 0 ? (
             <EmptyState
@@ -91,24 +94,26 @@ export function DashboardPage() {
             />
           ) : (
             <>
-              {expensesByCategory.length > 0 && (
+              {!hidden.includes('categories') && expensesByCategory.length > 0 && (
                 <Section title="En qué gastaste">
                   <CategoryBreakdown categories={expensesByCategory} total={expense} />
                 </Section>
               )}
-              <Section
-                title="Últimos movimientos"
-                action={
-                  transactions.data.length > RECENT_COUNT
-                    ? {
-                        label: 'Ver todos',
-                        onPress: () => navigation.navigate('Tabs', { screen: 'Transactions' }),
-                      }
-                    : undefined
-                }
-              >
-                <TransactionList transactions={transactions.data.slice(0, RECENT_COUNT)} />
-              </Section>
+              {!hidden.includes('recent') && (
+                <Section
+                  title="Últimos movimientos"
+                  action={
+                    transactions.data.length > RECENT_COUNT
+                      ? {
+                          label: 'Ver todos',
+                          onPress: () => navigation.navigate('Tabs', { screen: 'Transactions' }),
+                        }
+                      : undefined
+                  }
+                >
+                  <TransactionList transactions={transactions.data.slice(0, RECENT_COUNT)} />
+                </Section>
+              )}
             </>
           )}
         </Settling>
@@ -119,22 +124,27 @@ export function DashboardPage() {
 
 function ProfileButton() {
   const navigation = useAppNavigation();
+  const { user } = useSession();
+  const { style, handlers } = usePressScale();
+  if (!user) return null;
   return (
-    <View style={styles.profile}>
-      <IconButton
-        label="Perfil"
-        icon={IconUserCircle}
-        size={26}
-        color="textSecondary"
+    <Animated.View style={[styles.profile, style]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Perfil"
         onPress={() => navigation.navigate('Profile')}
-      />
-    </View>
+        {...handlers}
+        className="size-12 items-center justify-center"
+      >
+        <Avatar name={user.name} image={user.image} size={34} />
+      </Pressable>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  // The icon, and not its round button, lines up with the edge.
-  profile: { marginRight: -12 },
+  // The picture, and not the space to press it, lines up with the edge.
+  profile: { marginRight: -7 },
   month: { gap: 4 },
   details: { gap: 40 },
 });

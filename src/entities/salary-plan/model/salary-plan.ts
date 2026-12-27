@@ -88,7 +88,7 @@ export type PartStatus = Pick<SalaryPart, 'id' | 'name' | 'kind'> & {
 };
 
 /** How the month is going: how full the part is, from 0 to 100, and what is left of it. */
-export function partProgress({ kind, assigned, used }: PartStatus) {
+export function partProgress({ kind, assigned, used }: PartStatus, money = formatMoney) {
   const left = assigned - used;
   const percent = assigned > 0 ? Math.min(100, (used / assigned) * 100) : used > 0 ? 100 : 0;
   const exceeded = kind === 'spend' && left < 0;
@@ -98,8 +98,8 @@ export function partProgress({ kind, assigned, used }: PartStatus) {
       : kind === 'save' && left <= 0
         ? 'Meta cumplida'
         : exceeded
-          ? `Te pasaste por ${formatMoney(-left)}`
-          : `${kind === 'save' ? 'Faltan' : 'Quedan'} ${formatMoney(left)}`;
+          ? `Te pasaste por ${money(-left)}`
+          : `${kind === 'save' ? 'Faltan' : 'Quedan'} ${money(left)}`;
   return { percent, exceeded, text };
 }
 

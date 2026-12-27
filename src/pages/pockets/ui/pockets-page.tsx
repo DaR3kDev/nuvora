@@ -1,5 +1,5 @@
 import { type Pocket, PocketProgress, pocketStatusLabels, usePockets } from '~/entities/pocket';
-import { formatMoney } from '~/shared/lib';
+import { useMoney } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
 import {
   Button,
@@ -57,6 +57,7 @@ export function PocketsPage() {
 }
 
 function PocketList({ pockets }: { pockets: Pocket[] }) {
+  const money = useMoney();
   const navigation = useAppNavigation();
   return (
     <List>
@@ -67,7 +68,7 @@ function PocketList({ pockets }: { pockets: Pocket[] }) {
           detail={
             status === 'active' ? accountName : `${accountName}, ${pocketStatusLabels[status]}`
           }
-          trailing={<Text variant="amount">{formatMoney(balance)}</Text>}
+          trailing={<Text variant="amount">{money(balance)}</Text>}
           footer={<PocketProgress balance={balance} goalAmount={goalAmount} />}
           onPress={() => navigation.navigate('Pocket', { id })}
         />

@@ -18,4 +18,5 @@ export { ProgressBar } from './progress-bar';
 export { FormScreen, Loaded, TabListScreen, TabScreen } from './screen';
 export { Section } from './section';
 export { EmptyState, FormError, LoadStatus, StaleNotice } from './status';
+export { SwitchRow } from './switch-row';
 export { Text } from './text';

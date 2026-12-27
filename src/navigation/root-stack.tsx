@@ -3,8 +3,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSession } from '~/entities/session';
 import { AccountEditorPage } from '~/pages/accounts';
 import { CategoriesPage, CategoryEditorPage } from '~/pages/categories';
+import { PersonalizePage } from '~/pages/personalize';
 import { PocketEditorPage, PocketMovePage, PocketPage } from '~/pages/pockets';
-import { ProfilePage } from '~/pages/profile';
+import { PasswordPage, ProfileEditorPage, ProfilePage } from '~/pages/profile';
 import { SalaryEditorPage, SalaryPage } from '~/pages/salary';
 import { SecurityPage } from '~/pages/security';
 import { SignInPage } from '~/pages/sign-in';
@@ -75,6 +76,11 @@ export function RootStack() {
             options={{ title: 'Perfil' }}
           />
           <Stack.Screen
+            name="Personalize"
+            getComponent={() => PersonalizePage}
+            options={{ title: 'Personalizar' }}
+          />
+          <Stack.Screen
             name="Security"
             getComponent={() => SecurityPage}
             options={{ title: 'Bloqueo de la app' }}
@@ -119,6 +125,16 @@ export function RootStack() {
               name="SalaryEditor"
               getComponent={() => SalaryEditorPage}
               options={{ title: 'Repartir el salario' }}
+            />
+            <Stack.Screen
+              name="ProfileEditor"
+              getComponent={() => ProfileEditorPage}
+              options={{ title: 'Editar perfil' }}
+            />
+            <Stack.Screen
+              name="Password"
+              getComponent={() => PasswordPage}
+              options={{ title: 'Cambiar contraseña' }}
             />
           </Stack.Group>
         </>
