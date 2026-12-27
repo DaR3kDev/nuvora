@@ -1,6 +1,5 @@
-import { router, Stack } from 'expo-router';
-
 import { type Category, CategorySymbol, useCategories } from '~/entities/category';
+import { useAppNavigation } from '~/shared/navigation';
 import {
   Button,
   FormScreen,
@@ -12,15 +11,14 @@ import {
   Text,
 } from '~/shared/ui';
 
-const open = (id: string) => router.push({ pathname: '/category/[id]', params: { id } });
-
 export function CategoriesPage() {
+  const navigation = useAppNavigation();
+  const open = (id: string) => navigation.navigate('Category', { id });
   const categories = useCategories();
   const { data, error, refetch } = categories;
 
   return (
     <FormScreen>
-      <Stack.Screen options={{ title: 'Categorías' }} />
       <StaleNotice queries={[categories]} />
       {!data ? (
         <LoadStatus error={error?.message} onRetry={refetch} />

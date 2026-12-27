@@ -1,5 +1,3 @@
-import { Stack } from 'expo-router';
-
 import { hasHomeWidgets, useWidgetSettings } from '~/entities/home-widgets';
 import { useSession } from '~/entities/session';
 import { FavoritePockets, TopicSwitches } from '~/features/choose-widget-data';
@@ -10,7 +8,6 @@ export function WidgetsPage() {
   const { user } = useSession();
   return (
     <FormScreen>
-      <Stack.Screen options={{ title: 'Widgets' }} />
       {!hasHomeWidgets ? (
         <EmptyState
           title="Disponible en Android"

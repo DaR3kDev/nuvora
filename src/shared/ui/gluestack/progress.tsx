@@ -10,7 +10,7 @@ const UIProgress = createProgress({
 
 const progressStyle = tva({ base: 'h-1.5 w-full overflow-hidden rounded-full bg-secondary' });
 const filledTrackStyle = tva({
-  base: 'h-full rounded-full',
+  base: 'h-full w-full rounded-full',
   variants: { tone: { accent: 'bg-primary', neutral: 'bg-muted-foreground opacity-45' } },
 });
 
@@ -20,11 +20,9 @@ export function Progress({ className, ...props }: ProgressProps) {
   return <UIProgress {...props} className={progressStyle({ class: className })} context={{}} />;
 }
 
-type FilledTrackProps = ComponentProps<typeof UIProgress.FilledTrack> &
-  VariantProps<typeof filledTrackStyle> & { className?: string };
+type FilledTrackProps = VariantProps<typeof filledTrackStyle>;
 
-export function ProgressFilledTrack({ className, tone = 'accent', ...props }: FilledTrackProps) {
-  return (
-    <UIProgress.FilledTrack {...props} className={filledTrackStyle({ tone, class: className })} />
-  );
+/** As wide as the track. `FillTo` slides it: the one of gluestack-ui sets a width by itself. */
+export function ProgressFilledTrack({ tone = 'accent' }: FilledTrackProps) {
+  return <View className={filledTrackStyle({ tone })} />;
 }

@@ -28,6 +28,20 @@ los datos de ese usuario.
 - **Aportes automáticos:** el porcentaje de un ingreso se aparta en la misma transacción que lo
   guarda. El aporte mensual se hace cuando el usuario abre la app; no hay una tarea en segundo plano.
 
+## Navegación y velocidad
+
+Las pantallas usan [React Navigation](https://reactnavigation.org). Expo Router queda solo como servidor
+de `src/app/api` y no entra en la app. Para agregar una pantalla: su nombre y parámetros en
+`shared/navigation`, su componente en `navigation/root-stack.tsx` y su dirección en
+`navigation/linking.ts`, que también usan los widgets (`nuvora://…`).
+
+- El código de cada pantalla se ejecuta la primera vez que se abre (`inlineRequires` en Metro).
+- En el teléfono, la app abre con la sesión y los últimos datos guardados, y los actualiza después. Esa
+  copia está en el almacenamiento privado de la app, fuera de las copias de seguridad, y se borra al
+  cerrar sesión. Si cambia la forma de una respuesta, aumenta `VERSION` en `data-copy.native.ts`.
+- Las animaciones usan [Reanimated](https://docs.swmansion.com/react-native-reanimated/) y están en
+  `shared/ui/motion.tsx`.
+
 ## Reparto del salario
 
 El usuario divide su salario en las partes que quiera (hasta 10), con su nombre y porcentaje: gastos
@@ -109,9 +123,8 @@ Si cambia solo el servidor, basta con los pasos 2 a 4. La app instalada no se ac
 
 ```text
 src/
-├── app/         Rutas. Cada archivo solo conecta una URL con una pantalla o con el servidor
-│   ├── (tabs)/  Las cuatro pestañas
-│   └── api/     Rutas de la API
+├── app/         Servidor: las rutas de api/ y la página vacía que reciben los navegadores
+├── navigation/  Arranque de la app, pantallas, pestañas y direcciones
 ├── pages/       Pantallas por tema
 ├── widgets/     Bloques compartidos: pestañas, lista de movimientos, bloqueo y widgets de Android
 ├── features/    Lo que hace el usuario: entrar, guardar, mover dinero, elegir el mes

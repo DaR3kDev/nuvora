@@ -1,5 +1,5 @@
-import { useScrollToTop } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
+import { useHeaderHeight } from '@react-navigation/elements';
+import { useScrollToTop } from '@react-navigation/native';
 import { type ComponentRef, type ReactElement, type ReactNode, useRef } from 'react';
 import { FlatList, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

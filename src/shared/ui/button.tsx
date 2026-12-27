@@ -1,6 +1,8 @@
 import type { ComponentProps } from 'react';
+import Animated from 'react-native-reanimated';
 
 import { ButtonText, Button as UIButton } from './gluestack/button';
+import { usePressScale } from './motion';
 
 type Variant = 'primary' | 'secondary' | 'danger';
 
@@ -18,9 +20,12 @@ const variants: Record<Variant, ComponentProps<typeof UIButton>['variant']> = {
 };
 
 export function Button({ label, onPress, variant = 'primary', disabled }: Props) {
+  const { style, handlers } = usePressScale();
   return (
-    <UIButton variant={variants[variant]} isDisabled={disabled} onPress={onPress}>
-      <ButtonText>{label}</ButtonText>
-    </UIButton>
+    <Animated.View style={style}>
+      <UIButton variant={variants[variant]} isDisabled={disabled} onPress={onPress} {...handlers}>
+        <ButtonText>{label}</ButtonText>
+      </UIButton>
+    </Animated.View>
   );
 }

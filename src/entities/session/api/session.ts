@@ -19,10 +19,13 @@ function check({ error }: Result) {
   );
 }
 
-/** The signed-in user, or `null`. */
+/**
+ * The signed-in user, or `null`. Phones keep a copy of the session, so the app opens with it while
+ * the server confirms it.
+ */
 export function useSession() {
   const { data, isPending } = authClient.useSession();
-  return { user: data?.user ?? null, isPending };
+  return { user: data?.user ?? null, isPending: isPending && !data };
 }
 
 // Signing in also starts clean: a session that expired by itself leaves its data behind.

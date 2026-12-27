@@ -1,7 +1,6 @@
-import { router } from 'expo-router';
-
 import { type Pocket, PocketProgress, pocketStatusLabels, usePockets } from '~/entities/pocket';
 import { formatMoney } from '~/shared/lib';
+import { useAppNavigation } from '~/shared/navigation';
 import {
   Button,
   EmptyState,
@@ -15,6 +14,7 @@ import {
 } from '~/shared/ui';
 
 export function PocketsPage() {
+  const navigation = useAppNavigation();
   const pockets = usePockets();
   const { data, error, refetch } = pockets;
   const current = data?.filter(({ status }) => status !== 'archived') ?? [];
@@ -27,7 +27,7 @@ export function PocketsPage() {
         <Button
           label="Crear"
           variant="secondary"
-          onPress={() => router.push({ pathname: '/pocket/edit/[id]', params: { id: 'new' } })}
+          onPress={() => navigation.navigate('PocketEditor', { id: 'new' })}
         />
       }
     >
@@ -56,6 +56,7 @@ export function PocketsPage() {
 }
 
 function PocketList({ pockets }: { pockets: Pocket[] }) {
+  const navigation = useAppNavigation();
   return (
     <List>
       {pockets.map(({ id, name, accountName, status, balance, goalAmount }) => (
@@ -67,7 +68,7 @@ function PocketList({ pockets }: { pockets: Pocket[] }) {
           }
           trailing={<Text variant="amount">{formatMoney(balance)}</Text>}
           footer={<PocketProgress balance={balance} goalAmount={goalAmount} />}
-          onPress={() => router.push({ pathname: '/pocket/[id]', params: { id } })}
+          onPress={() => navigation.navigate('Pocket', { id })}
         />
       ))}
     </List>

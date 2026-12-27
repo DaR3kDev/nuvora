@@ -34,9 +34,11 @@ type TextFieldProps = Omit<ComponentProps<typeof TextInput>, 'style'> & {
   hint?: string;
   /** For the one value a form is about. */
   large?: boolean;
+  /** Inside the box, after the text. */
+  trailing?: ReactNode;
 };
 
-export function TextField({ label, error, hint, large, ...props }: TextFieldProps) {
+export function TextField({ label, error, hint, large, trailing, ...props }: TextFieldProps) {
   const theme = useTheme();
   return (
     <Field label={label} error={error} hint={hint}>
@@ -47,6 +49,7 @@ export function TextField({ label, error, hint, large, ...props }: TextFieldProp
           className={large ? 'min-h-16 px-0 text-[40px] font-medium tabular-nums' : undefined}
           {...props}
         />
+        {trailing}
       </Input>
     </Field>
   );

@@ -1,0 +1,58 @@
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { QueryClientProvider } from '@tanstack/react-query';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { useSession } from '~/entities/session';
+import { DataCopy, queryClient } from '~/shared/api';
+import { useColorScheme, useTheme } from '~/shared/theme';
+import { GluestackProvider } from '~/shared/ui';
+import { HomeWidgetsSync } from '~/widgets/home-screen';
+import { LockGate } from '~/widgets/lock-gate';
+
+import { linking } from './linking';
+import { RootStack } from './root-stack';
+
+// The logo stays until the first screen is ready, so there is no blank one in between.
+SplashScreen.preventAutoHideAsync();
+
+export function App() {
+  const base = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
+  const theme = useTheme();
+  const { user, isPending } = useSession();
+  // Until the saved session is read, neither the app nor the sign-in screen is the right one.
+  if (isPending) return null;
+  const navigationTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: theme.accent,
+      background: theme.background,
+      card: theme.surface,
+      text: theme.text,
+      border: theme.border,
+    },
+  };
+  return (
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <StatusBar style="auto" />
+      <QueryClientProvider client={queryClient}>
+        <DataCopy userId={user?.id ?? null}>
+          <HomeWidgetsSync />
+          <LockGate>
+            <GluestackProvider>
+              <NavigationContainer
+                linking={linking}
+                theme={navigationTheme}
+                onReady={() => SplashScreen.hide()}
+              >
+                <RootStack />
+              </NavigationContainer>
+            </GluestackProvider>
+          </LockGate>
+        </DataCopy>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  );
+}

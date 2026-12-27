@@ -1,17 +1,14 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
-
 import { useAccounts } from '~/entities/account';
 import { usePocket } from '~/entities/pocket';
 import { PocketForm } from '~/features/save-pocket';
-import { useClose } from '~/shared/lib';
+import type { ScreenProps } from '~/shared/navigation';
 import { Button, EmptyState, FormScreen, LoadStatus } from '~/shared/ui';
 
-export function PocketEditorPage() {
-  const params = useLocalSearchParams<{ id: string }>();
+export function PocketEditorPage({ route, navigation }: ScreenProps<'PocketEditor'>) {
+  const { params } = route;
   const id = params.id === 'new' ? null : params.id;
   const pocket = usePocket(id);
   const accounts = useAccounts();
-  const close = useClose('/pockets');
 
   function content() {
     if (!accounts.data || (id && !pocket.data)) {
@@ -36,18 +33,13 @@ export function PocketEditorPage() {
           />
           <Button
             label="Crear cuenta"
-            onPress={() => router.push({ pathname: '/account/[id]', params: { id: 'new' } })}
+            onPress={() => navigation.navigate('Account', { id: 'new' })}
           />
         </>
       );
     }
-    return <PocketForm pocket={pocket.data} accounts={options} onDone={close} />;
+    return <PocketForm pocket={pocket.data} accounts={options} onDone={navigation.goBack} />;
   }
 
-  return (
-    <FormScreen>
-      <Stack.Screen options={{ title: id ? 'Editar cajita' : 'Nueva cajita' }} />
-      {content()}
-    </FormScreen>
-  );
+  return <FormScreen>{content()}</FormScreen>;
 }

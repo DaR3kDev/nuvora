@@ -1,9 +1,9 @@
-import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { type Transaction, TransactionRow } from '~/entities/transaction';
 import { formatDay, useToday } from '~/shared/lib';
+import { useAppNavigation } from '~/shared/navigation';
 import { List, TabListScreen, Text } from '~/shared/ui';
 
 type Day = { key: string; items: Transaction[] };
@@ -20,6 +20,7 @@ function byDay(transactions: Transaction[]) {
 }
 
 function DaySection({ day, today }: { day: Day; today: string }) {
+  const navigation = useAppNavigation();
   return (
     <View className="gap-3">
       <Text variant="small" color="textSecondary">
@@ -30,9 +31,7 @@ function DaySection({ day, today }: { day: Day; today: string }) {
           <TransactionRow
             key={transaction.id}
             transaction={transaction}
-            onPress={() =>
-              router.push({ pathname: '/transaction/[id]', params: { id: transaction.id } })
-            }
+            onPress={() => navigation.navigate('Transaction', { id: transaction.id })}
           />
         ))}
       </List>

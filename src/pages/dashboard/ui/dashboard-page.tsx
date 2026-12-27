@@ -1,11 +1,11 @@
 import IconUserCircle from '@tabler/icons-react-native/IconUserCircle';
-import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { usePockets } from '~/entities/pocket';
 import { useSummary } from '~/entities/summary';
 import { useTransactions } from '~/entities/transaction';
 import { useMonth } from '~/features/select-month';
+import { useAppNavigation } from '~/shared/navigation';
 import {
   Button,
   EmptyState,
@@ -27,6 +27,7 @@ import { SalarySection } from './salary-section';
 const RECENT_COUNT = 5;
 
 export function DashboardPage() {
+  const navigation = useAppNavigation();
   const { month, setMonth } = useMonth();
   const summary = useSummary(month);
   const transactions = useTransactions(month);
@@ -58,7 +59,7 @@ export function DashboardPage() {
         />
         <Button
           label="Crear cuenta"
-          onPress={() => router.push({ pathname: '/account/[id]', params: { id: 'new' } })}
+          onPress={() => navigation.navigate('Account', { id: 'new' })}
         />
       </TabScreen>
     );
@@ -89,7 +90,10 @@ export function DashboardPage() {
             title="Últimos movimientos"
             action={
               transactions.data.length > RECENT_COUNT
-                ? { label: 'Ver todos', onPress: () => router.navigate('/transactions') }
+                ? {
+                    label: 'Ver todos',
+                    onPress: () => navigation.navigate('Tabs', { screen: 'Transactions' }),
+                  }
                 : undefined
             }
           >
@@ -102,11 +106,12 @@ export function DashboardPage() {
 }
 
 function ProfileButton() {
+  const navigation = useAppNavigation();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Perfil"
-      onPress={() => router.push('/profile')}
+      onPress={() => navigation.navigate('Profile')}
       style={({ pressed }) => [styles.profile, pressed && styles.pressed]}
     >
       <Icon icon={IconUserCircle} size={26} color="textSecondary" />

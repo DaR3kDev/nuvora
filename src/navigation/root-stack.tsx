@@ -1,0 +1,132 @@
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import { useSession } from '~/entities/session';
+import { AccountEditorPage } from '~/pages/accounts';
+import { CategoriesPage, CategoryEditorPage } from '~/pages/categories';
+import { PocketEditorPage, PocketMovePage, PocketPage } from '~/pages/pockets';
+import { ProfilePage } from '~/pages/profile';
+import { SalaryEditorPage, SalaryPage } from '~/pages/salary';
+import { SecurityPage } from '~/pages/security';
+import { SignInPage } from '~/pages/sign-in';
+import { TransactionEditorPage } from '~/pages/transactions';
+import { WidgetsPage } from '~/pages/widgets';
+import type { RootParams } from '~/shared/navigation';
+import { useTheme } from '~/shared/theme';
+
+import { Tabs } from './tabs';
+
+const Stack = createNativeStackNavigator<RootParams>();
+
+type WithId = { params: { id: string } };
+
+const titled = (newTitle: string, editTitle: string) => (props: { route: WithId }) => ({
+  title: props.route.params.id === 'new' ? newTitle : editTitle,
+});
+
+// A link to another record opens its own screen. Otherwise it would replace the one being edited.
+const byId = ({ params }: WithId) => params.id;
+
+const moveTitles: Record<string, string> = { withdrawal: 'Retirar', transfer: 'Trasladar' };
+
+/**
+ * All the screens, apart from the tabs. With `getComponent` and the inline requires of Metro, the
+ * code of each one runs the first time it opens and not when the app starts.
+ */
+export function RootStack() {
+  const theme = useTheme();
+  const { user } = useSession();
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerShadowVisible: false,
+        headerTitleStyle: { fontSize: 18, fontWeight: '500' },
+        headerStyle: { backgroundColor: theme.background },
+        freezeOnBlur: true,
+      }}
+    >
+      {user ? (
+        <>
+          <Stack.Screen
+            name="Tabs"
+            component={Tabs}
+            options={{ headerShown: false, title: 'Nuvora' }}
+          />
+          <Stack.Screen
+            name="Categories"
+            getComponent={() => CategoriesPage}
+            options={{ title: 'Categorías' }}
+          />
+          <Stack.Screen
+            name="Pocket"
+            getComponent={() => PocketPage}
+            getId={byId}
+            options={{ title: 'Cajita' }}
+          />
+          <Stack.Screen
+            name="Salary"
+            getComponent={() => SalaryPage}
+            options={{ title: 'Reparto del salario' }}
+          />
+          <Stack.Screen
+            name="Profile"
+            getComponent={() => ProfilePage}
+            options={{ title: 'Perfil' }}
+          />
+          <Stack.Screen
+            name="Security"
+            getComponent={() => SecurityPage}
+            options={{ title: 'Bloqueo de la app' }}
+          />
+          <Stack.Screen
+            name="Widgets"
+            getComponent={() => WidgetsPage}
+            options={{ title: 'Widgets' }}
+          />
+          <Stack.Group screenOptions={{ presentation: 'modal' }}>
+            <Stack.Screen
+              name="Transaction"
+              getComponent={() => TransactionEditorPage}
+              getId={byId}
+              options={titled('Nuevo movimiento', 'Editar movimiento')}
+            />
+            <Stack.Screen
+              name="Account"
+              getComponent={() => AccountEditorPage}
+              getId={byId}
+              options={titled('Nueva cuenta', 'Editar cuenta')}
+            />
+            <Stack.Screen
+              name="Category"
+              getComponent={() => CategoryEditorPage}
+              getId={byId}
+              options={titled('Nueva categoría', 'Editar categoría')}
+            />
+            <Stack.Screen
+              name="PocketEditor"
+              getComponent={() => PocketEditorPage}
+              getId={byId}
+              options={titled('Nueva cajita', 'Editar cajita')}
+            />
+            <Stack.Screen
+              name="PocketMove"
+              getComponent={() => PocketMovePage}
+              getId={byId}
+              options={({ route }) => ({ title: moveTitles[route.params.type ?? ''] ?? 'Aportar' })}
+            />
+            <Stack.Screen
+              name="SalaryEditor"
+              getComponent={() => SalaryEditorPage}
+              options={{ title: 'Repartir el salario' }}
+            />
+          </Stack.Group>
+        </>
+      ) : (
+        <Stack.Screen
+          name="SignIn"
+          getComponent={() => SignInPage}
+          options={{ headerShown: false, title: 'Entrar' }}
+        />
+      )}
+    </Stack.Navigator>
+  );
+}

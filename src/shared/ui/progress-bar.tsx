@@ -1,4 +1,5 @@
 import { Progress, ProgressFilledTrack } from './gluestack/progress';
+import { FillTo } from './motion';
 
 type Props = {
   /** From 0 to 100. */
@@ -16,7 +17,9 @@ export function ProgressBar({ percent, label, tone }: Props) {
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(percent) }}
     >
-      <ProgressFilledTrack tone={tone} />
+      <FillTo percent={percent}>
+        <ProgressFilledTrack tone={tone} />
+      </FillTo>
     </Progress>
   );
 }
