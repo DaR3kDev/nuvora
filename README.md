@@ -79,6 +79,21 @@ Para probarlos, crea e instala un development build. Hace falta una cuenta de Ex
 
 Cambiar los widgets en `app.json` exige otro build. Cambiar su diseño, no.
 
+## Publicar
+
+El servidor va en Expo Hosting y la app instalada lo busca en el `origin` de `app.json`. Los secretos
+viven en el entorno `production` de Expo, nunca en la app.
+
+1. Solo la primera vez: `bunx eas-cli env:push production --path .env` y
+   `bunx eas-cli env:create production --name BETTER_AUTH_URL --value https://nuvora.expo.app --visibility plaintext`.
+2. `bun run db:migrate` si hay migraciones nuevas.
+3. `bunx expo export --platform web`
+4. `bunx eas-cli deploy --prod --environment production`
+5. `bunx eas-cli build --profile preview --platform android` crea un APK para instalar. Con
+   `--profile production` crea el paquete para Google Play.
+
+Si cambia solo el servidor, basta con los pasos 2 a 4. La app instalada no se actualiza sola.
+
 ## Cambiar la base de datos
 
 1. Edita las tablas en `src/server/db/schema`.
