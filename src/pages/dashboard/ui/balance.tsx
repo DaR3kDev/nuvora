@@ -1,0 +1,116 @@
+import { router } from 'expo-router';
+import { Pressable, View } from 'react-native';
+
+import type { Pocket } from '~/entities/pocket';
+import { formatMoney } from '~/shared/lib';
+import { Text } from '~/shared/ui';
+
+/** How strong the violet of each pocket is, from the fullest one. Their count is the row limit. */
+const SHADES = [0.5, 0.36, 0.26, 0.18, 0.12];
+
+type Props = {
+  balance: number;
+  /** Part of `balance` that the pockets hold. */
+  reserved: number;
+  /** `undefined` while they load. Their total is shown instead. */
+  pockets?: Pocket[];
+};
+
+type Part = { key: string; label: string; amount: number; onPress?: () => void };
+
+function toParts(pockets: Pocket[]): Part[] {
+  const own = pockets
+    .filter(({ status }) => status !== 'archived')
+    .sort((a, b) => b.balance - a.balance);
+  // With more pockets than shades, the smallest ones share the last row.
+  const shown = own.length > SHADES.length ? own.slice(0, SHADES.length - 1) : own;
+  const rest = own.slice(shown.length);
+  const parts: Part[] = shown.map(({ id, name, balance }) => ({
+    key: id,
+    label: name,
+    amount: balance,
+    onPress: () => router.push({ pathname: '/pocket/[id]', params: { id } }),
+  }));
+  if (rest.length > 0) {
+    parts.push({
+      key: 'rest',
+      label: `Otras ${rest.length} cajitas`,
+      amount: rest.reduce((sum, { balance }) => sum + balance, 0),
+      onPress: () => router.navigate('/pockets'),
+    });
+  }
+  return parts;
+}
+
+/** What is free to spend, and a bar where each block is the money of one pocket. */
+export function Balance({ balance, reserved, pockets }: Props) {
+  const available = balance - reserved;
+  const parts = pockets
+    ? toParts(pockets)
+    : [{ key: 'reserved', label: 'En cajitas', amount: reserved }];
+  const split = reserved > 0 || (pockets !== undefined && parts.length > 0);
+
+  return (
+    <View className="gap-4">
+      <View>
+        <Text color="textSecondary">Libre para gastar</Text>
+        <Text
+          variant="display"
+          color={available < 0 ? 'expense' : 'text'}
+          adjustsFontSizeToFit
+          numberOfLines={1}
+        >
+          {formatMoney(available)}
+        </Text>
+      </View>
+      {split && (
+        <>
+          <View className="h-8 flex-row gap-1">
+            {available > 0 && <Block amount={available} opacity={1} />}
+            {parts.map(
+              ({ key, amount }, index) =>
+                amount > 0 && <Block key={key} amount={amount} opacity={SHADES[index]} />,
+            )}
+          </View>
+          <View>
+            {parts.map(({ key, label, amount, onPress }, index) => (
+              <Pressable
+                key={key}
+                accessibilityRole={onPress && 'button'}
+                disabled={!onPress}
+                onPress={onPress}
+                className="-mx-3 min-h-11 flex-row items-center gap-3 rounded-xl px-3 active:bg-secondary"
+              >
+                <View
+                  className="size-2.5 rounded-sm bg-primary"
+                  style={{ opacity: SHADES[index] }}
+                />
+                <Text numberOfLines={1} className="flex-1">
+                  {label}
+                </Text>
+                <Text variant="amount">{formatMoney(amount)}</Text>
+              </Pressable>
+            ))}
+            <View className="min-h-11 flex-row items-center gap-3">
+              <Text color="textSecondary" className="flex-1">
+                Total en tus cuentas
+              </Text>
+              <Text color="textSecondary" className="tabular-nums">
+                {formatMoney(balance)}
+              </Text>
+            </View>
+          </View>
+        </>
+      )}
+    </View>
+  );
+}
+
+function Block({ amount, opacity }: { amount: number; opacity: number }) {
+  return (
+    <View
+      className="min-w-1.5 basis-0 rounded-md bg-primary"
+      style={{ flexGrow: amount, opacity }}
+    />
+  );
+}

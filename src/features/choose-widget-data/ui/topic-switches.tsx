@@ -7,7 +7,7 @@ import {
   widgetTopics,
 } from '~/entities/home-widgets';
 import { Spacing, useTheme } from '~/shared/theme';
-import { Card, Text } from '~/shared/ui';
+import { Text } from '~/shared/ui';
 
 const topics: Record<WidgetTopic, { label: string; detail: string }> = {
   balance: { label: 'Saldo', detail: 'Lo disponible y lo que hay en cada cajita.' },
@@ -23,7 +23,7 @@ const topics: Record<WidgetTopic, { label: string; detail: string }> = {
 export function TopicSwitches({ settings }: { settings: WidgetSettings }) {
   const theme = useTheme();
   return (
-    <Card>
+    <View className="gap-4">
       {widgetTopics.map((topic) => (
         <View key={topic} style={styles.row}>
           <View style={styles.text}>
@@ -41,7 +41,7 @@ export function TopicSwitches({ settings }: { settings: WidgetSettings }) {
           />
         </View>
       ))}
-    </Card>
+    </View>
   );
 }
 

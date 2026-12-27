@@ -59,6 +59,8 @@ type FormChoicesProps<T extends FieldValues> = Connection<T> & {
   hint?: string;
   options: readonly { value: string; label: string; icon?: ReactNode }[];
   iconsOnly?: boolean;
+  /** Joined on one line and without a visible label: the options explain themselves. */
+  segmented?: boolean;
   /** Runs after the new value is set. */
   onChanged?: () => void;
 };
@@ -73,7 +75,11 @@ export function FormChoices<T extends FieldValues>({
 }: FormChoicesProps<T>) {
   const { field, fieldState } = useController({ control, name });
   return (
-    <Field label={label} hint={hint} error={fieldState.error?.message}>
+    <Field
+      label={props.segmented ? undefined : label}
+      hint={hint}
+      error={fieldState.error?.message}
+    >
       <Choices
         label={label}
         value={field.value}

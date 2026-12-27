@@ -1,23 +1,27 @@
-import { Text as NativeText, type TextProps as NativeTextProps, StyleSheet } from 'react-native';
+import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
 
-import { type ThemeColor, useTheme } from '../theme';
-
-export type TextProps = NativeTextProps & {
-  variant?: keyof typeof styles;
-  color?: ThemeColor;
+const variants = {
+  display: 'text-[44px] leading-[52px] font-medium tabular-nums',
+  title: 'text-[26px] leading-8 font-medium',
+  heading: 'text-lg leading-6 font-medium',
+  body: 'text-base leading-6',
+  strong: 'text-base leading-6 font-medium',
+  small: 'text-sm leading-5',
+  amount: 'text-base leading-6 font-medium tabular-nums',
 };
 
-export function Text({ variant = 'body', color = 'text', style, ...props }: TextProps) {
-  const theme = useTheme();
-  return <NativeText style={[styles[variant], { color: theme[color] }, style]} {...props} />;
-}
+const colors = {
+  text: 'text-foreground',
+  textSecondary: 'text-muted-foreground',
+  income: 'text-income',
+  expense: 'text-destructive',
+};
 
-const styles = StyleSheet.create({
-  display: { fontSize: 40, lineHeight: 48, fontWeight: 600, fontVariant: ['tabular-nums'] },
-  title: { fontSize: 28, lineHeight: 36, fontWeight: 600 },
-  heading: { fontSize: 18, lineHeight: 24, fontWeight: 600 },
-  body: { fontSize: 16, lineHeight: 24 },
-  strong: { fontSize: 16, lineHeight: 24, fontWeight: 500 },
-  small: { fontSize: 14, lineHeight: 20 },
-  amount: { fontSize: 16, lineHeight: 24, fontWeight: 500, fontVariant: ['tabular-nums'] },
-});
+export type TextProps = NativeTextProps & {
+  variant?: keyof typeof variants;
+  color?: keyof typeof colors;
+};
+
+export function Text({ variant = 'body', color = 'text', className = '', ...props }: TextProps) {
+  return <NativeText {...props} className={`${variants[variant]} ${colors[color]} ${className}`} />;
+}

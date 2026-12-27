@@ -1,9 +1,8 @@
 import IconChevronLeft from '@tabler/icons-react-native/IconChevronLeft';
 import IconChevronRight from '@tabler/icons-react-native/IconChevronRight';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { formatMonth, shiftMonth } from '../lib/date';
-import { Spacing } from '../theme';
 import { Icon, type IconComponent } from './icon';
 import { Text } from './text';
 
@@ -11,15 +10,15 @@ type Props = { month: string; onChange: (month: string) => void };
 
 export function MonthPicker({ month, onChange }: Props) {
   return (
-    <View style={styles.row}>
+    <View className="-mr-3 flex-row items-center">
+      <Text variant="heading" accessibilityLiveRegion="polite" className="flex-1">
+        {formatMonth(month)}
+      </Text>
       <Arrow
         label="Mes anterior"
         icon={IconChevronLeft}
         onPress={() => onChange(shiftMonth(month, -1))}
       />
-      <Text variant="strong" accessibilityLiveRegion="polite">
-        {formatMonth(month)}
-      </Text>
       <Arrow
         label="Mes siguiente"
         icon={IconChevronRight}
@@ -37,20 +36,9 @@ function Arrow({ label, icon, onPress }: ArrowProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.arrow, pressed && styles.pressed]}
+      className="size-12 items-center justify-center rounded-full active:bg-secondary"
     >
-      <Icon icon={icon} />
+      <Icon icon={icon} size={20} color="textSecondary" />
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
-  },
-  arrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.5 },
-});

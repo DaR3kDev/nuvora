@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useSession } from '~/entities/session';
 import { queryClient } from '~/shared/api';
 import { useColorScheme, useTheme } from '~/shared/theme';
+import { GluestackProvider } from '~/shared/ui';
 import { HomeWidgetsSync } from '~/widgets/home-screen';
 import { LockGate } from '~/widgets/lock-gate';
 
@@ -34,31 +35,34 @@ export default function RootLayout() {
       <ThemeProvider value={navigationTheme}>
         <HomeWidgetsSync />
         <LockGate>
-          <Stack
-            screenOptions={{
-              headerShadowVisible: false,
-              headerStyle: { backgroundColor: theme.background },
-            }}
-          >
-            <Stack.Protected guard={user !== null}>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Nuvora' }} />
-              <Stack.Screen name="transaction/[id]" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="account/[id]" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="categories" />
-              <Stack.Screen name="category/[id]" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="pocket/[id]" />
-              <Stack.Screen name="pocket/edit/[id]" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="pocket/move/[id]" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="salary/index" />
-              <Stack.Screen name="salary/edit" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="profile" />
-              <Stack.Screen name="security" />
-              <Stack.Screen name="widgets" />
-            </Stack.Protected>
-            <Stack.Protected guard={user === null}>
-              <Stack.Screen name="sign-in" options={{ headerShown: false, title: 'Entrar' }} />
-            </Stack.Protected>
-          </Stack>
+          <GluestackProvider>
+            <Stack
+              screenOptions={{
+                headerShadowVisible: false,
+                headerTitleStyle: { fontSize: 18, fontWeight: '500' },
+                headerStyle: { backgroundColor: theme.background },
+              }}
+            >
+              <Stack.Protected guard={user !== null}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Nuvora' }} />
+                <Stack.Screen name="transaction/[id]" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="account/[id]" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="categories" />
+                <Stack.Screen name="category/[id]" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="pocket/[id]" />
+                <Stack.Screen name="pocket/edit/[id]" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="pocket/move/[id]" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="salary/index" />
+                <Stack.Screen name="salary/edit" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="profile" />
+                <Stack.Screen name="security" />
+                <Stack.Screen name="widgets" />
+              </Stack.Protected>
+              <Stack.Protected guard={user === null}>
+                <Stack.Screen name="sign-in" options={{ headerShown: false, title: 'Entrar' }} />
+              </Stack.Protected>
+            </Stack>
+          </GluestackProvider>
         </LockGate>
       </ThemeProvider>
     </QueryClientProvider>

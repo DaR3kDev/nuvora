@@ -1,23 +1,22 @@
-import { StyleSheet, View } from 'react-native';
+import { Progress, ProgressFilledTrack } from './gluestack/progress';
 
-import { useTheme } from '../theme';
+type Props = {
+  /** From 0 to 100. */
+  percent: number;
+  label: string;
+  /** `neutral` when another bar next to it is the one that matters. */
+  tone?: 'accent' | 'neutral';
+};
 
-/** `percent` goes from 0 to 100. */
-export function ProgressBar({ percent, label }: { percent: number; label: string }) {
-  const theme = useTheme();
+export function ProgressBar({ percent, label, tone }: Props) {
   return (
-    <View
+    <Progress
+      value={percent}
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(percent) }}
-      style={[styles.track, { backgroundColor: theme.raised }]}
     >
-      <View style={[styles.bar, { width: `${percent}%`, backgroundColor: theme.accent }]} />
-    </View>
+      <ProgressFilledTrack tone={tone} />
+    </Progress>
   );
 }
-
-const styles = StyleSheet.create({
-  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  bar: { height: 6, borderRadius: 3 },
-});

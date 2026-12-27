@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { type Pocket, type PocketStatus, setPocketStatus } from '~/entities/pocket';
 import { Spacing } from '~/shared/theme';
-import { Button, FormError, Text } from '~/shared/ui';
+import { Button, FormError, Section, Text } from '~/shared/ui';
 
 const actions: Record<PocketStatus, { status: PocketStatus; label: string }[]> = {
   active: [
@@ -45,10 +45,7 @@ export function StatusActions({ pocket }: { pocket: Pocket }) {
   }
 
   return (
-    <View style={styles.section}>
-      <Text variant="heading" accessibilityRole="header">
-        Estado
-      </Text>
+    <Section title="Estado">
       <Text color="textSecondary">{hints[pocket.status]}</Text>
       {error && <FormError message={error} />}
       <View style={styles.actions}>
@@ -62,11 +59,10 @@ export function StatusActions({ pocket }: { pocket: Pocket }) {
           />
         ))}
       </View>
-    </View>
+    </Section>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: Spacing.two },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
 });

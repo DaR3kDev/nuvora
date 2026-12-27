@@ -66,7 +66,7 @@ Jetpack Glance. El diseño está en `src/widgets/home-screen` y su registro en `
 - No muestran datos hasta que el usuario elige cuáles en Perfil › Widgets.
 - Solo reciben los textos que muestran. Se vacían al cerrar sesión y no entran en las copias de
   seguridad del teléfono.
-- No se ofrecen para la pantalla bloqueada (`plugins/with-widgets-off-lock-screen.js`).
+- No se ofrecen para la pantalla bloqueada (`plugins/with-widgets-off-lock-screen.ts`).
 - Se actualizan al usar la app, no en segundo plano. Cada uno dice de cuándo son sus datos.
 - Los accesos rápidos abren el formulario, y el bloqueo de la app se pide antes.
 
@@ -129,7 +129,12 @@ src/
 - Una consulta o una regla financiera: `server/repositories`.
 - Una regla de validación: el esquema de Zod en `entities/<entidad>/model`. Lo usan el formulario y la
   API, así que se escribe una sola vez.
-- Un botón o campo genérico: `shared/ui`. Colores y espacios: `shared/theme`.
+- Un botón o campo genérico: `shared/ui`. Por dentro usa [gluestack-ui](https://gluestack.io/ui), cuyos
+  componentes están copiados y adaptados en `shared/ui/gluestack`. Las pantallas usan solo `shared/ui`.
+- Colores: `shared/theme/global.css` (clases) y `shared/theme/theme.ts` (iconos y navegación). Cambia
+  los dos a la vez.
+- Un ajuste del proyecto de Android que Expo no ofrece: un config plugin en `plugins/`, en TypeScript.
+  Una función propia que use APIs de Android: un módulo de Expo en Kotlin. Hoy no hace falta ninguno.
 
 La app sigue [Feature-Sliced Design](https://feature-sliced.design/): cada capa importa solo de las
 que tiene debajo y a través del `index.ts` de cada módulo.

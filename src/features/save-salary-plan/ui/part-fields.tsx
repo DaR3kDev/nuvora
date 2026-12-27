@@ -81,6 +81,7 @@ export function PartFields({
         control={control}
         name={`parts.${index}.kind`}
         label="Para qué es"
+        segmented
         hint={saves ? 'Nuvora te dice cuánto te falta.' : 'Nuvora te avisa si te pasas.'}
         options={kindOptions}
       />
@@ -127,5 +128,5 @@ export function PartFields({
 }
 
 const styles = StyleSheet.create({
-  fields: { gap: Spacing.three, paddingBottom: Spacing.three },
+  fields: { gap: Spacing.four },
 });
