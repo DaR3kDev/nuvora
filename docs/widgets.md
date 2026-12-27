@@ -1,0 +1,25 @@
+# Widgets de Android
+
+[← Volver al README](../README.md)
+
+Son seis: saldo disponible y de cada cajita, reparto del salario, gastos del mes, metas de ahorro,
+cajitas favoritas y accesos rápidos para anotar un gasto o un ingreso. Usan `expo-widgets`, que genera las
+clases de Kotlin y dibuja con Jetpack Glance. El diseño está en `src/widgets/home-screen` y su registro en `app.json`.
+
+- No muestran datos hasta que el usuario elige cuáles en Perfil › Widgets.
+- Solo reciben los textos que muestran. Se vacían al cerrar sesión y no entran en las copias de
+  seguridad del teléfono.
+- No se ofrecen para la pantalla bloqueada (`plugins/with-widgets-off-lock-screen.ts`).
+- Se actualizan al usar la app, no en segundo plano. Cada uno dice de cuándo son sus datos.
+- Los accesos rápidos abren el formulario, y el bloqueo de la app se pide antes.
+
+## Probarlos
+
+No funcionan en Expo Go. Para probarlos, crea e instala un development build. Hace falta una cuenta de Expo:
+
+1. `bunx eas-cli login`
+2. `bunx eas-cli build --profile development --platform android`
+3. Instala el APK del enlace que aparece al terminar.
+4. `bunx expo start` y abre la app instalada.
+
+Cambiar los widgets en `app.json` exige otro build. Cambiar su diseño, no.
