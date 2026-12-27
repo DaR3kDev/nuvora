@@ -1,10 +1,43 @@
 import { useHeaderHeight } from '@react-navigation/elements';
 import { useScrollToTop } from '@react-navigation/native';
-import { type ComponentRef, type ReactElement, type ReactNode, useRef } from 'react';
+import {
+  type ComponentRef,
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  useContext,
+  useRef,
+} from 'react';
 import { FlatList, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaxContentWidth, Spacing, TabBar, useTheme } from '../theme';
+import { Appear } from './motion';
 import { Text } from './text';
+
+const TAB_GAP = 40;
+const FORM_GAP = 28;
+
+/** Space between the parts of the screen around. */
+const Gap = createContext(0);
+
+/**
+ * What a screen shows once its data arrives. It fades in after the spinner, and not at all when the
+ * data was there from the start. With another `key`, it does it again.
+ */
+export function Loaded({ children }: { children: ReactNode }) {
+  return <Appear style={{ gap: useContext(Gap) }}>{children}</Appear>;
+}
+
+type BodyProps = { gap: number; children: ReactNode };
+
+function Body({ gap, children }: BodyProps) {
+  return (
+    <Gap value={gap}>
+      <LayoutAnimationConfig skipEntering>{children}</LayoutAnimationConfig>
+    </Gap>
+  );
+}
 
 type TabProps = {
   title: string;
@@ -49,7 +82,7 @@ export function TabScreen({ children, ...header }: TabProps) {
         contentContainerStyle={[styles.content, styles.tabContent, bottom]}
       >
         <TabHeader {...header} />
-        {children}
+        <Body gap={TAB_GAP}>{children}</Body>
       </ScrollView>
     </View>
   );
@@ -76,7 +109,7 @@ export function TabListScreen<T extends { key: string }>({
         ListHeaderComponent={
           <View style={[styles.tabContent, styles.listHeader]}>
             <TabHeader {...header} />
-            {children}
+            <Body gap={TAB_GAP}>{children}</Body>
           </View>
         }
         initialNumToRender={6}
@@ -108,7 +141,7 @@ export function FormScreen({ children }: { children: ReactNode }) {
           { paddingBottom: insets.bottom + Spacing.four },
         ]}
       >
-        {children}
+        <Body gap={FORM_GAP}>{children}</Body>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -123,11 +156,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: Spacing.three,
   },
-  tabContent: { gap: 40 },
+  tabContent: { gap: TAB_GAP },
   list: { gap: Spacing.four },
   // Together with the gap of the list, as far as the sections of the other tabs.
   listHeader: { marginBottom: Spacing.three },
-  formContent: { gap: 28 },
+  formContent: { gap: FORM_GAP },
   // As tall as a button, so the title sits at the same height on every tab.
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   title: { flex: 1 },

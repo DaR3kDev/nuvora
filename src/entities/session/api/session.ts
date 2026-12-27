@@ -1,8 +1,10 @@
 import { authClient, queryClient } from '~/shared/api';
 
-import type { SignInInput, SignUpInput } from '../model/credentials';
+import { toImage } from '../model/avatar';
+import type { PasswordInput, ProfileInput, SignInInput, SignUpInput } from '../model/credentials';
 
 const messages: Record<string, string> = {
+  INVALID_PASSWORD: 'La contraseña actual no es correcta.',
   INVALID_EMAIL_OR_PASSWORD: 'El correo o la contraseña no coinciden.',
   USER_ALREADY_EXISTS: 'Ya hay una cuenta con ese correo. Entra con tu contraseña.',
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
@@ -37,6 +39,21 @@ export async function signIn(input: SignInInput) {
 export async function signUp(input: SignUpInput) {
   queryClient.clear();
   check(await authClient.signUp.email(input));
+}
+
+export async function updateProfile({ name, symbol }: ProfileInput) {
+  check(await authClient.updateUser({ name, image: toImage(symbol) }));
+}
+
+/** Whoever was signed in somewhere else with the old one has to sign in again. */
+export async function changePassword({ current, next }: PasswordInput) {
+  check(
+    await authClient.changePassword({
+      currentPassword: current,
+      newPassword: next,
+      revokeOtherSessions: true,
+    }),
+  );
 }
 
 export async function signOut() {

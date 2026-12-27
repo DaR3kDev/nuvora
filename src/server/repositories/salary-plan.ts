@@ -172,17 +172,22 @@ export const salaryPlanRepository = {
         .values({ userId, salary })
         .onConflictDoUpdate({ target: salaryPlans.userId, set: { salary } });
       await clearParts(tx, userId);
-      for (const [position, { categoryIds, ...part }] of input.parts.entries()) {
-        const inserted = await tx
-          .insert(salaryParts)
-          .values({ ...part, userId, position })
-          .onConflictDoNothing()
-          .returning({ id: salaryParts.id });
-        // The user's own parts were just removed, so the id belongs to someone else.
-        if (inserted.length === 0) throw new HttpError(409, 'No se pudo guardar esa parte.');
+      const inserted = await tx
+        .insert(salaryParts)
+        .values(
+          input.parts.map(({ categoryIds, ...part }, position) => ({ ...part, userId, position })),
+        )
+        .onConflictDoNothing()
+        .returning({ id: salaryParts.id });
+      // The user's own parts were just removed, so the id belongs to someone else.
+      if (inserted.length < input.parts.length) {
+        throw new HttpError(409, 'No se pudo guardar esa parte.');
+      }
+      for (const { id, categoryIds } of input.parts) {
+        if (categoryIds.length === 0) continue;
         await tx
           .update(categories)
-          .set({ salaryPartId: part.id })
+          .set({ salaryPartId: id })
           .where(and(eq(categories.userId, userId), inArray(categories.id, categoryIds)));
       }
     });

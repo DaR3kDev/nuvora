@@ -1,22 +1,21 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 
 import { AccountsPage } from '~/pages/accounts';
 import { DashboardPage } from '~/pages/dashboard';
 import { PocketsPage } from '~/pages/pockets';
 import { TransactionsPage } from '~/pages/transactions';
 import type { TabParams } from '~/shared/navigation';
-import { FadeInTab } from '~/shared/ui';
 import { AppTabBar } from '~/widgets/app-tabs';
 
-const Tab = createBottomTabNavigator<TabParams>();
+const Tab = createMaterialTopTabNavigator<TabParams>();
 
+/** The four sections, side by side: swiping the screen or pressing the bar goes to another one. */
 export function Tabs() {
   return (
     <Tab.Navigator
       tabBar={(props) => <AppTabBar {...props} />}
-      screenLayout={({ children }) => <FadeInTab>{children}</FadeInTab>}
-      // A hidden tab stops drawing until it is seen again.
-      screenOptions={{ headerShown: false, freezeOnBlur: true }}
+      tabBarPosition="bottom"
+      screenOptions={{ lazy: true }}
     >
       <Tab.Screen name="Dashboard" component={DashboardPage} options={{ title: 'Nuvora' }} />
       <Tab.Screen

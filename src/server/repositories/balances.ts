@@ -34,6 +34,15 @@ export async function getAvailable(db: Db | Tx, userId: string, accountId: strin
   return row ? row.balance - row.reserved : 0;
 }
 
+/** The same for every account of the user, by its id. */
+export async function getAllAvailable(db: Db | Tx, userId: string) {
+  const rows = await db
+    .select({ id: accounts.id, balance: accountBalance, reserved: accountReserved })
+    .from(accounts)
+    .where(eq(accounts.userId, userId));
+  return new Map(rows.map(({ id, balance, reserved }) => [id, balance - reserved]));
+}
+
 export async function getPocketBalance(db: Db | Tx, pocketId: string) {
   const [row] = await db
     .select({ balance: pocketBalance })

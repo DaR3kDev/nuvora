@@ -2,6 +2,8 @@ import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/
 import { QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useLayoutEffect } from 'react';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useSession } from '~/entities/session';
@@ -21,6 +23,10 @@ export function App() {
   const base = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
   const theme = useTheme();
   const { user, isPending } = useSession();
+  // The phone's window shows between two screens while they move, and by itself it is white.
+  useLayoutEffect(() => {
+    SystemUI.setBackgroundColorAsync(theme.background);
+  }, [theme.background]);
   // Until the saved session is read, neither the app nor the sign-in screen is the right one.
   if (isPending) return null;
   const navigationTheme = {

@@ -7,10 +7,10 @@ import { formatMoney } from '~/shared/lib/money';
 import { formatPercent, sumPercents } from '~/shared/lib/percent';
 
 import { type Db, getDb, type Tx } from '../db/client';
-import { accounts, pocketMovements, pockets } from '../db/schema';
+import { accounts, pocketMovements, pockets, salaryParts } from '../db/schema';
 import { HttpError } from '../http/route';
 import { checkSameRecord, parse, parseNewId } from '../http/validate';
-import { getAvailable, getPocketBalance, pocketBalance } from './balances';
+import { getAllAvailable, getAvailable, getPocketBalance, pocketBalance } from './balances';
 import { bogotaToday } from './today';
 
 const notFound = () => new HttpError(404, 'Esa cajita ya no existe.');
@@ -40,6 +40,52 @@ async function find(tx: Tx, userId: string, id: string) {
   const [pocket] = await tx.select().from(pockets).where(owned(userId, id));
   if (!pocket) throw notFound();
   return pocket;
+}
+
+/** Id of a monthly contribution. Each pocket makes one a month at most. */
+const scheduleId = (pocketId: string, month: string) => `schedule:${pocketId}:${month}`;
+
+/** The pockets with contributions to make up to `today`, and the months of each one. */
+async function findDue(db: Db | Tx, userId: string, today: string) {
+  const scheduled = await db
+    .select({
+      id: pockets.id,
+      accountId: pockets.accountId,
+      goalAmount: pockets.goalAmount,
+      autoAmount: pockets.autoAmount,
+      autoDay: pockets.autoDay,
+      autoSince: pockets.autoSince,
+      balance: pocketBalance,
+    })
+    .from(pockets)
+    .where(
+      and(eq(pockets.userId, userId), eq(pockets.status, 'active'), isNotNull(pockets.autoAmount)),
+    )
+    .orderBy(asc(pockets.createdAt), asc(pockets.id));
+
+  const due = scheduled.flatMap(({ autoAmount, autoDay, autoSince, ...pocket }) => {
+    if (!autoAmount || !autoDay || !autoSince) return [];
+    const months: string[] = [];
+    for (let m = autoSince.slice(0, 7); m <= today.slice(0, 7); m = shiftMonth(m, 1)) {
+      const day = `${m}-${String(autoDay).padStart(2, '0')}`;
+      if (day >= autoSince && day <= today) months.push(m);
+    }
+    return [{ ...pocket, autoAmount, months }];
+  });
+  const ids = due.flatMap(({ id, months }) => months.map((month) => scheduleId(id, month)));
+  if (ids.length === 0) return [];
+
+  const made = await db
+    .select({ id: pocketMovements.id })
+    .from(pocketMovements)
+    .where(inArray(pocketMovements.id, ids));
+  const done = new Set(made.map(({ id }) => id));
+  return due
+    .map(({ months, ...pocket }) => ({
+      ...pocket,
+      months: months.filter((month) => !done.has(scheduleId(pocket.id, month))),
+    }))
+    .filter(({ months }) => months.length > 0);
 }
 
 /** The pockets of an account that receive money cannot ask for more than the whole income. */
@@ -144,6 +190,23 @@ export const pocketRepository = {
     return { id };
   },
 
+  /** One that has held money keeps its history: it can only be archived. */
+  async remove(userId: string, id: string) {
+    await getDb().transaction(async (tx) => {
+      await find(tx, userId, id);
+      const [movement] = await tx
+        .select({ id: pocketMovements.id })
+        .from(pocketMovements)
+        .where(or(eq(pocketMovements.fromPocketId, id), eq(pocketMovements.toPocketId, id)))
+        .limit(1);
+      if (movement) {
+        throw new HttpError(409, 'No se puede eliminar: la cajita tiene historial. Archívala.');
+      }
+      await tx.update(salaryParts).set({ pocketId: null }).where(eq(salaryParts.pocketId, id));
+      await tx.delete(pockets).where(owned(userId, id));
+    });
+  },
+
   async listMovements(userId: string, pocketId: string): Promise<PocketMovement[]> {
     await this.get(userId, pocketId);
     const from = alias(pockets, 'from_pocket');
@@ -223,61 +286,49 @@ export const pocketRepository = {
    */
   async runSchedule(userId: string) {
     const today = bogotaToday();
-    const month = today.slice(0, 7);
-    let made = 0;
-    const scheduled = and(
-      eq(pockets.userId, userId),
-      eq(pockets.status, 'active'),
-      isNotNull(pockets.autoAmount),
-    );
-    // Runs every time the app opens. Most of them there is nothing to do.
-    const [any] = await getDb().select({ id: pockets.id }).from(pockets).where(scheduled).limit(1);
-    if (!any) return { made };
-    await getDb().transaction(async (tx) => {
-      const due = await tx
-        .select()
-        .from(pockets)
-        .where(scheduled)
-        .orderBy(asc(pockets.createdAt), asc(pockets.id));
-      for (const pocket of due) {
-        const { autoAmount, autoDay, autoSince } = pocket;
-        if (!autoAmount || !autoDay || !autoSince) continue;
-        for (let m = autoSince.slice(0, 7); m <= month; m = shiftMonth(m, 1)) {
-          const day = `${m}-${String(autoDay).padStart(2, '0')}`;
-          if (day < autoSince || day > today) continue;
-          const id = `schedule:${pocket.id}:${m}`;
-          const [existing] = await tx
-            .select({ id: pocketMovements.id })
-            .from(pocketMovements)
-            .where(eq(pocketMovements.id, id));
-          if (existing) continue;
-          const missing =
-            pocket.goalAmount === null
-              ? autoAmount
-              : pocket.goalAmount - (await getPocketBalance(tx, pocket.id));
+    // Runs every time the app opens. Most of them there is nothing to do, nor to lock.
+    if ((await findDue(getDb(), userId, today)).length === 0) return { made: 0 };
+
+    const made = await getDb().transaction(async (tx) => {
+      // Read again: another phone could have made them in between.
+      const due = await findDue(tx, userId, today);
+      const available = await getAllAvailable(tx, userId);
+      const deposits: (typeof pocketMovements.$inferInsert)[] = [];
+      const complete: string[] = [];
+      for (const { id, accountId, goalAmount, autoAmount, balance, months } of due) {
+        let saved = balance;
+        for (const month of months) {
+          const missing = goalAmount === null ? autoAmount : goalAmount - saved;
           if (missing <= 0) {
-            // With the goal met there is nothing to owe. Otherwise, taking the money out later would
-            // set it aside again for every month that went by.
-            await tx
-              .update(pockets)
-              .set({ autoSince: bogotaToday(1) })
-              .where(owned(userId, pocket.id));
+            complete.push(id);
             break;
           }
           const amount = Math.min(autoAmount, missing);
-          if (amount > (await getAvailable(tx, userId, pocket.accountId))) continue;
-          await tx.insert(pocketMovements).values({
-            id,
+          const free = available.get(accountId) ?? 0;
+          if (amount > free) continue;
+          deposits.push({
+            id: scheduleId(id, month),
             userId,
             type: 'deposit',
             origin: 'schedule',
             amount,
-            toPocketId: pocket.id,
+            toPocketId: id,
             date: today,
           });
-          made += 1;
+          saved += amount;
+          available.set(accountId, free - amount);
         }
       }
+      if (complete.length > 0) {
+        // With the goal met there is nothing to owe. Otherwise, taking the money out later would
+        // set it aside again for every month that went by.
+        await tx
+          .update(pockets)
+          .set({ autoSince: bogotaToday(1) })
+          .where(and(eq(pockets.userId, userId), inArray(pockets.id, complete)));
+      }
+      if (deposits.length > 0) await tx.insert(pocketMovements).values(deposits);
+      return deposits.length;
     });
     return { made };
   },

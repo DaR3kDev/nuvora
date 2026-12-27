@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState, StyleSheet, Switch, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 
 import {
   askBiometrics,
@@ -7,8 +7,8 @@ import {
   getBiometricSupport,
   updateLock,
 } from '~/entities/app-lock';
-import { Spacing, useTheme } from '~/shared/theme';
-import { FormError, Text } from '~/shared/ui';
+import { Spacing } from '~/shared/theme';
+import { FormError, SwitchRow, Text } from '~/shared/ui';
 
 const hints: Record<BiometricSupport, string> = {
   ready: 'Tu teléfono la comprueba. Nuvora nunca la ve ni la guarda.',
@@ -17,7 +17,6 @@ const hints: Record<BiometricSupport, string> = {
 };
 
 export function BiometricsSetting({ enabled }: { enabled: boolean }) {
-  const theme = useTheme();
   const [support, setSupport] = useState<BiometricSupport | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,17 +40,12 @@ export function BiometricsSetting({ enabled }: { enabled: boolean }) {
 
   return (
     <View style={styles.box}>
-      <View style={styles.row}>
-        <Text style={styles.label}>Huella o rostro</Text>
-        <Switch
-          accessibilityLabel="Huella o rostro"
-          value={enabled}
-          disabled={!enabled && support !== 'ready'}
-          onValueChange={change}
-          trackColor={{ true: theme.accent, false: theme.border }}
-          thumbColor={theme.surface}
-        />
-      </View>
+      <SwitchRow
+        label="Huella o rostro"
+        value={enabled}
+        disabled={!enabled && support !== 'ready'}
+        onChange={change}
+      />
       {error ? (
         <FormError message={error} />
       ) : (
@@ -67,6 +61,4 @@ export function BiometricsSetting({ enabled }: { enabled: boolean }) {
 
 const styles = StyleSheet.create({
   box: { gap: Spacing.one },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  label: { flex: 1 },
 });

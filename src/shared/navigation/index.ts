@@ -25,6 +25,9 @@ export type RootParams = {
   Salary: undefined;
   SalaryEditor: undefined;
   Profile: undefined;
+  ProfileEditor: undefined;
+  Password: undefined;
+  Personalize: undefined;
   Security: undefined;
   Widgets: undefined;
   SignIn: undefined;

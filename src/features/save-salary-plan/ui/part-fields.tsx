@@ -1,12 +1,20 @@
 import { type Control, useController, useWatch } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import type { Category } from '~/entities/category';
 import type { Pocket } from '~/entities/pocket';
 import type { SalaryPlan } from '~/entities/salary-plan';
 import { formatMoney } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
-import { Button, Choices, Field, FormChoices, FormTextField, MultiChoices } from '~/shared/ui';
+import {
+  Appear,
+  Button,
+  Choices,
+  Field,
+  FormChoices,
+  FormTextField,
+  MultiChoices,
+} from '~/shared/ui';
 
 import type { PlanValues } from '../model/values';
 
@@ -55,7 +63,7 @@ export function PartFields({
   );
 
   return (
-    <View style={styles.fields}>
+    <Appear style={styles.fields}>
       <FormTextField
         control={control}
         name={`parts.${index}.name`}
@@ -123,7 +131,7 @@ export function PartFields({
         </Field>
       )}
       <Button label="Quitar esta parte" variant="danger" onPress={onRemove} />
-    </View>
+    </Appear>
   );
 }
 

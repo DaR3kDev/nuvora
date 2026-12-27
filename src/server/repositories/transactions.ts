@@ -121,8 +121,8 @@ export const transactionRepository = {
         current.accountId !== input.accountId;
       if (!moneyChanged) return;
       // Incomes that were never shared out stay that way when they are corrected.
-      const reversed = await reverseIncome(tx, userId, id);
-      if (reversed && input.type === 'income') {
+      const shared = await reverseIncome(tx, userId, id);
+      if (shared && input.type === 'income') {
         await distributeIncome(tx, userId, { ...input, id });
       }
     });

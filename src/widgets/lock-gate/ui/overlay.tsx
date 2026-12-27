@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import Animated, { FadeOut } from 'react-native-reanimated';
+
+// It covers the app at once and only fades when it is unlocked.
 
 export function Overlay({ children }: { children: ReactNode }) {
-  return <View style={StyleSheet.absoluteFill}>{children}</View>;
+  return (
+    <Animated.View exiting={FadeOut.duration(200)} style={StyleSheet.absoluteFill}>
+      {children}
+    </Animated.View>
+  );
 }

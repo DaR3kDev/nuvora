@@ -1,12 +1,10 @@
-import { StyleSheet, Switch, View } from 'react-native';
+import { View } from 'react-native';
 
 import { toggleFavoritePocket, type WidgetSettings } from '~/entities/home-widgets';
 import { usePockets } from '~/entities/pocket';
-import { Spacing, useTheme } from '~/shared/theme';
-import { LoadStatus, Section, Text } from '~/shared/ui';
+import { LoadStatus, Section, SwitchRow, Text } from '~/shared/ui';
 
 export function FavoritePockets({ settings }: { settings: WidgetSettings }) {
-  const theme = useTheme();
   const pockets = usePockets();
   if (!pockets.data) {
     return <LoadStatus error={pockets.error?.message} onRetry={() => pockets.refetch()} />;
@@ -19,24 +17,15 @@ export function FavoritePockets({ settings }: { settings: WidgetSettings }) {
       ) : (
         <View>
           {available.map(({ id, name }) => (
-            <View key={id} style={styles.row}>
-              <Text style={styles.name}>{name}</Text>
-              <Switch
-                accessibilityLabel={name}
-                value={settings.favoritePocketIds.includes(id)}
-                onValueChange={() => toggleFavoritePocket(settings.userId, id)}
-                trackColor={{ true: theme.accent, false: theme.border }}
-                thumbColor={theme.surface}
-              />
-            </View>
+            <SwitchRow
+              key={id}
+              label={name}
+              value={settings.favoritePocketIds.includes(id)}
+              onChange={() => toggleFavoritePocket(settings.userId, id)}
+            />
           ))}
         </View>
       )}
     </Section>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 48 },
-  name: { flex: 1 },
-});

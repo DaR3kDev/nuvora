@@ -1,9 +1,11 @@
 import IconBackspace from '@tabler/icons-react-native/IconBackspace';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Spacing, useTheme } from '../theme';
 import { Icon } from './icon';
+import { Pop, Shake, usePressScale } from './motion';
 import { Text } from './text';
 
 type Props = {
@@ -11,6 +13,8 @@ type Props = {
   length: number;
   onChange: (value: string) => void;
   disabled?: boolean;
+  /** How many wrong ones were written. Each one shakes the dots. */
+  mistakes?: number;
   /** Key at the bottom left. */
   extraKey?: { label: string; icon: ReactNode; onPress: () => void };
 };
@@ -18,7 +22,7 @@ type Props = {
 const rows = ['123', '456', '789'].map((row) => [...row]);
 
 /** Number keys drawn by the app, so that no third-party keyboard sees the PIN. */
-export function PinPad({ value, length, onChange, disabled, extraKey }: Props) {
+export function PinPad({ value, length, onChange, disabled, mistakes = 0, extraKey }: Props) {
   const theme = useTheme();
   const digit = (key: string) => (
     <Key
@@ -32,16 +36,18 @@ export function PinPad({ value, length, onChange, disabled, extraKey }: Props) {
   );
   return (
     <View style={styles.pad}>
-      <View
+      <Shake
+        times={mistakes}
         accessible
         accessibilityLabel={`${value.length} de ${length} números escritos`}
         accessibilityLiveRegion="polite"
         style={styles.dots}
       >
         {Array.from({ length }, (_, index) => (
-          <View
+          <Pop
             // biome-ignore lint/suspicious/noArrayIndexKey: the dots never change order
             key={index}
+            active={index < value.length}
             style={[
               styles.dot,
               { borderColor: theme.text },
@@ -49,7 +55,7 @@ export function PinPad({ value, length, onChange, disabled, extraKey }: Props) {
             ]}
           />
         ))}
-      </View>
+      </Shake>
       {rows.map((row) => (
         <View key={row[0]} style={styles.row}>
           {row.map(digit)}
@@ -76,20 +82,24 @@ type KeyProps = { label: string; onPress: () => void; disabled?: boolean; childr
 
 function Key({ label, onPress, disabled, children }: KeyProps) {
   const theme = useTheme();
+  const { style, handlers } = usePressScale();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.key,
-        { backgroundColor: pressed ? theme.border : theme.raised },
-        disabled && styles.dimmed,
-      ]}
-    >
-      {children}
-    </Pressable>
+    <Animated.View style={style}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        disabled={disabled}
+        onPress={onPress}
+        {...handlers}
+        style={({ pressed }) => [
+          styles.key,
+          { backgroundColor: pressed ? theme.border : theme.raised },
+          disabled && styles.dimmed,
+        ]}
+      >
+        {children}
+      </Pressable>
+    </Animated.View>
   );
 }
 

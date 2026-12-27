@@ -1,4 +1,5 @@
 export {
+  deletePocket,
   movePocketMoney,
   savePocket,
   setPocketStatus,

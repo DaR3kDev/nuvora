@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { useWidgetSettings, widgetTopics } from '~/entities/home-widgets';
-import { Section } from '~/shared/ui';
+import { Glide, Section } from '~/shared/ui';
 
 import type { WidgetContent } from '../model/content';
 import { useWidgetContents } from '../model/use-widget-contents';
@@ -12,14 +12,22 @@ export function WidgetPreviews({ userId }: { userId: string }) {
   const contents = useWidgetContents(userId);
   if (shown.length === 0) return null;
   return (
-    <Section title="Así se ven">
-      <View className="gap-4">
-        {widgetTopics.map((topic) => {
-          const content = shown.includes(topic) && contents[topic];
-          return content && <WidgetPreview key={topic} content={content} />;
-        })}
-      </View>
-    </Section>
+    <Glide>
+      <Section title="Así se ven">
+        <View className="gap-4">
+          {widgetTopics.map((topic) => {
+            const content = shown.includes(topic) && contents[topic];
+            return (
+              content && (
+                <Glide key={topic}>
+                  <WidgetPreview content={content} />
+                </Glide>
+              )
+            );
+          })}
+        </View>
+      </Section>
+    </Glide>
   );
 }
 

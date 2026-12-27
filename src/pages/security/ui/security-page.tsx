@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { canLock, useLock } from '~/entities/app-lock';
 import { useSession } from '~/entities/session';
 import { BiometricsSetting, DelaySetting, PinForm, TurnOffForm } from '~/features/set-up-lock';
-import { Button, EmptyState, FormScreen, Text } from '~/shared/ui';
+import { Button, EmptyState, FormScreen, Loaded, Text } from '~/shared/ui';
 
 type Editing = 'pin' | 'turn-off' | null;
 
@@ -55,5 +55,9 @@ export function SecurityPage() {
     );
   }
 
-  return <FormScreen>{content()}</FormScreen>;
+  return (
+    <FormScreen>
+      <Loaded key={`${settings !== null} ${editing}`}>{content()}</Loaded>
+    </FormScreen>
+  );
 }

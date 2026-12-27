@@ -1,8 +1,9 @@
 export {
+  accentColors,
   MaxContentWidth,
   Spacing,
   TabBar,
   type ThemeColor,
+  useColorScheme,
   useTheme,
 } from './theme';
-export { useColorScheme } from './use-color-scheme';

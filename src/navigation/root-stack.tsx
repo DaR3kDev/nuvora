@@ -3,8 +3,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSession } from '~/entities/session';
 import { AccountEditorPage } from '~/pages/accounts';
 import { CategoriesPage, CategoryEditorPage } from '~/pages/categories';
+import { PersonalizePage } from '~/pages/personalize';
 import { PocketEditorPage, PocketMovePage, PocketPage } from '~/pages/pockets';
-import { ProfilePage } from '~/pages/profile';
+import { PasswordPage, ProfileEditorPage, ProfilePage } from '~/pages/profile';
 import { SalaryEditorPage, SalaryPage } from '~/pages/salary';
 import { SecurityPage } from '~/pages/security';
 import { SignInPage } from '~/pages/sign-in';
@@ -42,6 +43,8 @@ export function RootStack() {
         headerTitleStyle: { fontSize: 18, fontWeight: '500' },
         headerStyle: { backgroundColor: theme.background },
         freezeOnBlur: true,
+        // Drawn by the system. On iOS it is the usual one.
+        animation: 'slide_from_right',
       }}
     >
       {user ? (
@@ -49,7 +52,7 @@ export function RootStack() {
           <Stack.Screen
             name="Tabs"
             component={Tabs}
-            options={{ headerShown: false, title: 'Nuvora' }}
+            options={{ headerShown: false, title: 'Nuvora', animation: 'fade' }}
           />
           <Stack.Screen
             name="Categories"
@@ -73,6 +76,11 @@ export function RootStack() {
             options={{ title: 'Perfil' }}
           />
           <Stack.Screen
+            name="Personalize"
+            getComponent={() => PersonalizePage}
+            options={{ title: 'Personalizar' }}
+          />
+          <Stack.Screen
             name="Security"
             getComponent={() => SecurityPage}
             options={{ title: 'Bloqueo de la app' }}
@@ -82,7 +90,7 @@ export function RootStack() {
             getComponent={() => WidgetsPage}
             options={{ title: 'Widgets' }}
           />
-          <Stack.Group screenOptions={{ presentation: 'modal' }}>
+          <Stack.Group screenOptions={{ presentation: 'modal', animation: 'slide_from_bottom' }}>
             <Stack.Screen
               name="Transaction"
               getComponent={() => TransactionEditorPage}
@@ -118,13 +126,23 @@ export function RootStack() {
               getComponent={() => SalaryEditorPage}
               options={{ title: 'Repartir el salario' }}
             />
+            <Stack.Screen
+              name="ProfileEditor"
+              getComponent={() => ProfileEditorPage}
+              options={{ title: 'Editar perfil' }}
+            />
+            <Stack.Screen
+              name="Password"
+              getComponent={() => PasswordPage}
+              options={{ title: 'Cambiar contraseña' }}
+            />
           </Stack.Group>
         </>
       ) : (
         <Stack.Screen
           name="SignIn"
           getComponent={() => SignInPage}
-          options={{ headerShown: false, title: 'Entrar' }}
+          options={{ headerShown: false, title: 'Entrar', animation: 'fade' }}
         />
       )}
     </Stack.Navigator>
