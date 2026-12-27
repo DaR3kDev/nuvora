@@ -9,7 +9,7 @@ import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-c
 import { useSession } from '~/entities/session';
 import { DataCopy, queryClient } from '~/shared/api';
 import { useColorScheme, useTheme } from '~/shared/theme';
-import { GluestackProvider } from '~/shared/ui';
+import { GluestackProvider, Toaster } from '~/shared/ui';
 import { HomeWidgetsSync } from '~/widgets/home-screen';
 import { LockGate } from '~/widgets/lock-gate';
 import { RemindersSync } from '~/widgets/reminders';
@@ -59,6 +59,8 @@ export function App() {
               </NavigationContainer>
             </GluestackProvider>
           </LockGate>
+          {/* Over the lock screen too: closing the session from there can fail. */}
+          <Toaster />
         </DataCopy>
       </QueryClientProvider>
     </SafeAreaProvider>

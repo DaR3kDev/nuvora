@@ -2,6 +2,20 @@
 
 Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale de aquí.
 
+## 1.3.1
+
+- Cambiar o eliminar una transferencia ya no saca dinero apartado en las cajitas de la otra cuenta.
+- Un gasto que corriges a ingreso reparte a tus cajitas el porcentaje que les toca.
+- La búsqueda encuentra valores escritos como los muestra Nuvora, por ejemplo «$ 50.000».
+- Los movimientos de otros años muestran el año.
+- Al tocar una categoría de la lista se abre para editarla. Antes no abría.
+- Dos toques seguidos en «Guardar» o en «Sí, eliminar» cuentan como uno. Antes podían devolverte dos
+  pantallas.
+- Los avisos al guardar, eliminar o fallar algo aparecen arriba, sobre cualquier pantalla.
+- Si no se puede eliminar la cuenta o cambiar la contraseña, Nuvora dice por qué. Si la sesión ya
+  había terminado, te lleva a entrar de nuevo.
+- Al pegar un valor con centavos, como «35.000,00», ya no se multiplica por cien.
+
 ## 1.3.0
 
 - Transferencias entre cuentas, que no cuentan como gasto ni como ingreso.

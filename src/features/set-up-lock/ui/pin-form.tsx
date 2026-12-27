@@ -51,6 +51,7 @@ export function PinForm({ userId, hasPin, onDone }: Props) {
       <FormActions
         form={form}
         saveLabel={hasPin ? 'Cambiar PIN' : 'Activar bloqueo'}
+        savedMessage={hasPin ? 'Cambiaste tu PIN.' : 'Activaste el bloqueo.'}
         onSave={async ({ current, pin }) => {
           if (hasPin) await confirmPin(current);
           await setPin(userId, pin);

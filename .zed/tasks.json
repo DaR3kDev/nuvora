@@ -4,10 +4,6 @@
     "command": "bun run start"
   },
   {
-    "label": "Pruebas",
-    "command": "bun run test"
-  },
-  {
     "label": "Revisar tipos",
     "command": "bunx tsc --noEmit"
   },

@@ -21,3 +21,4 @@ export { Section } from './section';
 export { EmptyState, FormError, LoadStatus, StaleNotice } from './status';
 export { SwitchRow } from './switch-row';
 export { Text } from './text';
+export { Toaster, toast } from './toast';

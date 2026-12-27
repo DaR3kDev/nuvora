@@ -8,7 +8,7 @@ import {
   updateLock,
 } from '~/entities/app-lock';
 import { Spacing } from '~/shared/theme';
-import { FormError, SwitchRow, Text } from '~/shared/ui';
+import { SwitchRow, Text, toast } from '~/shared/ui';
 
 const hints: Record<BiometricSupport, string> = {
   ready: 'Tu teléfono la comprueba. Nuvora nunca la ve ni la guarda.',
@@ -18,7 +18,6 @@ const hints: Record<BiometricSupport, string> = {
 
 export function BiometricsSetting({ enabled }: { enabled: boolean }) {
   const [support, setSupport] = useState<BiometricSupport | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const read = () => getBiometricSupport().then(setSupport, () => setSupport('unavailable'));
@@ -31,11 +30,10 @@ export function BiometricsSetting({ enabled }: { enabled: boolean }) {
   }, []);
 
   async function change(next: boolean) {
-    setError(null);
     if (!next) return updateLock({ biometrics: false });
     const accepted = await askBiometrics('Confirma tu huella o rostro').catch(() => false);
     if (accepted) updateLock({ biometrics: true });
-    else setError('No se pudo confirmar. Inténtalo de nuevo.');
+    else toast.error('No se pudo confirmar. Inténtalo de nuevo.');
   }
 
   return (
@@ -46,14 +44,10 @@ export function BiometricsSetting({ enabled }: { enabled: boolean }) {
         disabled={!enabled && support !== 'ready'}
         onChange={change}
       />
-      {error ? (
-        <FormError message={error} />
-      ) : (
-        support && (
-          <Text variant="small" color="textSecondary">
-            {hints[support]}
-          </Text>
-        )
+      {support && (
+        <Text variant="small" color="textSecondary">
+          {hints[support]}
+        </Text>
       )}
     </View>
   );

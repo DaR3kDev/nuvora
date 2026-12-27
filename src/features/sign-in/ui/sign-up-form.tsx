@@ -16,7 +16,7 @@ export function SignUpForm() {
     // The password was just typed: asking for the PIN too would be redundant.
     unlock();
   };
-  const save = useSave({ form, onSave });
+  const save = useSave({ form, onSave, savedMessage: null });
   return (
     <>
       <FormTextField
@@ -51,7 +51,7 @@ export function SignUpForm() {
         returnKeyType="go"
         onSubmitEditing={save}
       />
-      <FormActions form={form} saveLabel="Crear cuenta" onSave={onSave} />
+      <FormActions form={form} saveLabel="Crear cuenta" onSave={onSave} savedMessage={null} />
     </>
   );
 }

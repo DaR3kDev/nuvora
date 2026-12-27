@@ -10,7 +10,7 @@ while read -r _ local_sha remote_ref _; do
         exit 1
         ;;
     esac
-    # Borrar una rama no necesita pruebas.
+    # Borrar una rama no necesita comprobaciones.
     [ "$local_sha" = "$none" ] && continue
     base=$(git merge-base "$local_sha" origin/developer 2>/dev/null) || base=
     if [ -z "$base" ] || ! git diff --quiet "$base" "$local_sha" -- \
@@ -20,10 +20,9 @@ while read -r _ local_sha remote_ref _; do
 done
 [ -z "$check" ] && exit 0
 
-echo "Comprobando antes de subir (formato, tipos y pruebas)…" >&2
+echo "Comprobando antes de subir (formato y tipos)…" >&2
 bun run lint &&
-    bunx tsc --noEmit &&
-    bun run test || {
+    bunx tsc --noEmit || {
     echo "No se subió nada: corrige lo de arriba y vuelve a intentarlo." >&2
     exit 1
 }

@@ -1,4 +1,4 @@
-import { groupDigits, MAX_AMOUNT } from '../../lib/money';
+import { groupDigits, MAX_AMOUNT, readMoney } from '../../lib/money';
 
 import { TextField } from './field';
 
@@ -23,7 +23,7 @@ export function MoneyField({ label, value, onChange, ...props }: Props) {
       keyboardType="number-pad"
       inputMode="numeric"
       onChangeText={(text) => {
-        const next = Number(text.replace(/\D/g, ''));
+        const next = readMoney(text);
         if (next <= MAX_AMOUNT) onChange(next);
       }}
       {...props}

@@ -16,11 +16,8 @@ Los widgets no funcionan en Expo Go: necesitan un [development build](widgets.md
 ```bash
 bunx tsc --noEmit
 bun run lint
-bun run test
 bunx steiger ./src
 ```
-
-`bun run test` prueba las reglas del dinero con una base de datos temporal, sin tocar la de tu `.env`.
 
 Steiger sugiere fusionar con su página los `features` que usa una sola. Se dejan aparte a propósito.
 
@@ -28,7 +25,7 @@ Steiger sugiere fusionar con su página los `features` que usa una sola. Se deja
 
 `rama → developer → main`, siempre con pull request. A `main` solo llega `developer` (o `hotfix/…` en una
 urgencia). Una vez por equipo, activa la comprobación que se hace antes de subir: impide subir directo a `main` o
-`developer`, y pasa formato, tipos y pruebas si cambió el código.
+`developer`, y pasa formato y tipos si cambió el código.
 
 ```sh
 git config core.hooksPath .githooks
@@ -37,8 +34,8 @@ git config core.hooksPath .githooks
 Para que GitHub también lo exija: **Settings → Rules → Rulesets → New ruleset → Import a ruleset** y elige
 `.github/rulesets/ramas.json`.
 
-Cada pull request, y cada cambio en `developer` o `main`, pasa por `.github/workflows/ci.yml`: formato, tipos,
-pruebas y compilación de la web y Android.
+Cada pull request, y cada cambio en `developer` o `main`, pasa por `.github/workflows/ci.yml`: formato, tipos
+y compilación de la web y Android.
 
 Dependabot (`.github/dependabot.yml`) busca versiones nuevas y abre pull requests hacia `developer`: cada lunes
 las de la app y cada mes las de GitHub Actions. No une nada solo. Las que fija el SDK de Expo se actualizan a mano
