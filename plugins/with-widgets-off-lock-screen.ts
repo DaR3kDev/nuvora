@@ -1,6 +1,6 @@
-const fs = require('node:fs');
-const path = require('node:path');
-const { withDangerousMod } = require('expo/config-plugins');
+import fs from 'node:fs';
+import path from 'node:path';
+import { type ConfigPlugin, withDangerousMod } from 'expo/config-plugins';
 
 const CATEGORY = 'android:widgetCategory="home_screen"';
 
@@ -9,7 +9,7 @@ const CATEGORY = 'android:widgetCategory="home_screen"';
  * and older versions ignore it. `expo-widgets` has no option for this, so the files it generates
  * are changed here. Must be listed before `expo-widgets`: the last plugin writes its files first.
  */
-module.exports = (config) =>
+const withWidgetsOffLockScreen: ConfigPlugin = (config) =>
   withDangerousMod(config, [
     'android',
     (config) => {
@@ -31,3 +31,5 @@ module.exports = (config) =>
       return config;
     },
   ]);
+
+export default withWidgetsOffLockScreen;

@@ -20,4 +20,4 @@ export function PocketProgress({ balance, goalAmount }: Props) {
   );
 }
 
-const styles = StyleSheet.create({ progress: { gap: 6 } });
+const styles = StyleSheet.create({ progress: { gap: 8 } });

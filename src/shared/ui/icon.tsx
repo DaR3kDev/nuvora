@@ -8,9 +8,13 @@ import { type ThemeColor, useTheme } from '../theme';
  */
 export type IconComponent = TablerIcon;
 
-type Props = { icon: IconComponent; size?: number; color?: ThemeColor };
+type Props = {
+  icon: IconComponent;
+  size?: number;
+  color?: ThemeColor;
+};
 
 export function Icon({ icon: Component, size = 24, color = 'text' }: Props) {
   const theme = useTheme();
-  return <Component size={size} color={theme[color]} strokeWidth={1.8} />;
+  return <Component size={size} color={theme[color]} strokeWidth={1.6} />;
 }

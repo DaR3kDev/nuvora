@@ -1,9 +1,16 @@
 import { router, Stack } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
 
 import { type Category, CategorySymbol, useCategories } from '~/entities/category';
-import { Spacing } from '~/shared/theme';
-import { Button, FormScreen, List, ListRow, LoadStatus, StaleNotice, Text } from '~/shared/ui';
+import {
+  Button,
+  FormScreen,
+  List,
+  ListRow,
+  LoadStatus,
+  Section,
+  StaleNotice,
+  Text,
+} from '~/shared/ui';
 
 const open = (id: string) => router.push({ pathname: '/category/[id]', params: { id } });
 
@@ -19,8 +26,11 @@ export function CategoriesPage() {
         <LoadStatus error={error?.message} onRetry={refetch} />
       ) : (
         <>
-          <Section title="Gastos" categories={data.filter(({ type }) => type === 'expense')} />
-          <Section title="Ingresos" categories={data.filter(({ type }) => type === 'income')} />
+          <CategoryList title="Gastos" categories={data.filter(({ type }) => type === 'expense')} />
+          <CategoryList
+            title="Ingresos"
+            categories={data.filter(({ type }) => type === 'income')}
+          />
           <Button label="Crear categoría" variant="secondary" onPress={() => open('new')} />
         </>
       )}
@@ -28,12 +38,9 @@ export function CategoriesPage() {
   );
 }
 
-function Section({ title, categories }: { title: string; categories: Category[] }) {
+function CategoryList({ title, categories }: { title: string; categories: Category[] }) {
   return (
-    <View style={styles.section}>
-      <Text variant="heading" accessibilityRole="header">
-        {title}
-      </Text>
+    <Section title={title}>
       {categories.length === 0 ? (
         <Text color="textSecondary">No hay categorías de este tipo.</Text>
       ) : (
@@ -48,8 +55,6 @@ function Section({ title, categories }: { title: string; categories: Category[] 
           ))}
         </List>
       )}
-    </View>
+    </Section>
   );
 }
-
-const styles = StyleSheet.create({ section: { gap: Spacing.two } });

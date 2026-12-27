@@ -1,15 +1,14 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
 
 import { type Pocket, PocketProgress, pocketStatusLabels, usePockets } from '~/entities/pocket';
 import { formatMoney } from '~/shared/lib';
-import { Spacing } from '~/shared/theme';
 import {
   Button,
   EmptyState,
   List,
   ListRow,
   LoadStatus,
+  Section,
   StaleNotice,
   TabScreen,
   Text,
@@ -46,12 +45,9 @@ export function PocketsPage() {
             <PocketList pockets={current} />
           )}
           {archived.length > 0 && (
-            <View style={styles.section}>
-              <Text variant="heading" accessibilityRole="header">
-                Archivadas
-              </Text>
+            <Section title="Archivadas">
               <PocketList pockets={archived} />
-            </View>
+            </Section>
           )}
         </>
       )}
@@ -77,5 +73,3 @@ function PocketList({ pockets }: { pockets: Pocket[] }) {
     </List>
   );
 }
-
-const styles = StyleSheet.create({ section: { gap: Spacing.two } });

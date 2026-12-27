@@ -142,7 +142,7 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
           // A part with a mistake opens by itself, so the message can be read.
           const open = openId === id || Boolean(formState.errors.parts?.[index]);
           return (
-            <View key={key} style={styles.part}>
+            <View key={key} className="gap-4 border-b border-border py-4">
               <List>
                 <ListRow
                   title={part.name.trim() || 'Parte nueva'}
@@ -184,7 +184,7 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
             {shared > 100
               ? `Las partes suman ${formatPercent(shared)} %. Baja ${formatPercent(shared - 100)} % para poder guardar.`
               : shared === 100
-                ? 'Repartiste el 100 %.'
+                ? 'Repartiste el 100 %'
                 : `Repartiste el ${formatPercent(shared)} %. Queda ${formatPercent(100 - shared)} % libre${total > 0 ? `: ${formatMoney(total - amounts.reduce((sum, amount) => sum + amount, 0))}` : ''}.`}
           </Text>
         )}
@@ -201,6 +201,5 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
 
 const styles = StyleSheet.create({
   parts: { gap: 12 },
-  part: { gap: Spacing.three },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
 });

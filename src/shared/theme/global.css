@@ -1,9 +1,40 @@
-:root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: "SF Pro Rounded", "Hiragino Maru Gothic ProN", Meiryo, "MS PGothic", sans-serif;
-  --font-serif: Georgia, "Times New Roman", serif;
+@import "tailwindcss";
+@import "uniwind";
+
+/* Classes are searched in the whole app, not only next to this file. */
+@source "../..";
+
+/*
+ * gluestack-ui's color names. The values match `theme.ts`: change both.
+ * Do not use them with an opacity, such as `bg-primary/10`: on Android they lose their color.
+ */
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: #fafafb;
+      --color-foreground: #1a1820;
+      --color-popover: #ffffff;
+      --color-primary: #6538cf;
+      --color-secondary: #f0eff3;
+      --color-selected: #ffffff;
+      --color-muted-foreground: #66626f;
+      --color-destructive: #bf3419;
+      --color-destructive-soft: #f8eae7;
+      --color-income: #17774a;
+      --color-border: #e4e2e9;
+    }
+    @variant dark {
+      --color-background: #121214;
+      --color-foreground: #efeef2;
+      --color-popover: #1a1a1d;
+      --color-primary: #b99fff;
+      --color-secondary: #232327;
+      --color-selected: #3a3a41;
+      --color-muted-foreground: #a5a2ad;
+      --color-destructive: #ff8f72;
+      --color-destructive-soft: #35211e;
+      --color-income: #6fd39b;
+      --color-border: #323238;
+    }
+  }
 }

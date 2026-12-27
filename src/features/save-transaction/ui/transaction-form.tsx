@@ -10,8 +10,9 @@ import {
   transactionSchema,
 } from '~/entities/transaction';
 import { today, useRecordId } from '~/shared/lib';
-import { Choices, FormActions, FormChoices, FormMoneyField, FormTextField } from '~/shared/ui';
+import { FormActions, FormChoices, FormMoneyField, FormTextField } from '~/shared/ui';
 
+import { DateField } from './date-field';
 import { PartHint } from './part-hint';
 
 type Props = {
@@ -55,19 +56,20 @@ export function TransactionForm({
 
   return (
     <>
-      <FormChoices
-        control={control}
-        name="type"
-        label="Tipo"
-        options={typeOptions}
-        onChanged={() => setValue('categoryId', '')}
-      />
       <FormMoneyField
         control={control}
         name="amount"
         label="Valor"
         large
         autoFocus={!transaction}
+      />
+      <FormChoices
+        control={control}
+        name="type"
+        label="Tipo"
+        options={typeOptions}
+        segmented
+        onChanged={() => setValue('categoryId', '')}
       />
       <FormChoices
         control={control}
@@ -96,23 +98,7 @@ export function TransactionForm({
         label="Cuenta"
         options={accounts.map(({ id: value, name }) => ({ value, label: name }))}
       />
-      <FormTextField
-        control={control}
-        name="date"
-        label="Fecha"
-        placeholder="AAAA-MM-DD"
-        keyboardType="numbers-and-punctuation"
-        maxLength={10}
-      />
-      <Choices
-        label="Fechas rápidas"
-        options={[
-          { value: today(), label: 'Hoy' },
-          { value: today(-1), label: 'Ayer' },
-        ]}
-        value={date}
-        onChange={(value) => setValue('date', value, { shouldValidate: true })}
-      />
+      <DateField control={control} />
       <FormTextField
         control={control}
         name="note"

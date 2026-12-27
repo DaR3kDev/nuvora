@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import type { PocketMovement } from '~/entities/pocket';
 import { formatDay, formatMoney } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
-import { Card, Text } from '~/shared/ui';
+import { Text } from '~/shared/ui';
 
 type Props = { pocketId: string; movements: PocketMovement[] };
 
@@ -22,7 +22,7 @@ export function MovementHistory({ pocketId, movements }: Props) {
     return <Text color="textSecondary">Aquí verás cada aporte, retiro y traslado.</Text>;
   }
   return (
-    <Card>
+    <View className="gap-4">
       {movements.map((movement) => {
         const received = movement.toPocketId === pocketId;
         const day = formatDay(movement.date);
@@ -40,7 +40,7 @@ export function MovementHistory({ pocketId, movements }: Props) {
           </View>
         );
       })}
-    </Card>
+    </View>
   );
 }
 

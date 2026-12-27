@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { useTransactions } from '~/entities/transaction';
 import { useMonthStore } from '~/features/select-month';
@@ -21,8 +22,10 @@ export function TransactionsPage() {
   return (
     <TabScreen title="Movimientos">
       <StaleNotice queries={[transactions]} />
-      <MonthPicker month={month} onChange={setMonth} />
-      <Choices label="Mostrar" options={filters} value={filter} onChange={setFilter} />
+      <View className="gap-2">
+        <MonthPicker month={month} onChange={setMonth} />
+        <Choices label="Mostrar" options={filters} value={filter} onChange={setFilter} segmented />
+      </View>
       {!visible ? (
         <LoadStatus error={error?.message} onRetry={refetch} />
       ) : visible.length === 0 ? (

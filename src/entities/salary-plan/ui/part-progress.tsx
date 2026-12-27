@@ -13,29 +13,22 @@ export function PartProgress({ part }: { part: PartStatus }) {
   return (
     <View style={styles.part}>
       <View style={styles.line}>
-        <Text variant="strong" style={styles.name}>
-          {name}
-        </Text>
-        <Text variant="amount">{formatMoney(assigned)}</Text>
-      </View>
-      <Text variant="small" color="textSecondary">
-        {kind === 'save' ? 'Debes aportar cada mes' : 'Puedes gastar cada mes'}
-      </Text>
-      <ProgressBar percent={percent} label={name} />
-      <View style={styles.line}>
-        <Text variant="small" color="textSecondary" style={styles.name}>
-          {kind === 'save' ? 'Llevas' : 'Gastaste'} {formatMoney(used)}
-        </Text>
-        <Text variant="small" color={exceeded ? 'expense' : 'textSecondary'}>
+        <Text style={styles.name}>{name}</Text>
+        <Text variant="amount" color={exceeded ? 'expense' : 'text'}>
           {text}
         </Text>
       </View>
+      <ProgressBar percent={percent} label={name} />
+      <Text variant="small" color="textSecondary">
+        {kind === 'save' ? 'Llevas' : 'Gastaste'} {formatMoney(used)} de {formatMoney(assigned)} al
+        mes
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  part: { gap: 6 },
+  part: { gap: 8 },
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Spacing.three },
   name: { flexGrow: 1 },
 });

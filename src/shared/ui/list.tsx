@@ -1,21 +1,11 @@
-import { Children, isValidElement, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Radius, Spacing, useTheme } from '../theme';
+import type { ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+
 import { Text } from './text';
 
-/** Groups rows on one surface with a divider between them. */
+/** Keeps rows together. They have no box or lines: their height is what sets them apart. */
 export function List({ children }: { children: ReactNode }) {
-  const theme = useTheme();
-  return (
-    <View style={[styles.list, { backgroundColor: theme.surface }]}>
-      {Children.toArray(children).map((child, index) => (
-        <View key={isValidElement(child) ? child.key : String(child)}>
-          {index > 0 && <View style={[styles.divider, { backgroundColor: theme.border }]} />}
-          {child}
-        </View>
-      ))}
-    </View>
-  );
+  return <View className="-my-2">{children}</View>;
 }
 
 type RowProps = {
@@ -29,16 +19,15 @@ type RowProps = {
 };
 
 export function ListRow({ title, detail, leading, trailing, footer, onPress }: RowProps) {
-  const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: theme.raised }]}
+      className={`-mx-3 min-h-14 justify-center gap-2 rounded-xl px-3 active:bg-secondary ${footer ? 'py-3' : 'py-2'}`}
     >
-      <View style={styles.line}>
+      <View className="flex-row items-center gap-3">
         {leading}
-        <View style={styles.text}>
+        <View className="flex-1">
           <Text numberOfLines={1}>{title}</Text>
           {detail ? (
             <Text variant="small" color="textSecondary" numberOfLines={1}>
@@ -52,17 +41,3 @@ export function ListRow({ title, detail, leading, trailing, footer, onPress }: R
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  list: { borderRadius: Radius.card, overflow: 'hidden' },
-  divider: { height: 1, marginHorizontal: 20 },
-  row: {
-    minHeight: 64,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    justifyContent: 'center',
-    gap: Spacing.two,
-  },
-  line: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  text: { flex: 1 },
-});

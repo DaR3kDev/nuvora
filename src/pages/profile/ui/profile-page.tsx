@@ -1,10 +1,11 @@
 import { router, Stack } from 'expo-router';
+import { View } from 'react-native';
 
 import { canLock, useLock } from '~/entities/app-lock';
 import { hasHomeWidgets } from '~/entities/home-widgets';
 import { useSession } from '~/entities/session';
 import { SignOutButton } from '~/features/sign-out';
-import { Card, FormScreen, List, ListRow, Text } from '~/shared/ui';
+import { FormScreen, List, ListRow, Text } from '~/shared/ui';
 
 export function ProfilePage() {
   const { user } = useSession();
@@ -13,10 +14,10 @@ export function ProfilePage() {
   return (
     <FormScreen>
       <Stack.Screen options={{ title: 'Perfil' }} />
-      <Card>
+      <View>
         <Text variant="heading">{user?.name}</Text>
         <Text color="textSecondary">{user?.email}</Text>
-      </Card>
+      </View>
       <List>
         <ListRow
           title="Categorías"
