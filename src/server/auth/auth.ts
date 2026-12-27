@@ -1,0 +1,38 @@
+import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { expo } from '@better-auth/expo';
+import { betterAuth } from 'better-auth';
+
+import { getDb } from '../db/client';
+import { credentials, sessions, users, verifications } from '../db/schema';
+import { setUpUser } from './set-up-user';
+
+const development = process.env.NODE_ENV !== 'production';
+
+// Hosts a phone or browser uses to reach the dev server on the local network.
+const localHosts = ['localhost:*', '127.0.0.1:*', '192.168.*.*:*', '10.*.*.*:*', '172.*.*.*:*'];
+
+function createAuth() {
+  const baseURL = process.env.BETTER_AUTH_URL;
+  if (!baseURL && !development) throw new Error('BETTER_AUTH_URL is not set');
+  if (!process.env.BETTER_AUTH_SECRET) throw new Error('BETTER_AUTH_SECRET is not set');
+
+  return betterAuth({
+    baseURL: baseURL || { allowedHosts: localHosts, protocol: 'http' },
+    secret: process.env.BETTER_AUTH_SECRET,
+    trustedOrigins: development ? ['nuvora://', 'exp://', 'exp://**'] : ['nuvora://'],
+    database: drizzleAdapter(getDb(), {
+      provider: 'sqlite',
+      schema: { user: users, session: sessions, account: credentials, verification: verifications },
+    }),
+    emailAndPassword: { enabled: true, minPasswordLength: 8 },
+    plugins: [expo()],
+    databaseHooks: { user: { create: { after: (user) => setUpUser(user.id) } } },
+  });
+}
+
+let auth: ReturnType<typeof createAuth> | undefined;
+
+export function getAuth() {
+  auth ??= createAuth();
+  return auth;
+}
