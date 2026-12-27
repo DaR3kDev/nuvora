@@ -2,6 +2,7 @@ export { Button } from './button';
 export { DeleteButton } from './delete-button';
 export { Choices, MultiChoices } from './form/choices';
 export { FormChoices, FormMoneyField, FormTextField } from './form/controlled';
+export { FormDateField } from './form/date-field';
 export { Field, TextField } from './form/field';
 export { FormActions } from './form/form-actions';
 export { FormPasswordField } from './form/password-field';

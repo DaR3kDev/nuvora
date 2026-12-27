@@ -10,15 +10,24 @@ import {
   transactionSchema,
 } from '~/entities/transaction';
 import { today, useRecordId } from '~/shared/lib';
-import { FormActions, FormChoices, FormMoneyField, FormTextField } from '~/shared/ui';
+import {
+  Choices,
+  FormActions,
+  FormChoices,
+  FormDateField,
+  FormMoneyField,
+  FormTextField,
+} from '~/shared/ui';
 
-import { DateField } from './date-field';
 import { PartHint } from './part-hint';
 
 type Props = {
   transaction?: Transaction;
   /** Of a new one. */
   initialType?: Transaction['type'];
+  initialAmount?: number;
+  /** Changes to the form of a transfer, with what was already written. */
+  onTransfer?: (amount: number) => void;
   accounts: Account[];
   categories: Category[];
   onDone: () => void;
@@ -28,10 +37,13 @@ const typeOptions = [
   { value: 'expense', label: 'Gasto' },
   { value: 'income', label: 'Ingreso' },
 ] as const;
+const transferOption = { value: 'transfer', label: 'Transferir' } as const;
 
 export function TransactionForm({
   transaction,
   initialType = 'expense',
+  initialAmount = 0,
+  onTransfer,
   accounts,
   categories,
   onDone,
@@ -41,7 +53,7 @@ export function TransactionForm({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
       type: transaction?.type ?? initialType,
-      amount: transaction?.amount ?? 0,
+      amount: transaction?.amount ?? initialAmount,
       accountId: transaction?.accountId ?? (accounts.length === 1 ? accounts[0].id : ''),
       categoryId: transaction?.categoryId ?? '',
       date: transaction?.date ?? today(),
@@ -61,15 +73,19 @@ export function TransactionForm({
         name="amount"
         label="Valor"
         large
-        autoFocus={!transaction}
+        autoFocus={!transaction && initialAmount === 0}
       />
-      <FormChoices
-        control={control}
-        name="type"
+      <Choices
         label="Tipo"
-        options={typeOptions}
+        options={onTransfer ? [...typeOptions, transferOption] : typeOptions}
+        value={type}
+        onChange={(next) => {
+          if (next === 'transfer') return onTransfer?.(amount);
+          if (next === type) return;
+          setValue('type', next);
+          setValue('categoryId', '');
+        }}
         segmented
-        onChanged={() => setValue('categoryId', '')}
       />
       <FormChoices
         control={control}
@@ -98,7 +114,7 @@ export function TransactionForm({
         label="Cuenta"
         options={accounts.map(({ id: value, name }) => ({ value, label: name }))}
       />
-      <DateField control={control} />
+      <FormDateField control={control} name="date" />
       <FormTextField
         control={control}
         name="note"

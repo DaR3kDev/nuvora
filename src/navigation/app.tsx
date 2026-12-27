@@ -12,6 +12,7 @@ import { useColorScheme, useTheme } from '~/shared/theme';
 import { GluestackProvider } from '~/shared/ui';
 import { HomeWidgetsSync } from '~/widgets/home-screen';
 import { LockGate } from '~/widgets/lock-gate';
+import { RemindersSync } from '~/widgets/reminders';
 
 import { linking } from './linking';
 import { RootStack } from './root-stack';
@@ -46,6 +47,7 @@ export function App() {
       <QueryClientProvider client={queryClient}>
         <DataCopy userId={user?.id ?? null}>
           <HomeWidgetsSync />
+          <RemindersSync />
           <LockGate>
             <GluestackProvider>
               <NavigationContainer

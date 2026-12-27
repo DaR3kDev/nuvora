@@ -1,10 +1,16 @@
 import { authClient, queryClient } from '~/shared/api';
 
 import { toImage } from '../model/avatar';
-import type { PasswordInput, ProfileInput, SignInInput, SignUpInput } from '../model/credentials';
+import type {
+  DeleteUserInput,
+  PasswordInput,
+  ProfileInput,
+  SignInInput,
+  SignUpInput,
+} from '../model/credentials';
 
 const messages: Record<string, string> = {
-  INVALID_PASSWORD: 'La contraseña actual no es correcta.',
+  INVALID_PASSWORD: 'La contraseña no es correcta.',
   INVALID_EMAIL_OR_PASSWORD: 'El correo o la contraseña no coinciden.',
   USER_ALREADY_EXISTS: 'Ya hay una cuenta con ese correo. Entra con tu contraseña.',
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
@@ -54,6 +60,12 @@ export async function changePassword({ current, next }: PasswordInput) {
       revokeOtherSessions: true,
     }),
   );
+}
+
+/** Deletes the user and everything they recorded. There is no way back. */
+export async function deleteUser({ password }: DeleteUserInput) {
+  check(await authClient.deleteUser({ password }));
+  queryClient.clear();
 }
 
 export async function signOut() {

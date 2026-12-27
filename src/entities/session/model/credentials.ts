@@ -36,3 +36,8 @@ export const passwordSchema = z
     message: 'Elige una distinta de la actual.',
   });
 export type PasswordInput = z.infer<typeof passwordSchema>;
+
+export const deleteUserSchema = z.object({
+  password: z.string().min(1, 'Escribe tu contraseña.'),
+});
+export type DeleteUserInput = z.infer<typeof deleteUserSchema>;

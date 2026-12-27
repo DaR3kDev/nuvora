@@ -3,13 +3,22 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSession } from '~/entities/session';
 import { AccountEditorPage } from '~/pages/accounts';
 import { CategoriesPage, CategoryEditorPage } from '~/pages/categories';
+import { ComparePage } from '~/pages/compare';
 import { PersonalizePage } from '~/pages/personalize';
 import { PocketEditorPage, PocketMovePage, PocketPage } from '~/pages/pockets';
-import { PasswordPage, ProfileEditorPage, ProfilePage } from '~/pages/profile';
+import {
+  DeleteAccountPage,
+  ExportPage,
+  PasswordPage,
+  ProfileEditorPage,
+  ProfilePage,
+} from '~/pages/profile';
+import { RecurringEditorPage, RecurringListPage } from '~/pages/recurring';
+import { RemindersPage } from '~/pages/reminders';
 import { SalaryEditorPage, SalaryPage } from '~/pages/salary';
 import { SecurityPage } from '~/pages/security';
 import { SignInPage } from '~/pages/sign-in';
-import { TransactionEditorPage } from '~/pages/transactions';
+import { SearchPage, TransactionEditorPage, TransferEditorPage } from '~/pages/transactions';
 import { WidgetsPage } from '~/pages/widgets';
 import type { RootParams } from '~/shared/navigation';
 import { useTheme } from '~/shared/theme';
@@ -90,6 +99,31 @@ export function RootStack() {
             getComponent={() => WidgetsPage}
             options={{ title: 'Widgets' }}
           />
+          <Stack.Screen
+            name="Search"
+            getComponent={() => SearchPage}
+            options={{ title: 'Buscar' }}
+          />
+          <Stack.Screen
+            name="RecurringList"
+            getComponent={() => RecurringListPage}
+            options={{ title: 'Se repiten' }}
+          />
+          <Stack.Screen
+            name="Compare"
+            getComponent={() => ComparePage}
+            options={{ title: 'Comparar meses' }}
+          />
+          <Stack.Screen
+            name="Reminders"
+            getComponent={() => RemindersPage}
+            options={{ title: 'Recordatorios' }}
+          />
+          <Stack.Screen
+            name="ExportData"
+            getComponent={() => ExportPage}
+            options={{ title: 'Descargar datos' }}
+          />
           <Stack.Group screenOptions={{ presentation: 'modal', animation: 'slide_from_bottom' }}>
             <Stack.Screen
               name="Transaction"
@@ -135,6 +169,23 @@ export function RootStack() {
               name="Password"
               getComponent={() => PasswordPage}
               options={{ title: 'Cambiar contraseña' }}
+            />
+            <Stack.Screen
+              name="Transfer"
+              getComponent={() => TransferEditorPage}
+              getId={byId}
+              options={{ title: 'Editar transferencia' }}
+            />
+            <Stack.Screen
+              name="Recurring"
+              getComponent={() => RecurringEditorPage}
+              getId={byId}
+              options={titled('Nueva repetición', 'Editar repetición')}
+            />
+            <Stack.Screen
+              name="DeleteAccount"
+              getComponent={() => DeleteAccountPage}
+              options={{ title: 'Eliminar cuenta' }}
             />
           </Stack.Group>
         </>

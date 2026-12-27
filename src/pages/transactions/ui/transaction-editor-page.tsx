@@ -1,14 +1,21 @@
+import { useState } from 'react';
+
 import { useAccounts } from '~/entities/account';
 import { useCategories } from '~/entities/category';
 import { useTransaction } from '~/entities/transaction';
 import { TransactionForm } from '~/features/save-transaction';
+import { TransferForm } from '~/features/save-transfer';
 import type { ScreenProps } from '~/shared/navigation';
 import { Button, EmptyState, FormScreen, Loaded, LoadStatus } from '~/shared/ui';
 
 export function TransactionEditorPage({ route, navigation }: ScreenProps<'Transaction'>) {
   const { params } = route;
   // Chosen by the shortcuts on the home screen.
-  const initialType = params.type === 'income' ? 'income' : 'expense';
+  const asked = params.type === 'income' || params.type === 'transfer' ? params.type : 'expense';
+  const [written, setWritten] = useState({ asked, type: asked, amount: 0 });
+  // Another shortcut can arrive while the form is open.
+  if (written.asked !== asked) setWritten({ asked, type: asked, amount: 0 });
+  const { type, amount } = written;
   const id = params.id === 'new' ? null : params.id;
   const transaction = useTransaction(id);
   const accounts = useAccounts();
@@ -42,17 +49,30 @@ export function TransactionEditorPage({ route, navigation }: ScreenProps<'Transa
       );
     }
     return (
-      <Loaded
-        // Another shortcut can arrive while the form is open.
-        key={initialType}
-      >
-        <TransactionForm
-          initialType={initialType}
-          transaction={transaction.data}
-          accounts={accounts.data}
-          categories={categories.data}
-          onDone={navigation.goBack}
-        />
+      <Loaded>
+        {!id && type === 'transfer' && accounts.data.length > 1 ? (
+          <TransferForm
+            initialAmount={amount}
+            accounts={accounts.data}
+            onOtherType={(next, value) => setWritten({ asked, type: next, amount: value })}
+            onDone={navigation.goBack}
+          />
+        ) : (
+          <TransactionForm
+            key={asked}
+            initialType={type === 'income' ? 'income' : 'expense'}
+            initialAmount={amount}
+            transaction={transaction.data}
+            accounts={accounts.data}
+            categories={categories.data}
+            onTransfer={
+              !id && accounts.data.length > 1
+                ? (value) => setWritten({ asked, type: 'transfer', amount: value })
+                : undefined
+            }
+            onDone={navigation.goBack}
+          />
+        )}
       </Loaded>
     );
   }
