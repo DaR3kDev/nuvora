@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 
 import type { Account } from '~/entities/account';
 import { type Pocket, type PocketInput, pocketSchema, savePocket } from '~/entities/pocket';
-import { useRecordId } from '~/shared/lib';
+import { formatPercent, parsePercent, useRecordId } from '~/shared/lib';
 import { FormActions, FormChoices, FormMoneyField, FormTextField, Text } from '~/shared/ui';
 
 type Props = {
@@ -31,7 +31,7 @@ const toInput = (values: Values): PocketInput => ({
   deadline: values.deadline.trim() || null,
   autoAmount: values.autoAmount || null,
   autoDay: values.autoDay.trim() ? Number(values.autoDay) : null,
-  incomePercent: Number(values.incomePercent),
+  incomePercent: parsePercent(values.incomePercent),
 });
 
 const resolver = zodResolver(pocketSchema);
@@ -50,7 +50,7 @@ export function PocketForm({ pocket, accounts, onDone }: Props) {
       deadline: pocket?.deadline ?? '',
       autoAmount: pocket?.autoAmount ?? 0,
       autoDay: pocket?.autoDay ? String(pocket.autoDay) : '',
-      incomePercent: pocket?.incomePercent ? String(pocket.incomePercent) : '',
+      incomePercent: pocket?.incomePercent ? formatPercent(pocket.incomePercent) : '',
     },
   });
   const { control } = form;
@@ -98,9 +98,9 @@ export function PocketForm({ pocket, accounts, onDone }: Props) {
         name="incomePercent"
         label="Porcentaje de cada ingreso"
         hint="De cada ingreso que registres en la cuenta, esta parte pasa a la cajita."
-        placeholder="0"
-        keyboardType="number-pad"
-        maxLength={3}
+        placeholder="Ej. 12,5"
+        keyboardType="decimal-pad"
+        maxLength={5}
       />
       <FormMoneyField control={control} name="autoAmount" label="Aporte fijo cada mes" />
       <FormTextField

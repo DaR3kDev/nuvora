@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 import { hasHomeWidgets, useWidgetSettings, type WidgetTopic } from '~/entities/home-widgets';
 import { usePockets } from '~/entities/pocket';
+import { useSalaryMonth } from '~/entities/salary-plan';
 import { useSession } from '~/entities/session';
 import { useSummary } from '~/entities/summary';
 import { currentMonth } from '~/shared/lib';
@@ -12,6 +13,7 @@ import {
   expensesContent,
   favoritesContent,
   goalsContent,
+  salaryContent,
   signedOut,
   turnedOff,
   type WidgetContent,
@@ -29,6 +31,7 @@ export function HomeWidgetsSync() {
 
 function SignedOutWidgets() {
   useWidget('balance', signedOut('balance'));
+  useWidget('salary', signedOut('salary'));
   useWidget('expenses', signedOut('expenses'));
   useWidget('goals', signedOut('goals'));
   useWidget('favorites', signedOut('favorites'));
@@ -43,14 +46,24 @@ function UserWidgets({ userId }: { userId: string }) {
     shown.includes('balance') || shown.includes('expenses'),
   );
   const { data: pockets, dataUpdatedAt: pocketsTime } = usePockets(
-    shown.includes('goals') || shown.includes('favorites'),
+    shown.includes('balance') || shown.includes('goals') || shown.includes('favorites'),
+  );
+  const { data: salary, dataUpdatedAt: salaryTime } = useSalaryMonth(
+    shown.includes('salary') ? month : null,
   );
 
   /** `null` keeps what the widget had: there is nothing new without an answer from the server. */
   const contentOf = (topic: WidgetTopic, content: WidgetContent | undefined) =>
     shown.includes(topic) ? (content ?? null) : turnedOff(topic);
 
-  useWidget('balance', contentOf('balance', summary && balanceContent(summary, summaryTime)));
+  useWidget(
+    'balance',
+    contentOf(
+      'balance',
+      summary && pockets && balanceContent(summary, pockets, Math.min(summaryTime, pocketsTime)),
+    ),
+  );
+  useWidget('salary', contentOf('salary', salary && salaryContent(salary, month, salaryTime)));
   useWidget(
     'expenses',
     contentOf('expenses', summary && expensesContent(summary, month, summaryTime)),

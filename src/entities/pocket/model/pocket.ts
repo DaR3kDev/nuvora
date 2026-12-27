@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import { isDay } from '~/shared/lib/date';
 import { MAX_AMOUNT } from '~/shared/lib/money';
+import { percentSchema } from '~/shared/lib/percent';
 
 export const pocketStatuses = ['active', 'paused', 'completed', 'archived'] as const;
 export type PocketStatus = (typeof pocketStatuses)[number];
@@ -41,10 +42,7 @@ export const pocketSchema = z
       .min(1, 'Escribe un día entre 1 y 28.')
       .max(28, 'Escribe un día entre 1 y 28.')
       .nullable(),
-    incomePercent: z
-      .int('Escribe un porcentaje entre 0 y 100.')
-      .min(0, 'Escribe un porcentaje entre 0 y 100.')
-      .max(100, 'Escribe un porcentaje entre 0 y 100.'),
+    incomePercent: percentSchema(0),
   })
   .refine(({ autoAmount, autoDay }) => autoAmount === null || autoDay !== null, {
     path: ['autoDay'],

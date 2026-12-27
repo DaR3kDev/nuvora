@@ -36,6 +36,7 @@ o 70/20/10) y cambiarla. El servidor calcula cada parte.
 
 - Se reparte el salario fijo que escriba el usuario o, si no hay uno, los ingresos de cada mes.
 - Una parte es para gastar (avisa al pasarse) o para ahorrar (dice cuánto falta).
+- Los porcentajes aceptan hasta dos decimales, con punto o coma. Los pesos se calculan con enteros.
 - Las partes pueden sumar menos del 100 %. Lo que queda aparece como libre.
 - Cada categoría de gasto pertenece a una parte. Las que no tienen aparecen como «Sin clasificar».
 - Una parte de ahorro suma los gastos de sus categorías y lo que pasa a su cajita, menos lo que se
@@ -58,8 +59,8 @@ huella o el rostro, o un PIN propio de Nuvora, pero no el PIN del teléfono.
 
 ## Widgets de Android
 
-Son cinco: saldo disponible, gastos del mes, metas de ahorro, cajitas favoritas y accesos rápidos para
-anotar un gasto o un ingreso. Usan `expo-widgets`, que genera las clases de Kotlin y dibuja con
+Son seis: saldo disponible y de cada cajita, reparto del salario, gastos del mes, metas de ahorro,
+cajitas favoritas y accesos rápidos para anotar un gasto o un ingreso. Usan `expo-widgets`, que genera las clases de Kotlin y dibuja con
 Jetpack Glance. El diseño está en `src/widgets/home-screen` y su registro en `app.json`.
 
 - No muestran datos hasta que el usuario elige cuáles en Perfil › Widgets.

@@ -25,6 +25,7 @@ export const salaryParts = sqliteTable(
       .notNull()
       .references(() => users.id),
     name: text().notNull(),
+    /** Up to two decimals: SQLite keeps them in an integer column. */
     percent: integer().notNull(),
     /** Not to go over it, or to reach it. */
     kind: text({ enum: ['spend', 'save'] }).notNull(),

@@ -48,13 +48,27 @@
             {
               "name": "NuvoraBalance",
               "displayName": "Saldo disponible",
-              "description": "Tu dinero fuera de las cajitas.",
+              "description": "Lo disponible y lo que hay en cada cajita.",
               "ios": null,
               "android": {
                 "minWidth": 180,
                 "minHeight": 110,
                 "targetCellWidth": 3,
                 "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/home-screen/api/installed-widgets.ts"
+              }
+            },
+            {
+              "name": "NuvoraSalary",
+              "displayName": "Reparto del salario",
+              "description": "Cuánto aportar o gastar en cada parte y cómo vas.",
+              "ios": null,
+              "android": {
+                "minWidth": 180,
+                "minHeight": 180,
+                "targetCellWidth": 3,
+                "targetCellHeight": 3,
                 "resizeMode": "both",
                 "initialLayout": "./src/widgets/home-screen/api/installed-widgets.ts"
               }

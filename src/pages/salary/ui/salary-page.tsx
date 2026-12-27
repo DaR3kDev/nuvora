@@ -50,7 +50,7 @@ export function SalaryPage() {
           <Text color="textSecondary">
             {data.total > 0
               ? `Repartes ${formatMoney(data.total)}${data.plan.salary === null ? ' de ingresos del mes' : ' de salario'}.`
-              : 'Aún no hay ingresos este mes. Registra tu salario o escríbelo en el reparto.'}
+              : 'Aún no hay ingresos este mes. Registra tu salario o escríbelo en el reparto para saber cuánto aportar a cada parte.'}
           </Text>
         </Card>
         {data.parts.map((part) => (

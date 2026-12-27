@@ -8,7 +8,7 @@ import {
   usePocket,
   usePocketMovements,
 } from '~/entities/pocket';
-import { formatDate, formatMoney } from '~/shared/lib';
+import { formatDate, formatMoney, formatPercent } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
 import { Button, Card, FormScreen, LoadStatus, StaleNotice, Text } from '~/shared/ui';
 
@@ -63,7 +63,9 @@ export function PocketPage() {
           {autoAmount !== null && (
             <Detail label={`Aporte del día ${autoDay}`} value={formatMoney(autoAmount)} />
           )}
-          {incomePercent > 0 && <Detail label="De cada ingreso" value={`${incomePercent} %`} />}
+          {incomePercent > 0 && (
+            <Detail label="De cada ingreso" value={`${formatPercent(incomePercent)} %`} />
+          )}
         </View>
       </Card>
       <View style={styles.actions}>

@@ -4,6 +4,7 @@ import { type PocketMovement, pocketMovementSchema } from '~/entities/pocket/mod
 import { type Pocket, pocketSchema, pocketStatusSchema } from '~/entities/pocket/model/pocket';
 import { shiftMonth } from '~/shared/lib/date';
 import { formatMoney } from '~/shared/lib/money';
+import { formatPercent, sumPercents } from '~/shared/lib/percent';
 
 import { type Db, getDb, type Tx } from '../db/client';
 import { accounts, pocketMovements, pockets } from '../db/schema';
@@ -46,8 +47,8 @@ async function checkPercent(
   tx: Tx,
   pocket: { id: string; accountId: string; incomePercent: number },
 ) {
-  const [others] = await tx
-    .select({ total: sql<number>`COALESCE(SUM(${pockets.incomePercent}), 0)` })
+  const others = await tx
+    .select({ percent: pockets.incomePercent })
     .from(pockets)
     .where(
       and(
@@ -56,11 +57,12 @@ async function checkPercent(
         inArray(pockets.status, ['active', 'paused']),
       ),
     );
-  const free = 100 - others.total;
+  const taken = sumPercents(others.map(({ percent }) => percent));
+  const free = sumPercents([100, -taken]);
   if (pocket.incomePercent > free) {
     throw new HttpError(
       409,
-      `Las otras cajitas de esta cuenta ya reparten el ${others.total} % de los ingresos. Queda ${free} %.`,
+      `Las otras cajitas de esta cuenta ya reparten el ${formatPercent(taken)} % de los ingresos. Queda ${formatPercent(free)} %.`,
     );
   }
 }

@@ -2,6 +2,7 @@ import IconUserCircle from '@tabler/icons-react-native/IconUserCircle';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { usePockets } from '~/entities/pocket';
 import { useSummary } from '~/entities/summary';
 import { useTransactions } from '~/entities/transaction';
 import { useMonthStore } from '~/features/select-month';
@@ -31,6 +32,7 @@ export function DashboardPage() {
   const { month, setMonth } = useMonthStore();
   const summary = useSummary(month);
   const transactions = useTransactions(month);
+  const pockets = usePockets();
   const error = summary.error ?? transactions.error;
   const header = { title: 'Nuvora', leading: <Logo size={28} />, action: <ProfileButton /> };
 
@@ -66,8 +68,8 @@ export function DashboardPage() {
 
   return (
     <TabScreen {...header}>
-      <StaleNotice queries={[summary, transactions]} />
-      <BalanceCard balance={balance} reserved={reserved} />
+      <StaleNotice queries={[summary, transactions, pockets]} />
+      <BalanceCard balance={balance} reserved={reserved} pockets={pockets.data} />
       <Card>
         <MonthPicker month={month} onChange={setMonth} />
         <Total label="Ingresos" amount={income} color="income" />

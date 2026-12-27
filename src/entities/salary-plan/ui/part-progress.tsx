@@ -4,31 +4,32 @@ import { formatMoney } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
 import { ProgressBar, Text } from '~/shared/ui';
 
-import type { PartKind, PartStatus } from '../model/salary-plan';
+import { type PartStatus, partProgress } from '../model/salary-plan';
 
-function statusText(kind: PartKind, left: number) {
-  if (kind === 'save') return left > 0 ? `Faltan ${formatMoney(left)}` : 'Meta cumplida';
-  return left >= 0 ? `Quedan ${formatMoney(left)}` : `Te pasaste por ${formatMoney(-left)}`;
-}
-
+/** What to put in this part, or spend from it, each month and how the month is going. */
 export function PartProgress({ part }: { part: PartStatus }) {
   const { name, kind, assigned, used } = part;
-  const left = assigned - used;
-  const percent = assigned > 0 ? Math.min(100, (used / assigned) * 100) : used > 0 ? 100 : 0;
+  const { percent, exceeded, text } = partProgress(part);
   return (
     <View style={styles.part}>
       <View style={styles.line}>
         <Text variant="strong" style={styles.name}>
           {name}
         </Text>
-        <Text variant="small" color={kind === 'spend' && left < 0 ? 'expense' : 'textSecondary'}>
-          {statusText(kind, left)}
+        <Text variant="amount">{formatMoney(assigned)}</Text>
+      </View>
+      <Text variant="small" color="textSecondary">
+        {kind === 'save' ? 'Debes aportar cada mes' : 'Puedes gastar cada mes'}
+      </Text>
+      <ProgressBar percent={percent} label={name} />
+      <View style={styles.line}>
+        <Text variant="small" color="textSecondary" style={styles.name}>
+          {kind === 'save' ? 'Llevas' : 'Gastaste'} {formatMoney(used)}
+        </Text>
+        <Text variant="small" color={exceeded ? 'expense' : 'textSecondary'}>
+          {text}
         </Text>
       </View>
-      <ProgressBar percent={percent} label={name} />
-      <Text variant="small" color="textSecondary">
-        {formatMoney(used)} de {formatMoney(assigned)}
-      </Text>
     </View>
   );
 }

@@ -16,7 +16,7 @@ import {
   saveSalaryPlan,
   splitSalary,
 } from '~/entities/salary-plan';
-import { formatMoney } from '~/shared/lib';
+import { formatMoney, formatPercent, parsePercent, sumPercents } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
 import {
   Button,
@@ -71,10 +71,10 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
   const [salary, parts] = useWatch({ control, name: ['salary', 'parts'] });
 
   const percents = parts.map(({ percent }) => {
-    const value = Number(percent);
-    return Number.isInteger(value) && value > 0 && value <= 100 ? value : 0;
+    const value = parsePercent(percent);
+    return value > 0 && value <= 100 ? value : 0;
   });
-  const shared = percents.reduce((sum, percent) => sum + percent, 0);
+  const shared = sumPercents(percents);
   const total = salary || income;
   const amounts = splitSalary(total, percents);
   // Read from the schema: the form keeps the error of a list until it is sent again.
@@ -134,7 +134,7 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
       )}
       <View style={styles.parts}>
         <Text variant="heading" accessibilityRole="header">
-          Tus partes
+          Tus partes cada mes
         </Text>
         {fields.map(({ key, id }, index) => {
           const part = parts[index];
@@ -146,7 +146,7 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
               <List>
                 <ListRow
                   title={part.name.trim() || 'Parte nueva'}
-                  detail={`${percents[index]} % · ${part.kind === 'save' ? 'Para ahorrar' : 'Para gastar'}`}
+                  detail={`${formatPercent(percents[index])} % · ${part.kind === 'save' ? 'Para ahorrar' : 'Para gastar'}`}
                   trailing={
                     <View style={styles.trailing}>
                       {total > 0 && <Text variant="amount">{formatMoney(amounts[index])}</Text>}
@@ -166,6 +166,7 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
                   index={index}
                   categories={categories}
                   pockets={pockets}
+                  amount={total > 0 ? amounts[index] : null}
                   onToggleCategory={(category) => toggleCategory(index, category)}
                   onRemove={() => remove(index)}
                 />
@@ -181,10 +182,10 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
         ) : (
           <Text color={shared > 100 ? 'expense' : 'textSecondary'}>
             {shared > 100
-              ? `Las partes suman ${shared} %. Baja ${shared - 100} % para poder guardar.`
+              ? `Las partes suman ${formatPercent(shared)} %. Baja ${formatPercent(shared - 100)} % para poder guardar.`
               : shared === 100
                 ? 'Repartiste el 100 %.'
-                : `Repartiste el ${shared} %. Queda ${100 - shared} % libre${total > 0 ? `: ${formatMoney(total - amounts.reduce((sum, amount) => sum + amount, 0))}` : ''}.`}
+                : `Repartiste el ${formatPercent(shared)} %. Queda ${formatPercent(100 - shared)} % libre${total > 0 ? `: ${formatMoney(total - amounts.reduce((sum, amount) => sum + amount, 0))}` : ''}.`}
           </Text>
         )}
       </View>

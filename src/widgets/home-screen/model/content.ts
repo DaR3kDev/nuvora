@@ -1,5 +1,6 @@
 import type { WidgetTopic } from '~/entities/home-widgets';
 import { goalPercent, type Pocket } from '~/entities/pocket';
+import { partProgress, type SalaryMonth } from '~/entities/salary-plan';
 import type { Summary } from '~/entities/summary';
 import { formatMoment, formatMoney, formatMonth } from '~/shared/lib';
 
@@ -18,6 +19,7 @@ export type WidgetContent = {
 
 const titles: Record<WidgetTopic, string> = {
   balance: 'Saldo disponible',
+  salary: 'Reparto del salario',
   expenses: 'Gastos del mes',
   goals: 'Metas de ahorro',
   favorites: 'Cajitas favoritas',
@@ -25,6 +27,7 @@ const titles: Record<WidgetTopic, string> = {
 
 const TOP_CATEGORIES = 3;
 const pocketsUrl = 'nuvora://pockets';
+const pocketUrl = ({ id }: Pocket) => `nuvora://pocket/${encodeURIComponent(id)}`;
 
 function message(topic: WidgetTopic, note: string, url: string): WidgetContent {
   return { title: titles[topic], amount: null, note, lines: [], url };
@@ -38,16 +41,54 @@ export const turnedOff = (topic: WidgetTopic) =>
 
 const updated = (time: number) => `Al ${formatMoment(time)}`;
 
-export function balanceContent({ balance, reserved }: Summary, time: number): WidgetContent {
+/** What is free, and then what each pocket holds. */
+export function balanceContent(
+  { balance, reserved }: Summary,
+  pockets: Pocket[],
+  time: number,
+): WidgetContent {
   return {
     title: titles.balance,
     amount: formatMoney(balance - reserved),
     note: updated(time),
-    lines:
-      reserved > 0
-        ? [{ name: 'En cajitas', detail: formatMoney(reserved), percent: null, url: pocketsUrl }]
-        : [],
+    lines: pockets
+      .filter(({ status }) => status !== 'archived')
+      .sort((a, b) => b.balance - a.balance)
+      .map((pocket) => ({
+        name: pocket.name,
+        detail: formatMoney(pocket.balance),
+        percent: null,
+        url: pocketUrl(pocket),
+      })),
     url: 'nuvora://',
+  };
+}
+
+export function salaryContent(
+  { plan, total, parts }: SalaryMonth,
+  month: string,
+  time: number,
+): WidgetContent {
+  if (!plan) return message('salary', 'Toca para repartir tu salario.', 'nuvora://salary/edit');
+  if (total === 0) {
+    const note = 'Escribe tu salario para saber cuánto aportar.';
+    return message('salary', note, 'nuvora://salary/edit');
+  }
+  const url = 'nuvora://salary';
+  return {
+    title: `Reparto de ${formatMonth(month).toLowerCase()}`,
+    amount: null,
+    note: updated(time),
+    lines: parts.map((part) => {
+      const { percent, text } = partProgress(part);
+      return {
+        name: `${part.name}: ${formatMoney(part.assigned)} al mes`,
+        detail: text,
+        percent,
+        url,
+      };
+    }),
+    url,
   };
 }
 
@@ -70,8 +111,6 @@ export function expensesContent(
     url,
   };
 }
-
-const pocketUrl = ({ id }: Pocket) => `nuvora://pocket/${encodeURIComponent(id)}`;
 
 export function goalsContent(pockets: Pocket[], time: number): WidgetContent {
   const lines = pockets.flatMap((pocket) => {

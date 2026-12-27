@@ -28,9 +28,13 @@ export function SalaryCard({ month }: { month: string }) {
         Reparto del salario
       </Text>
       <Card>
-        {data.parts.slice(0, SHOWN).map((part) => (
-          <PartProgress key={part.id} part={part} />
-        ))}
+        {data.total === 0 && (
+          <Text color="textSecondary">
+            Escribe tu salario o registra un ingreso para saber cuánto aportar a cada parte.
+          </Text>
+        )}
+        {data.total > 0 &&
+          data.parts.slice(0, SHOWN).map((part) => <PartProgress key={part.id} part={part} />)}
         <Button
           label={
             data.parts.length > SHOWN ? `Ver las ${data.parts.length} partes` : 'Ver el reparto'

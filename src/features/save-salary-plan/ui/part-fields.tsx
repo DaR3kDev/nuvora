@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import type { Category } from '~/entities/category';
 import type { Pocket } from '~/entities/pocket';
 import type { SalaryPlan } from '~/entities/salary-plan';
+import { formatMoney } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
 import { Button, Choices, Field, FormChoices, FormTextField, MultiChoices } from '~/shared/ui';
 
@@ -14,6 +15,8 @@ type Props = {
   index: number;
   categories: Category[];
   pockets: Pocket[];
+  /** Pesos a month its percentage stands for. `null` while there is no salary to share out. */
+  amount: number | null;
   /** Turns a category on or off here, taking it from the part that had it. */
   onToggleCategory: (id: string) => void;
   onRemove: () => void;
@@ -33,6 +36,7 @@ export function PartFields({
   index,
   categories,
   pockets,
+  amount,
   onToggleCategory,
   onRemove,
 }: Props) {
@@ -64,9 +68,14 @@ export function PartFields({
         control={control}
         name={`parts.${index}.percent`}
         label="Porcentaje del salario"
-        placeholder="Ej. 20"
-        keyboardType="number-pad"
-        maxLength={3}
+        hint={
+          amount === null
+            ? 'Escribe arriba tu salario para ver cuánto es al mes.'
+            : `${saves ? 'Debes aportar' : 'Puedes gastar'} ${formatMoney(amount)} cada mes.`
+        }
+        placeholder="Ej. 12,5"
+        keyboardType="decimal-pad"
+        maxLength={5}
       />
       <FormChoices
         control={control}

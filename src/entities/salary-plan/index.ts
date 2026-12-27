@@ -3,6 +3,7 @@ export {
   MAX_PARTS,
   type PartKind,
   type PartStatus,
+  partProgress,
   type SalaryMonth,
   type SalaryPart,
   type SalaryPlan,

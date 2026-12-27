@@ -1,13 +1,12 @@
 import * as z from 'zod';
-import { MAX_AMOUNT } from '~/shared/lib/money';
+import { formatMoney, MAX_AMOUNT } from '~/shared/lib/money';
+import { formatPercent, percentSchema, shareOf, sumPercents } from '~/shared/lib/percent';
 
 export const partKinds = ['spend', 'save'] as const;
 /** `spend` is a limit not to go over. `save` is a goal to reach. */
 export type PartKind = (typeof partKinds)[number];
 
 export const MAX_PARTS = 10;
-
-const percentMessage = 'Escribe un porcentaje entre 1 y 100.';
 
 const salaryPartSchema = z.object({
   /** Chosen by the form. */
@@ -17,7 +16,7 @@ const salaryPartSchema = z.object({
     .trim()
     .min(1, 'Escribe un nombre.')
     .max(30, 'El nombre admite máximo 30 caracteres.'),
-  percent: z.int(percentMessage).min(1, percentMessage).max(100, percentMessage),
+  percent: percentSchema(1),
   kind: z.enum(partKinds, 'Elige si es para gastar o para ahorrar.'),
   /** Expense categories that count in this part. */
   categoryIds: z.array(z.string()),
@@ -41,10 +40,10 @@ export const salaryPlanSchema = z.object({
     .min(1, 'Agrega al menos una parte.')
     .max(MAX_PARTS, `Puedes tener máximo ${MAX_PARTS} partes.`)
     .superRefine((parts, context) => {
-      const total = parts.reduce((sum, { percent }) => sum + percent, 0);
+      const total = sumPercents(parts.map(({ percent }) => percent));
       const problem =
         total > 100
-          ? `Las partes suman ${total} %. El máximo es 100 %.`
+          ? `Las partes suman ${formatPercent(total)} %. El máximo es 100 %.`
           : hasRepeated(parts.map(({ name }) => name.toLowerCase()))
             ? 'Hay dos partes con el mismo nombre.'
             : hasRepeated(parts.map(({ id }) => id))
@@ -68,9 +67,8 @@ export type SalaryPlan = z.infer<typeof salaryPlanSchema>;
  * rounding leaves over, so the amounts add up to `total`.
  */
 export function splitSalary(total: number, percents: number[]): number[] {
-  // MAX_AMOUNT times 100 is still an exact integer.
-  const amounts = percents.map((percent) => Math.floor((total * percent) / 100));
-  if (percents.reduce((sum, percent) => sum + percent, 0) === 100) {
+  const amounts = percents.map((percent) => shareOf(total, percent));
+  if (sumPercents(percents) === 100) {
     amounts[amounts.length - 1] += total - amounts.reduce((sum, amount) => sum + amount, 0);
   }
   return amounts;
@@ -88,6 +86,20 @@ export type PartStatus = Pick<SalaryPart, 'id' | 'name' | 'kind'> & {
   /** Highest first. */
   categories: CategoryTotal[];
 };
+
+/** How the month is going: how full the part is, from 0 to 100, and what is left of it. */
+export function partProgress({ kind, assigned, used }: PartStatus) {
+  const left = assigned - used;
+  const percent = assigned > 0 ? Math.min(100, (used / assigned) * 100) : used > 0 ? 100 : 0;
+  const exceeded = kind === 'spend' && left < 0;
+  const text =
+    kind === 'save' && left <= 0
+      ? 'Meta cumplida'
+      : exceeded
+        ? `Te pasaste por ${formatMoney(-left)}`
+        : `${kind === 'save' ? 'Faltan' : 'Quedan'} ${formatMoney(left)}`;
+  return { percent, exceeded, text };
+}
 
 export type SalaryMonth = {
   /** `null` until the user chooses how to share out the salary. */

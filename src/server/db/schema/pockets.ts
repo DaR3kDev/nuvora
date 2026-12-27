@@ -29,7 +29,10 @@ export const pockets = sqliteTable(
     autoDay: integer('auto_day'),
     /** Contributions due before this day are not made. YYYY-MM-DD */
     autoSince: text('auto_since'),
-    /** Share of each income of the account that goes to this pocket. */
+    /**
+     * Share of each income of the account that goes to this pocket. Up to two decimals: SQLite keeps
+     * them in an integer column.
+     */
     incomePercent: integer('income_percent').notNull().default(0),
     createdAt: text('created_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
   },

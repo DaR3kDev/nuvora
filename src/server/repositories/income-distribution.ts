@@ -1,4 +1,5 @@
 import { and, asc, count, eq, gt } from 'drizzle-orm';
+import { shareOf } from '~/shared/lib/percent';
 
 import type { Tx } from '../db/client';
 import { pocketMovements, pockets } from '../db/schema';
@@ -38,10 +39,7 @@ export async function distributeIncome(tx: Tx, userId: string, income: Income) {
   const revision = await countMovements(tx, income.id);
   let available = await getAvailable(tx, userId, income.accountId);
   for (const pocket of targets) {
-    // Integer arithmetic: a remainder taken first avoids a fractional or oversized product.
-    const share =
-      Math.trunc(income.amount / 100) * pocket.incomePercent +
-      Math.trunc(((income.amount % 100) * pocket.incomePercent) / 100);
+    const share = shareOf(income.amount, pocket.incomePercent);
     const missing =
       pocket.goalAmount === null
         ? share
