@@ -1,0 +1,26 @@
+# Paquetes para las tiendas. Se ejecuta a mano: en expo.dev (Workflows → Run workflow) o con
+# `bunx eas-cli workflow:run create-production-builds.yml`. El APK para instalar lo crea release.yml.
+name: Create Production Builds
+
+on:
+  workflow_dispatch:
+    inputs:
+      ios:
+        type: boolean
+        description: Crear también el de iOS (necesita una cuenta de Apple Developer)
+        default: false
+
+jobs:
+  build_android:
+    name: Android
+    type: build
+    params:
+      platform: android
+      profile: production
+  build_ios:
+    name: iOS
+    if: ${{ inputs.ios }}
+    type: build
+    params:
+      platform: ios
+      profile: production

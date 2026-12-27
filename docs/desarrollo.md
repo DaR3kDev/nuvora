@@ -1,0 +1,130 @@
+# Desarrollo
+
+[← Volver al README](../README.md)
+
+## Empezar
+
+1. Instala las dependencias con `bun install`.
+2. Copia `.env.example` como `.env` y completa los datos.
+3. Crea o actualiza las tablas con `bun run db:migrate`.
+4. Inicia la app con `bunx expo start --go` para abrirla en Expo Go, y crea tu cuenta.
+
+Los widgets no funcionan en Expo Go: necesitan un [development build](widgets.md#probarlos).
+
+## Comprobar y subir cambios
+
+```bash
+bunx tsc --noEmit
+bun run lint
+bun run test
+bunx steiger ./src
+```
+
+`bun run test` prueba las reglas del dinero con una base de datos temporal, sin tocar la de tu `.env`.
+
+Steiger sugiere fusionar con su página los `features` que usa una sola. Se dejan aparte a propósito.
+
+### Ramas
+
+`rama → developer → main`, siempre con pull request. A `main` solo llega `developer` (o `hotfix/…` en una
+urgencia). Una vez por equipo, activa la comprobación que se hace antes de subir: impide subir directo a `main` o
+`developer`, y pasa formato, tipos y pruebas si cambió el código.
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Para que GitHub también lo exija: **Settings → Rules → Rulesets → New ruleset → Import a ruleset** y elige
+`.github/rulesets/ramas.json`.
+
+Cada pull request, y cada cambio en `developer` o `main`, pasa por `.github/workflows/ci.yml`: formato, tipos,
+pruebas y compilación de la web y Android.
+
+Dependabot (`.github/dependabot.yml`) busca versiones nuevas y abre pull requests hacia `developer`: cada lunes
+las de la app y cada mes las de GitHub Actions. No une nada solo. Las que fija el SDK de Expo se actualizan a mano
+con `bunx expo install --fix`.
+
+## Cómo funciona
+
+La app nunca habla directamente con Turso. Llama a las rutas de `src/app/api`, que se ejecutan en
+el servidor de Expo y son las únicas que leen los secretos. Cada ruta exige una sesión y solo toca
+los datos de ese usuario.
+
+- **Dinero:** pesos colombianos enteros. Las fechas son `AAAA-MM-DD`.
+- **Saldos:** nunca se guardan. Se calculan sumando movimientos, así que no pueden desajustarse.
+- **Cajitas:** apartan dinero dentro de una cuenta, sin sacarlo de ella. Su historial
+  (`pocket_movements`) no se edita ni se borra: una corrección es un movimiento nuevo.
+- **Reintentos:** la app elige el id de cada operación, y repetirla no la duplica.
+- **Aportes automáticos:** el porcentaje de un ingreso se aparta en la misma transacción que lo
+  guarda. El aporte mensual se hace cuando el usuario abre la app; no hay una tarea en segundo plano.
+
+- **Transferencias:** viven en su propia tabla, así que no cuentan como ingreso ni como gasto. No
+  pueden sacar de una cuenta lo que apartan sus cajitas.
+- **Movimientos que se repiten:** también se registran al abrir la app, con la fecha que les toca. El
+  id sale de la regla y la fecha: dos teléfonos a la vez no los duplican, y uno que se borra no vuelve.
+- **Eliminar la cuenta:** borra al usuario y todo lo que registró. Una tabla nueva con datos del usuario
+  debe agregarse a `server/auth/delete-user-data.ts`.
+
+## Navegación y velocidad
+
+Las pantallas usan [React Navigation](https://reactnavigation.org). Expo Router queda solo como servidor
+de `src/app/api` y no entra en la app. Para agregar una pantalla: su nombre y parámetros en
+`shared/navigation`, su componente en `navigation/root-stack.tsx` y su dirección en
+`navigation/linking.ts`, que también usan los widgets (`nuvora://…`).
+
+- El código de cada pantalla se ejecuta la primera vez que se abre (`inlineRequires` en Metro).
+- En el teléfono, la app abre con la sesión y los últimos datos guardados, y los actualiza después. Esa
+  copia está en el almacenamiento privado de la app, fuera de las copias de seguridad, y se borra al
+  cerrar sesión. Si cambia la forma de una respuesta, aumenta `VERSION` en `data-copy.native.ts`.
+- Las animaciones usan [Reanimated](https://docs.swmansion.com/react-native-reanimated/) y están en
+  `shared/ui/motion.tsx`.
+- Las cuatro secciones cambian al deslizar la pantalla o al tocar la barra.
+- Los meses vecinos se piden por adelantado (`usePreparedMonths`). Mientras llega uno que no estaba, el
+  anterior sigue en pantalla, atenuado.
+
+## Cambiar la base de datos
+
+1. Edita las tablas en `src/server/db/schema`.
+2. `bun run db:generate --name lo_que_cambia` escribe la migración en `drizzle/`. Léela.
+3. `bun run db:migrate` la aplica a la base de tu `.env`.
+
+`0000_baseline` describe las tablas que ya existían antes de Drizzle y no las modifica.
+
+## Estructura
+
+```text
+src/
+├── app/         Servidor: las rutas de api/ y la página vacía que reciben los navegadores
+├── navigation/  Arranque de la app, pantallas, pestañas y direcciones
+├── pages/       Pantallas por tema
+├── widgets/     Bloques compartidos: pestañas, lista de movimientos, bloqueo y widgets de Android
+├── features/    Lo que hace el usuario: entrar, guardar, mover dinero, elegir el mes
+├── entities/    Sesión, cuenta, categoría, movimiento, cajita, plan de salario: tipos y peticiones a la API
+├── shared/      Sin lógica de negocio: api, lib, theme y ui
+└── server/      Todo lo que solo corre en el servidor
+    ├── auth/          Better Auth y los datos iniciales de cada usuario
+    ├── db/            Conexión y tablas de Drizzle
+    ├── http/          Sesión, errores y validación de peticiones
+    └── repositories/  Consultas y reglas financieras
+```
+
+**¿Dónde va cada cosa?**
+
+- Una pantalla: `pages/<tema>/ui`. Un formulario: `features/<acción>/ui`.
+- Datos del servidor: TanStack Query en `entities/<entidad>/api`. Estado compartido de la interfaz:
+  Zustand en `features/<acción>/model`.
+- Una consulta o una regla financiera: `server/repositories`.
+- Una regla de validación: el esquema de Zod en `entities/<entidad>/model`. Lo usan el formulario y la
+  API, así que se escribe una sola vez.
+- Un botón o campo genérico: `shared/ui`. Por dentro usa [gluestack-ui](https://gluestack.io/ui), cuyos
+  componentes están copiados y adaptados en `shared/ui/gluestack`. Las pantallas usan solo `shared/ui`.
+- Colores: `shared/theme/global.css` (clases) y `shared/theme/theme.ts` (iconos y navegación). Cambia
+  los dos a la vez.
+- Un ajuste del proyecto de Android que Expo no ofrece: un config plugin en `plugins/`, en TypeScript.
+  Una función propia que use APIs de Android: un módulo de Expo en Kotlin. Hoy no hace falta ninguno.
+
+La app sigue [Feature-Sliced Design](https://feature-sliced.design/): cada capa importa solo de las
+que tiene debajo y a través del `index.ts` de cada módulo.
+
+`server` queda fuera de esas capas. Solo la importan las rutas de `app/api` (Biome lo comprueba) y
+de la app solo usa lo que hay en `model`, para no cargar componentes en el servidor.

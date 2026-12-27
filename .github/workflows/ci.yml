@@ -1,0 +1,70 @@
+# Comprobaciones de cada cambio. No usan ningún secreto. Las versiones las publica release.yml.
+name: CI
+
+on:
+  push:
+    branches: [main, developer]
+  pull_request:
+    branches: [main, developer]
+  workflow_dispatch:
+  # release.yml pasa por aquí antes de publicar.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Una versión que se está publicando no se corta a medias.
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  rules:
+    name: Reglas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: A main solo llega lo probado en developer
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          FROM: ${{ github.head_ref }}
+        run: |
+          case "$FROM" in
+            developer | hotfix/* | dependabot/*) ;;
+            *) echo "::error::Abre este pull request hacia developer, no hacia main"; exit 1 ;;
+          esac
+      - name: Las versiones coinciden y están en el CHANGELOG
+        run: sh .github/release.sh "$(sh .github/version.sh)" > /dev/null
+
+  quality:
+    name: Formato y tipos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+      - run: bun run lint
+      - run: bunx tsc --noEmit
+
+  test:
+    name: Pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+      - run: bun run test
+
+  build:
+    name: Compilar (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [web, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+      - run: bunx expo export --platform ${{ matrix.platform }}

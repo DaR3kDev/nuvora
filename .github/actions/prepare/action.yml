@@ -1,0 +1,18 @@
+name: Preparar el equipo
+description: Bun, Node y las dependencias exactas de bun.lock.
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: "1.5.0" # la misma que eas.json
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    - uses: actions/cache@v6
+      with:
+        path: ~/.bun/install/cache
+        key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+        restore-keys: ${{ runner.os }}-bun-
+    - shell: bash
+      run: bun install --frozen-lockfile
