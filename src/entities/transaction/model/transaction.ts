@@ -29,3 +29,11 @@ export type Transaction = TransactionInput & {
   categoryName: string;
   categoryIcon: CategoryIcon;
 };
+
+/** What was found with a text. `count` can be more than the ones that come. */
+export type TransactionSearch = {
+  transactions: Transaction[];
+  count: number;
+  income: number;
+  expense: number;
+};

@@ -95,7 +95,10 @@ export function DashboardPage() {
           ) : (
             <>
               {!hidden.includes('categories') && expensesByCategory.length > 0 && (
-                <Section title="En qué gastaste">
+                <Section
+                  title="En qué gastaste"
+                  action={{ label: 'Comparar', onPress: () => navigation.navigate('Compare') }}
+                >
                   <CategoryBreakdown categories={expensesByCategory} total={expense} />
                 </Section>
               )}

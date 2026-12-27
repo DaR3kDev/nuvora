@@ -9,16 +9,27 @@ import {
 } from './gluestack/alert-dialog';
 import { Text } from './text';
 
-type Props = { disabled?: boolean; onDelete: () => void };
+type Props = {
+  label?: string;
+  /** What is lost. */
+  detail?: string;
+  disabled?: boolean;
+  onDelete: () => void;
+};
 
 /** Asks before deleting. */
-export function DeleteButton({ disabled, onDelete }: Props) {
+export function DeleteButton({
+  label = 'Eliminar',
+  detail = 'No podrás recuperarlo después.',
+  disabled,
+  onDelete,
+}: Props) {
   const [confirming, setConfirming] = useState(false);
   const close = () => setConfirming(false);
   return (
     <>
       <Button
-        label="Eliminar"
+        label={label}
         variant="danger"
         disabled={disabled}
         onPress={() => setConfirming(true)}
@@ -29,7 +40,7 @@ export function DeleteButton({ disabled, onDelete }: Props) {
           <Text variant="heading" accessibilityRole="header">
             ¿Eliminar?
           </Text>
-          <Text color="textSecondary">No podrás recuperarlo después.</Text>
+          <Text color="textSecondary">{detail}</Text>
           <AlertDialogFooter>
             <Button label="Cancelar" variant="secondary" onPress={close} />
             <Button

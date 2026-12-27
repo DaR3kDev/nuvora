@@ -2,14 +2,24 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { type Transaction, TransactionRow } from '~/entities/transaction';
+import { type Transfer, TransferRow } from '~/entities/transfer';
 import { formatDay, useToday } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
 import { List, Settling, TabListScreen, Text } from '~/shared/ui';
 
-type Day = { key: string; items: Transaction[] };
+type Movement = Transaction | Transfer;
+type Day = { key: string; items: Movement[] };
+
+/** Both lists come sorted by date, and so does the result. */
+export function withTransfers(transactions: Transaction[], transfers: Transfer[]): Movement[] {
+  if (transfers.length === 0) return transactions;
+  return [...transactions, ...transfers].sort((a, b) =>
+    a.date < b.date ? 1 : a.date > b.date ? -1 : 0,
+  );
+}
 
 /** Expects them sorted by date. */
-function byDay(transactions: Transaction[]) {
+function byDay(transactions: Movement[]) {
   const days: Day[] = [];
   for (const transaction of transactions) {
     const last = days.at(-1);
@@ -27,13 +37,21 @@ function DaySection({ day, today }: { day: Day; today: string }) {
         {formatDay(day.key, today)}
       </Text>
       <List>
-        {day.items.map((transaction) => (
-          <TransactionRow
-            key={transaction.id}
-            transaction={transaction}
-            onPress={() => navigation.navigate('Transaction', { id: transaction.id })}
-          />
-        ))}
+        {day.items.map((item) =>
+          'fromAccountId' in item ? (
+            <TransferRow
+              key={item.id}
+              transfer={item}
+              onPress={() => navigation.navigate('Transfer', { id: item.id })}
+            />
+          ) : (
+            <TransactionRow
+              key={item.id}
+              transaction={item}
+              onPress={() => navigation.navigate('Transaction', { id: item.id })}
+            />
+          ),
+        )}
       </List>
     </View>
   );
@@ -53,7 +71,8 @@ export function TransactionList({ transactions }: { transactions: Transaction[] 
 
 type ScreenProps = {
   title: string;
-  transactions: Transaction[];
+  action?: ReactNode;
+  transactions: Movement[];
   /** They are from another month, until the chosen one arrives. */
   pending: boolean;
   children: ReactNode;
