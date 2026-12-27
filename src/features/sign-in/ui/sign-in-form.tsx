@@ -16,7 +16,7 @@ export function SignInForm() {
     // The password was just typed: asking for the PIN too would be redundant.
     unlock();
   };
-  const save = useSave({ form, onSave });
+  const save = useSave({ form, onSave, savedMessage: null });
   return (
     <>
       <FormTextField
@@ -39,7 +39,7 @@ export function SignInForm() {
         returnKeyType="go"
         onSubmitEditing={save}
       />
-      <FormActions form={form} saveLabel="Entrar" onSave={onSave} />
+      <FormActions form={form} saveLabel="Entrar" onSave={onSave} savedMessage={null} />
     </>
   );
 }

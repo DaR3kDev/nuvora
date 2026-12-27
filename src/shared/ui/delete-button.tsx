@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Button } from './button';
 import {
@@ -25,15 +25,19 @@ export function DeleteButton({
   onDelete,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
-  const close = () => setConfirming(false);
+  // The dialog can still be tapped while it closes: one question deletes once.
+  const asking = useRef(false);
+  const open = () => {
+    asking.current = true;
+    setConfirming(true);
+  };
+  const close = () => {
+    asking.current = false;
+    setConfirming(false);
+  };
   return (
     <>
-      <Button
-        label={label}
-        variant="danger"
-        disabled={disabled}
-        onPress={() => setConfirming(true)}
-      />
+      <Button label={label} variant="danger" disabled={disabled} onPress={open} />
       <AlertDialog isOpen={confirming} onClose={close}>
         <AlertDialogBackdrop />
         <AlertDialogContent aria-label="Confirmar eliminación">
@@ -47,6 +51,7 @@ export function DeleteButton({
               label="Sí, eliminar"
               variant="danger"
               onPress={() => {
+                if (!asking.current) return;
                 close();
                 onDelete();
               }}

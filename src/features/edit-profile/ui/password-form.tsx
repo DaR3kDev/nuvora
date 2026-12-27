@@ -4,12 +4,14 @@ import { useForm } from 'react-hook-form';
 import { changePassword, passwordSchema } from '~/entities/session';
 import { FormActions, FormPasswordField, useSave } from '~/shared/ui';
 
+const savedMessage = 'Cambiaste tu contraseña.';
+
 export function PasswordForm({ onDone }: { onDone: () => void }) {
   const form = useForm({
     resolver: zodResolver(passwordSchema),
     defaultValues: { current: '', next: '' },
   });
-  const save = useSave({ form, onSave: changePassword, onDone });
+  const save = useSave({ form, onSave: changePassword, onDone, savedMessage });
   return (
     <>
       <FormPasswordField
@@ -35,6 +37,7 @@ export function PasswordForm({ onDone }: { onDone: () => void }) {
         saveLabel="Cambiar contraseña"
         onSave={changePassword}
         onDone={onDone}
+        savedMessage={savedMessage}
       />
     </>
   );

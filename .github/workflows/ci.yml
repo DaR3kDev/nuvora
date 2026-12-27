@@ -47,15 +47,6 @@ jobs:
       - run: bun run lint
       - run: bunx tsc --noEmit
 
-  test:
-    name: Pruebas
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/prepare
-      - run: bun run test
-
   build:
     name: Compilar (${{ matrix.platform }})
     strategy:

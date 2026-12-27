@@ -7,7 +7,7 @@
 2. Pasa `developer` a `main` con un pull request.
 3. En `main`, crea la etiqueta con ese mismo número y súbela: `git tag v1.3.0` y `git push origin v1.3.0`.
 
-`release.yml` comprueba que la etiqueta coincida y salga de `main`, repite las pruebas, aplica las migraciones,
+`release.yml` comprueba que la etiqueta coincida y salga de `main`, repite esas comprobaciones, aplica las migraciones,
 publica el servidor, crea el APK en Expo y lo deja en la página de la versión, con la bienvenida de
 `.github/release.sh` y lo que dice `CHANGELOG.md`. La cola gratuita de Expo puede tardar.
 

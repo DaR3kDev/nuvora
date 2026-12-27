@@ -12,3 +12,7 @@ export function formatMoney(amount: number) {
 export function groupDigits(digits: string) {
   return digits.replace(/\B(?=(\d{3})+$)/g, '.');
 }
+
+/** Whole pesos in what was typed or pasted. The cents of "35.000,00" are left out. */
+export const readMoney = (text: string) =>
+  Number(text.replace(/,\d{1,2}\s*$/, '').replace(/\D/g, ''));

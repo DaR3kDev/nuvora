@@ -14,7 +14,6 @@ import {
 
 export function CategoriesPage() {
   const navigation = useAppNavigation();
-  const open = (id: string) => navigation.navigate('Category', { id });
   const categories = useCategories();
   const { data, error, refetch } = categories;
 
@@ -30,7 +29,11 @@ export function CategoriesPage() {
             title="Ingresos"
             categories={data.filter(({ type }) => type === 'income')}
           />
-          <Button label="Crear categoría" variant="secondary" onPress={() => open('new')} />
+          <Button
+            label="Crear categoría"
+            variant="secondary"
+            onPress={() => navigation.navigate('Category', { id: 'new' })}
+          />
         </Loaded>
       )}
     </FormScreen>
@@ -38,6 +41,7 @@ export function CategoriesPage() {
 }
 
 function CategoryList({ title, categories }: { title: string; categories: Category[] }) {
+  const navigation = useAppNavigation();
   return (
     <Section title={title}>
       {categories.length === 0 ? (
@@ -49,7 +53,7 @@ function CategoryList({ title, categories }: { title: string; categories: Catego
               key={id}
               title={name}
               leading={<CategorySymbol icon={icon} color="textSecondary" />}
-              onPress={() => open(id)}
+              onPress={() => navigation.navigate('Category', { id })}
             />
           ))}
         </List>

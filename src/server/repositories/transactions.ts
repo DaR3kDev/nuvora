@@ -41,7 +41,10 @@ const searched = [...accented].reduce<SQL>(
 
 /** Every word has to appear. One with digits can also be the amount, written with dots or not. */
 function matches(text: string) {
-  const words = fold(text).split(/\s+/);
+  // The app writes "$ 50.000": the sign and its number are one word.
+  const words = fold(text)
+    .replace(/\$\s+(?=\d)/g, '$')
+    .split(/\s+/);
   return and(
     ...words.map((word) => {
       const digits = word.replace(/[$.]/g, '');
@@ -201,9 +204,10 @@ export const transactionRepository = {
         current.amount !== input.amount ||
         current.accountId !== input.accountId;
       if (!moneyChanged) return;
-      // Incomes that were never shared out stay that way when they are corrected.
+      // Incomes that were never shared out stay that way when they are corrected. An expense was not
+      // an income until now, so it is shared out like a new one.
       const shared = await reverseIncome(tx, userId, id);
-      if (shared && input.type === 'income') {
+      if (input.type === 'income' && (shared || current.type === 'expense')) {
         await distributeIncome(tx, userId, { ...input, id });
       }
     });

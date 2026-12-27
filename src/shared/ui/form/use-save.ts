@@ -1,31 +1,47 @@
-import { type FieldValues, type UseFormReturn, useFormState } from 'react-hook-form';
+import { useRef } from 'react';
+import type { FieldValues, UseFormReturn } from 'react-hook-form';
+
+import { toast } from '../toast';
 
 export type SaveOptions<Values extends FieldValues, Input> = {
   form: UseFormReturn<Values, unknown, Input>;
   /** Runs only when the schema accepts the values. */
   onSave: (input: Input) => Promise<unknown>;
   onDone?: () => void;
+  /** What the notice says afterwards. `null` when the next screen already makes it clear. */
+  savedMessage?: string | null;
 };
 
-/**
- * Sends the form, from its button or from the keyboard. A failure becomes the form's `root` error,
- * which `FormActions` shows.
- */
+/** Sends the form, from its button or from the keyboard, and announces how it went. */
 export function useSave<Values extends FieldValues, Input>({
   form,
   onSave,
   onDone,
+  savedMessage = 'Se guardó.',
 }: SaveOptions<Values, Input>) {
-  const { isSubmitting } = useFormState({ control: form.control });
+  // Not the form's state: two quick taps arrive before the button is drawn as disabled, and the
+  // second one would also go back one more screen.
+  const busy = useRef(false);
+  const left = useRef(false);
   const submit = form.handleSubmit(async (input) => {
+    // The error of the last try is no longer true.
+    toast.clear();
     try {
       await onSave(input);
-      onDone?.();
     } catch (reason) {
-      form.setError('root', { message: (reason as Error).message });
+      toast.error((reason as Error).message);
+      return;
     }
+    if (savedMessage) toast.success(savedMessage);
+    if (!onDone) return;
+    onDone();
+    // The form can still be tapped while its screen leaves.
+    left.current = true;
   });
-  return () => {
-    if (!isSubmitting) submit();
+  return async () => {
+    if (busy.current || left.current) return;
+    busy.current = true;
+    await submit();
+    busy.current = false;
   };
 }

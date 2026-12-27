@@ -50,28 +50,31 @@ async function checkAccounts(tx: Tx, userId: string, input: TransferInput) {
 }
 
 /**
- * Runs `write` and undoes it when it takes money that a pocket of the account holds. An account
+ * Runs `write` and undoes it when it takes money that a pocket of the accounts holds. An account
  * without pockets can go below zero, as with an expense: maybe an income is still to be recorded.
  */
 async function keepingPockets(
   tx: Tx,
   userId: string,
-  accountId: string,
+  accountIds: string[],
   write: () => Promise<unknown>,
 ) {
-  const before = await getAvailable(tx, userId, accountId);
+  const before = new Map<string, number>();
+  for (const id of accountIds) before.set(id, await getAvailable(tx, userId, id));
   await write();
-  const after = await getAvailable(tx, userId, accountId);
-  if (after >= 0 || after >= before) return;
-  const [account] = await tx
-    .select({ name: accounts.name, reserved: accountReserved })
-    .from(accounts)
-    .where(eq(accounts.id, accountId));
-  if (account.reserved > 0) {
-    throw new HttpError(
-      409,
-      `${account.name} solo tiene ${formatMoney(Math.max(before, 0))} fuera de las cajitas.`,
-    );
+  for (const [id, had] of before) {
+    const has = await getAvailable(tx, userId, id);
+    if (has >= 0 || has >= had) continue;
+    const [account] = await tx
+      .select({ name: accounts.name, reserved: accountReserved })
+      .from(accounts)
+      .where(eq(accounts.id, id));
+    if (account.reserved > 0) {
+      throw new HttpError(
+        409,
+        `${account.name} solo tiene ${formatMoney(Math.max(had, 0))} fuera de las cajitas.`,
+      );
+    }
   }
 }
 
@@ -102,7 +105,7 @@ export const transferRepository = {
         return;
       }
       await checkAccounts(tx, userId, input);
-      await keepingPockets(tx, userId, input.fromAccountId, () =>
+      await keepingPockets(tx, userId, [input.fromAccountId], () =>
         tx.insert(transfers).values({ ...input, id, userId }),
       );
     });
@@ -115,7 +118,8 @@ export const transferRepository = {
       const [current] = await tx.select().from(transfers).where(owned(userId, id));
       if (!current) throw notFound();
       await checkAccounts(tx, userId, input);
-      await keepingPockets(tx, userId, input.fromAccountId, () =>
+      // The account that had received the money can lose it too.
+      await keepingPockets(tx, userId, [input.fromAccountId, current.toAccountId], () =>
         tx.update(transfers).set(input).where(owned(userId, id)),
       );
     });
@@ -123,10 +127,12 @@ export const transferRepository = {
   },
 
   async remove(userId: string, id: string) {
-    const deleted = await getDb()
-      .delete(transfers)
-      .where(owned(userId, id))
-      .returning({ id: transfers.id });
-    if (deleted.length === 0) throw notFound();
+    await getDb().transaction(async (tx) => {
+      const [current] = await tx.select().from(transfers).where(owned(userId, id));
+      if (!current) throw notFound();
+      await keepingPockets(tx, userId, [current.toAccountId], () =>
+        tx.delete(transfers).where(owned(userId, id)),
+      );
+    });
   },
 };
