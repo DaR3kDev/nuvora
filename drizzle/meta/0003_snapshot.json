@@ -47,9 +47,7 @@
       "indexes": {
         "accounts_user": {
           "name": "accounts_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -58,12 +56,8 @@
           "name": "accounts_user_id_auth_users_id_fk",
           "tableFrom": "accounts",
           "tableTo": "auth_users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -126,9 +120,7 @@
       "indexes": {
         "categories_user": {
           "name": "categories_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -137,12 +129,8 @@
           "name": "categories_user_id_auth_users_id_fk",
           "tableFrom": "categories",
           "tableTo": "auth_users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -254,9 +242,7 @@
       "indexes": {
         "auth_credentials_user": {
           "name": "auth_credentials_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -265,12 +251,8 @@
           "name": "auth_credentials_user_id_auth_users_id_fk",
           "tableFrom": "auth_credentials",
           "tableTo": "auth_users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -365,30 +347,22 @@
       "indexes": {
         "pocket_movements_user": {
           "name": "pocket_movements_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         },
         "pocket_movements_from": {
           "name": "pocket_movements_from",
-          "columns": [
-            "from_pocket_id"
-          ],
+          "columns": ["from_pocket_id"],
           "isUnique": false
         },
         "pocket_movements_to": {
           "name": "pocket_movements_to",
-          "columns": [
-            "to_pocket_id"
-          ],
+          "columns": ["to_pocket_id"],
           "isUnique": false
         },
         "pocket_movements_source": {
           "name": "pocket_movements_source",
-          "columns": [
-            "source_transaction_id"
-          ],
+          "columns": ["source_transaction_id"],
           "isUnique": false
         }
       },
@@ -397,12 +371,8 @@
           "name": "pocket_movements_user_id_auth_users_id_fk",
           "tableFrom": "pocket_movements",
           "tableTo": "auth_users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -410,12 +380,8 @@
           "name": "pocket_movements_from_pocket_id_pockets_id_fk",
           "tableFrom": "pocket_movements",
           "tableTo": "pockets",
-          "columnsFrom": [
-            "from_pocket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["from_pocket_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -423,12 +389,8 @@
           "name": "pocket_movements_to_pocket_id_pockets_id_fk",
           "tableFrom": "pocket_movements",
           "tableTo": "pockets",
-          "columnsFrom": [
-            "to_pocket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["to_pocket_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -552,16 +514,12 @@
       "indexes": {
         "pockets_user": {
           "name": "pockets_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         },
         "pockets_account": {
           "name": "pockets_account",
-          "columns": [
-            "account_id"
-          ],
+          "columns": ["account_id"],
           "isUnique": false
         }
       },
@@ -570,12 +528,8 @@
           "name": "pockets_user_id_auth_users_id_fk",
           "tableFrom": "pockets",
           "tableTo": "auth_users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -583,12 +537,8 @@
           "name": "pockets_account_id_accounts_id_fk",
           "tableFrom": "pockets",
           "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -670,9 +620,7 @@
       "indexes": {
         "salary_parts_user": {
           "name": "salary_parts_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -681,12 +629,8 @@
           "name": "salary_parts_user_id_auth_users_id_fk",
           "tableFrom": "salary_parts",
           "tableTo": "auth_users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -694,12 +638,8 @@
           "name": "salary_parts_pocket_id_pockets_id_fk",
           "tableFrom": "salary_parts",
           "tableTo": "pockets",
-          "columnsFrom": [
-            "pocket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["pocket_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -741,12 +681,8 @@
           "name": "salary_plans_user_id_auth_users_id_fk",
           "tableFrom": "salary_plans",
           "tableTo": "auth_users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -823,16 +759,12 @@
       "indexes": {
         "auth_sessions_token_unique": {
           "name": "auth_sessions_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         },
         "auth_sessions_user": {
           "name": "auth_sessions_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -841,12 +773,8 @@
           "name": "auth_sessions_user_id_auth_users_id_fk",
           "tableFrom": "auth_sessions",
           "tableTo": "auth_users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -927,31 +855,22 @@
       "indexes": {
         "transactions_user_date": {
           "name": "transactions_user_date",
-          "columns": [
-            "user_id",
-            "date"
-          ],
+          "columns": ["user_id", "date"],
           "isUnique": false
         },
         "transactions_date": {
           "name": "transactions_date",
-          "columns": [
-            "date"
-          ],
+          "columns": ["date"],
           "isUnique": false
         },
         "transactions_account": {
           "name": "transactions_account",
-          "columns": [
-            "account_id"
-          ],
+          "columns": ["account_id"],
           "isUnique": false
         },
         "transactions_category": {
           "name": "transactions_category",
-          "columns": [
-            "category_id"
-          ],
+          "columns": ["category_id"],
           "isUnique": false
         }
       },
@@ -960,12 +879,8 @@
           "name": "transactions_user_id_auth_users_id_fk",
           "tableFrom": "transactions",
           "tableTo": "auth_users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -973,12 +888,8 @@
           "name": "transactions_account_id_accounts_id_fk",
           "tableFrom": "transactions",
           "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -986,12 +897,8 @@
           "name": "transactions_category_id_categories_id_fk",
           "tableFrom": "transactions",
           "tableTo": "categories",
-          "columnsFrom": [
-            "category_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["category_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1066,9 +973,7 @@
       "indexes": {
         "auth_users_email_unique": {
           "name": "auth_users_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -1126,9 +1031,7 @@
       "indexes": {
         "auth_verifications_identifier": {
           "name": "auth_verifications_identifier",
-          "columns": [
-            "identifier"
-          ],
+          "columns": ["identifier"],
           "isUnique": false
         }
       },

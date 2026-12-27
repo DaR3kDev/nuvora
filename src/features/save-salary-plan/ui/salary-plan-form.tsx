@@ -77,7 +77,12 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
   const shared = percents.reduce((sum, percent) => sum + percent, 0);
   const total = salary || income;
   const amounts = splitSalary(total, percents);
-  const partsError = formState.errors.parts?.root?.message ?? formState.errors.parts?.message;
+  // Read from the schema: the form keeps the error of a list until it is sent again.
+  const partsError =
+    formState.isSubmitted &&
+    salaryPlanSchema
+      .safeParse(toPlan({ salary, parts }))
+      .error?.issues.find(({ path }) => path.length === 1 && path[0] === 'parts')?.message;
 
   function add() {
     const part = newPart();

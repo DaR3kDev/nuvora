@@ -30,12 +30,16 @@ los datos de ese usuario.
 
 ## Reparto del salario
 
-El usuario divide su salario en necesidades, deseos y ahorro o deudas, con una regla (50/30/20,
-60/20/20 o 70/20/10) o con sus propios porcentajes. El servidor calcula cada parte.
+El usuario divide su salario en las partes que quiera (hasta 10), con su nombre y porcentaje: gastos
+personales, una moto, dinero disponible… Puede empezar desde cero o con una regla (50/30/20, 60/20/20
+o 70/20/10) y cambiarla. El servidor calcula cada parte.
 
 - Se reparte el salario fijo que escriba el usuario o, si no hay uno, los ingresos de cada mes.
+- Una parte es para gastar (avisa al pasarse) o para ahorrar (dice cuánto falta).
+- Las partes pueden sumar menos del 100 %. Lo que queda aparece como libre.
 - Cada categoría de gasto pertenece a una parte. Las que no tienen aparecen como «Sin clasificar».
-- El ahorro suma los gastos de sus categorías y lo que pasa a las cajitas, menos lo que se retira.
+- Una parte de ahorro suma los gastos de sus categorías y lo que pasa a su cajita, menos lo que se
+  retira. Si es la única sin cajita elegida, cuenta todas las que no estén en otra parte.
 - Al anotar un gasto, el formulario dice cuánto queda en su parte. Avisa, pero no lo impide.
 - Es un cálculo: no mueve dinero. Para apartarlo de verdad está el porcentaje de cada cajita.
 
