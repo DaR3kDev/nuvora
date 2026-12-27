@@ -1,0 +1,40 @@
+import { authClient, queryClient } from '~/shared/api';
+
+import type { SignInInput, SignUpInput } from '../model/credentials';
+
+const messages: Record<string, string> = {
+  INVALID_EMAIL_OR_PASSWORD: 'El correo o la contraseña no coinciden.',
+  USER_ALREADY_EXISTS: 'Ya hay una cuenta con ese correo. Entra con tu contraseña.',
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
+    'Ya hay una cuenta con ese correo. Entra con tu contraseña.',
+};
+
+type Result = { error: { code?: string; status: number } | null };
+
+function check({ error }: Result) {
+  if (!error) return;
+  if (error.status === 429) throw new Error('Demasiados intentos. Espera un momento.');
+  throw new Error(
+    messages[error.code ?? ''] ?? 'No se pudo conectar con tu cuenta. Inténtalo de nuevo.',
+  );
+}
+
+/** The signed-in user, or `null`. */
+export function useSession() {
+  const { data, isPending } = authClient.useSession();
+  return { user: data?.user ?? null, isPending };
+}
+
+export async function signIn(input: SignInInput) {
+  check(await authClient.signIn.email(input));
+}
+
+export async function signUp(input: SignUpInput) {
+  check(await authClient.signUp.email(input));
+}
+
+export async function signOut() {
+  check(await authClient.signOut());
+  // The next person to use this device must not see this user's data.
+  queryClient.clear();
+}

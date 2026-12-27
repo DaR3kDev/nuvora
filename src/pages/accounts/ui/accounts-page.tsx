@@ -1,0 +1,58 @@
+import { router } from 'expo-router';
+
+import { accountTypeLabels, useAccounts } from '~/entities/account';
+import { formatMoney } from '~/shared/lib';
+import {
+  Button,
+  EmptyState,
+  List,
+  ListRow,
+  LoadStatus,
+  StaleNotice,
+  TabScreen,
+  Text,
+} from '~/shared/ui';
+
+const open = (id: string) => router.push({ pathname: '/account/[id]', params: { id } });
+
+export function AccountsPage() {
+  const accounts = useAccounts();
+  const { data, error, refetch } = accounts;
+
+  return (
+    <TabScreen
+      title="Cuentas"
+      action={<Button label="Crear" variant="secondary" onPress={() => open('new')} />}
+    >
+      <StaleNotice queries={[accounts]} />
+      {!data ? (
+        <LoadStatus error={error?.message} onRetry={refetch} />
+      ) : data.length === 0 ? (
+        <EmptyState
+          title="Aún no tienes cuentas"
+          detail="Crea una por cada lugar donde guardas dinero: efectivo, banco o tarjeta."
+        />
+      ) : (
+        <List>
+          {data.map(({ id, name, type, balance, reserved }) => (
+            <ListRow
+              key={id}
+              title={name}
+              detail={
+                reserved > 0
+                  ? `Disponible ${formatMoney(balance - reserved)}`
+                  : accountTypeLabels[type]
+              }
+              trailing={
+                <Text variant="amount" color={balance < 0 ? 'expense' : 'text'}>
+                  {formatMoney(balance)}
+                </Text>
+              }
+              onPress={() => open(id)}
+            />
+          ))}
+        </List>
+      )}
+    </TabScreen>
+  );
+}
