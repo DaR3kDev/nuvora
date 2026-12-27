@@ -5,7 +5,7 @@ import { useSummary } from '~/entities/summary';
 import { SalaryPlanForm } from '~/features/save-salary-plan';
 import { currentMonth } from '~/shared/lib';
 import type { ScreenProps } from '~/shared/navigation';
-import { FormScreen, LoadStatus } from '~/shared/ui';
+import { FormScreen, Loaded, LoadStatus } from '~/shared/ui';
 
 export function SalaryEditorPage({ navigation }: ScreenProps<'SalaryEditor'>) {
   const month = currentMonth();
@@ -25,13 +25,15 @@ export function SalaryEditorPage({ navigation }: ScreenProps<'SalaryEditor'>) {
           }}
         />
       ) : (
-        <SalaryPlanForm
-          plan={salary.data.plan}
-          income={summary.data.income}
-          categories={categories.data.filter(({ type }) => type === 'expense')}
-          pockets={pockets.data}
-          onDone={navigation.goBack}
-        />
+        <Loaded>
+          <SalaryPlanForm
+            plan={salary.data.plan}
+            income={summary.data.income}
+            categories={categories.data.filter(({ type }) => type === 'expense')}
+            pockets={pockets.data}
+            onDone={navigation.goBack}
+          />
+        </Loaded>
       )}
     </FormScreen>
   );

@@ -41,6 +41,9 @@ de `src/app/api` y no entra en la app. Para agregar una pantalla: su nombre y pa
   cerrar sesión. Si cambia la forma de una respuesta, aumenta `VERSION` en `data-copy.native.ts`.
 - Las animaciones usan [Reanimated](https://docs.swmansion.com/react-native-reanimated/) y están en
   `shared/ui/motion.tsx`.
+- Las cuatro secciones cambian al deslizar la pantalla o al tocar la barra.
+- Los meses vecinos se piden por adelantado (`usePreparedMonths`). Mientras llega uno que no estaba, el
+  anterior sigue en pantalla, atenuado.
 
 ## Reparto del salario
 

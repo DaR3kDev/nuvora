@@ -93,11 +93,13 @@ export function partProgress({ kind, assigned, used }: PartStatus) {
   const percent = assigned > 0 ? Math.min(100, (used / assigned) * 100) : used > 0 ? 100 : 0;
   const exceeded = kind === 'spend' && left < 0;
   const text =
-    kind === 'save' && left <= 0
-      ? 'Meta cumplida'
-      : exceeded
-        ? `Te pasaste por ${formatMoney(-left)}`
-        : `${kind === 'save' ? 'Faltan' : 'Quedan'} ${formatMoney(left)}`;
+    assigned === 0 && used === 0
+      ? 'Sin dinero asignado'
+      : kind === 'save' && left <= 0
+        ? 'Meta cumplida'
+        : exceeded
+          ? `Te pasaste por ${formatMoney(-left)}`
+          : `${kind === 'save' ? 'Faltan' : 'Quedan'} ${formatMoney(left)}`;
   return { percent, exceeded, text };
 }
 

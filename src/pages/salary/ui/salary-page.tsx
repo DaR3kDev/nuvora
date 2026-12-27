@@ -4,7 +4,7 @@ import {
   PartProgress,
   type PartStatus,
   type SalaryMonth,
-  useSalaryMonth,
+  useChosenSalaryMonth,
 } from '~/entities/salary-plan';
 import { useMonth } from '~/features/select-month';
 import { formatMoney } from '~/shared/lib';
@@ -16,9 +16,11 @@ import {
   FormScreen,
   List,
   ListRow,
+  Loaded,
   LoadStatus,
   MonthPicker,
   Section,
+  Settling,
   StaleNotice,
   Text,
 } from '~/shared/ui';
@@ -27,24 +29,31 @@ export function SalaryPage() {
   const navigation = useAppNavigation();
   const edit = () => navigation.navigate('SalaryEditor');
   const { month, setMonth } = useMonth();
-  const salary = useSalaryMonth(month);
-  const { data, error, refetch } = salary;
+  const salary = useChosenSalaryMonth(month);
+  const { data, error, refetch, isPlaceholderData } = salary;
 
   function content() {
-    if (!data) return <LoadStatus error={error?.message} onRetry={refetch} />;
-    if (!data.plan) {
+    if (!data) {
       return (
         <>
+          {error && <MonthPicker month={month} onChange={setMonth} />}
+          <LoadStatus error={error?.message} onRetry={refetch} />
+        </>
+      );
+    }
+    if (!data.plan) {
+      return (
+        <Loaded>
           <EmptyState
             title="Reparte tu salario"
             detail="Pon las partes que quieras, como gastos personales, una moto o dinero disponible. Nuvora te dirá cómo va cada una."
           />
           <Button label="Elegir el reparto" onPress={edit} />
-        </>
+        </Loaded>
       );
     }
     return (
-      <>
+      <Loaded>
         <View>
           <MonthPicker month={month} onChange={setMonth} />
           <Text color="textSecondary">
@@ -53,12 +62,14 @@ export function SalaryPage() {
               : 'Aún no hay ingresos este mes. Registra tu salario o escríbelo en el reparto para saber cuánto aportar a cada parte.'}
           </Text>
         </View>
-        {data.parts.map((part) => (
-          <PartCard key={part.id} part={part} />
-        ))}
-        <Unassigned data={data} />
+        <Settling pending={isPlaceholderData} style={styles.parts}>
+          {data.parts.map((part) => (
+            <PartCard key={part.id} part={part} />
+          ))}
+          <Unassigned data={data} />
+        </Settling>
         <Button label="Cambiar el reparto" variant="secondary" onPress={edit} />
-      </>
+      </Loaded>
     );
   }
 
@@ -126,6 +137,7 @@ function Unassigned({ data: { unassigned } }: { data: SalaryMonth }) {
 }
 
 const styles = StyleSheet.create({
+  parts: { gap: 28 },
   line: { flexDirection: 'row', gap: Spacing.three },
   name: { flex: 1 },
 });

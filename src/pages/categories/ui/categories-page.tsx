@@ -5,6 +5,7 @@ import {
   FormScreen,
   List,
   ListRow,
+  Loaded,
   LoadStatus,
   Section,
   StaleNotice,
@@ -23,14 +24,14 @@ export function CategoriesPage() {
       {!data ? (
         <LoadStatus error={error?.message} onRetry={refetch} />
       ) : (
-        <>
+        <Loaded>
           <CategoryList title="Gastos" categories={data.filter(({ type }) => type === 'expense')} />
           <CategoryList
             title="Ingresos"
             categories={data.filter(({ type }) => type === 'income')}
           />
           <Button label="Crear categoría" variant="secondary" onPress={() => open('new')} />
-        </>
+        </Loaded>
       )}
     </FormScreen>
   );

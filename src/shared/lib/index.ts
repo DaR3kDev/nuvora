@@ -5,6 +5,7 @@ export {
   formatMoment,
   formatMonth,
   isDay,
+  shiftMonth,
   today,
 } from './date';
 export { formatMoney } from './money';

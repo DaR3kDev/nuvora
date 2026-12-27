@@ -30,6 +30,7 @@ function useWait(until: number) {
 export function UnlockPad({ biometrics }: { biometrics: boolean }) {
   const [pin, setPin] = useState('');
   const [checking, setChecking] = useState(false);
+  const [mistakes, setMistakes] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const asking = useRef(false);
   const blockedUntil = useLockStore(({ attempts }) => attempts.blockedUntil);
@@ -73,6 +74,7 @@ export function UnlockPad({ biometrics }: { biometrics: boolean }) {
     setPin('');
     setChecking(false);
     setError('Ese no es tu PIN.');
+    setMistakes((count) => count + 1);
   }
 
   return (
@@ -90,6 +92,7 @@ export function UnlockPad({ biometrics }: { biometrics: boolean }) {
         value={pin}
         length={PIN_LENGTH}
         onChange={change}
+        mistakes={mistakes}
         disabled={checking || wait > 0}
         extraKey={
           biometrics

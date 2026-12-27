@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import type { PocketMovement } from '~/entities/pocket';
 import { formatDay, formatMoney, useToday } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
-import { Text } from '~/shared/ui';
+import { Glide, Text } from '~/shared/ui';
 
 type Props = { pocketId: string; movements: PocketMovement[] };
 
@@ -28,7 +28,7 @@ export function MovementHistory({ pocketId, movements }: Props) {
         const received = movement.toPocketId === pocketId;
         const day = formatDay(movement.date, today);
         return (
-          <View key={movement.id} style={styles.row}>
+          <Glide key={movement.id} style={styles.row}>
             <View style={styles.text}>
               <Text>{describe(movement, received)}</Text>
               <Text variant="small" color="textSecondary">
@@ -38,7 +38,7 @@ export function MovementHistory({ pocketId, movements }: Props) {
             <Text variant="amount" color={received ? 'income' : 'text'}>
               {formatMoney(received ? movement.amount : -movement.amount)}
             </Text>
-          </View>
+          </Glide>
         );
       })}
     </View>

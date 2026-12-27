@@ -2,9 +2,8 @@ import IconEye from '@tabler/icons-react-native/IconEye';
 import IconEyeOff from '@tabler/icons-react-native/IconEyeOff';
 import { type ComponentProps, useState } from 'react';
 import type { FieldValues } from 'react-hook-form';
-import { Pressable } from 'react-native';
 
-import { Icon } from '../icon';
+import { IconButton } from '../icon-button';
 import { FormTextField } from './controlled';
 
 type Props<T extends FieldValues> = Omit<
@@ -24,14 +23,12 @@ export function FormPasswordField<T extends FieldValues>(props: Props<T>) {
       {...props}
       secureTextEntry={!visible}
       trailing={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+        <IconButton
+          label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          icon={visible ? IconEyeOff : IconEye}
+          color="textSecondary"
           onPress={() => setVisible(!visible)}
-          className="size-12 items-center justify-center rounded-xl active:opacity-50"
-        >
-          <Icon icon={visible ? IconEyeOff : IconEye} size={22} color="textSecondary" />
-        </Pressable>
+        />
       }
     />
   );

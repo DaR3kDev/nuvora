@@ -1,16 +1,23 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
 import { Spacing, useTheme } from '../theme';
 import { Button } from './button';
+import { Appear } from './motion';
 import { Text } from './text';
+
+/** A quick answer never shows the spinner. */
+const afterAMoment = FadeIn.delay(400).duration(200);
 
 /** What to show while there is no data: a spinner, or the error and a way to retry. */
 export function LoadStatus({ error, onRetry }: { error?: string; onRetry: () => void }) {
   const theme = useTheme();
   if (!error) {
     return (
-      <View style={styles.box}>
-        <ActivityIndicator color={theme.accent} accessibilityLabel="Cargando" />
-      </View>
+      <LayoutAnimationConfig skipEntering={false}>
+        <Animated.View entering={afterAMoment} style={styles.box}>
+          <ActivityIndicator color={theme.accent} accessibilityLabel="Cargando" />
+        </Animated.View>
+      </LayoutAnimationConfig>
     );
   }
   return (
@@ -34,19 +41,21 @@ export function StaleNotice({ queries }: { queries: Query[] }) {
   if (failed.length === 0) return null;
   const fetching = failed.some(({ isFetching }) => isFetching);
   return (
-    <View className="flex-row flex-wrap items-center gap-3 rounded-2xl bg-secondary p-4">
-      <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.staleText}>
-        No se pudo actualizar. Estos datos pueden estar desactualizados.
-      </Text>
-      <Button
-        label={fetching ? 'Actualizando…' : 'Reintentar'}
-        variant="secondary"
-        disabled={fetching}
-        onPress={() => {
-          for (const { refetch } of failed) refetch();
-        }}
-      />
-    </View>
+    <Appear>
+      <View className="flex-row flex-wrap items-center gap-3 rounded-2xl bg-secondary p-4">
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.staleText}>
+          No se pudo actualizar. Estos datos pueden estar desactualizados.
+        </Text>
+        <Button
+          label={fetching ? 'Actualizando…' : 'Reintentar'}
+          variant="secondary"
+          disabled={fetching}
+          onPress={() => {
+            for (const { refetch } of failed) refetch();
+          }}
+        />
+      </View>
+    </Appear>
   );
 }
 
@@ -61,9 +70,11 @@ export function EmptyState({ title, detail }: { title: string; detail: string })
 
 export function FormError({ message }: { message: string }) {
   return (
-    <Text color="expense" accessibilityRole="alert" accessibilityLiveRegion="polite">
-      {message}
-    </Text>
+    <Appear>
+      <Text color="expense" accessibilityRole="alert" accessibilityLiveRegion="polite">
+        {message}
+      </Text>
+    </Appear>
   );
 }
 

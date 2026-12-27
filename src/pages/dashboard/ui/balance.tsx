@@ -1,9 +1,9 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Pocket } from '~/entities/pocket';
 import { formatMoney } from '~/shared/lib';
 import { type AppNavigation, useAppNavigation } from '~/shared/navigation';
-import { Text } from '~/shared/ui';
+import { Appear, Glide, Text } from '~/shared/ui';
 
 /** How strong the violet of each pocket is, from the fullest one. Their count is the row limit. */
 const SHADES = [0.5, 0.36, 0.26, 0.18, 0.12];
@@ -55,14 +55,16 @@ export function Balance({ balance, reserved, pockets }: Props) {
     <View className="gap-4">
       <View>
         <Text color="textSecondary">Libre para gastar</Text>
-        <Text
-          variant="display"
-          color={available < 0 ? 'expense' : 'text'}
-          adjustsFontSizeToFit
-          numberOfLines={1}
-        >
-          {formatMoney(available)}
-        </Text>
+        <Appear key={available}>
+          <Text
+            variant="display"
+            color={available < 0 ? 'expense' : 'text'}
+            adjustsFontSizeToFit
+            numberOfLines={1}
+          >
+            {formatMoney(available)}
+          </Text>
+        </Appear>
       </View>
       {split && (
         <>
@@ -109,9 +111,10 @@ export function Balance({ balance, reserved, pockets }: Props) {
 
 function Block({ amount, opacity }: { amount: number; opacity: number }) {
   return (
-    <View
-      className="min-w-1.5 basis-0 rounded-md bg-primary"
-      style={{ flexGrow: amount, opacity }}
-    />
+    <Glide style={[styles.block, { flexGrow: amount }]}>
+      <View className="flex-1 rounded-md bg-primary" style={{ opacity }} />
+    </Glide>
   );
 }
+
+const styles = StyleSheet.create({ block: { minWidth: 6, flexBasis: 0 } });

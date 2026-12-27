@@ -1,7 +1,7 @@
 import { hasHomeWidgets, useWidgetSettings } from '~/entities/home-widgets';
 import { useSession } from '~/entities/session';
 import { FavoritePockets, TopicSwitches } from '~/features/choose-widget-data';
-import { EmptyState, FormScreen, Text } from '~/shared/ui';
+import { EmptyState, FormScreen, Glide, Text } from '~/shared/ui';
 import { WidgetPreviews } from '~/widgets/home-screen';
 
 export function WidgetsPage() {
@@ -29,13 +29,19 @@ function Settings({ userId }: { userId: string }) {
         leerlos sin abrir Nuvora, aunque tengas activado el bloqueo.
       </Text>
       <TopicSwitches settings={settings} />
-      {settings.shown.includes('favorites') && <FavoritePockets settings={settings} />}
+      {settings.shown.includes('favorites') && (
+        <Glide>
+          <FavoritePockets settings={settings} />
+        </Glide>
+      )}
       <WidgetPreviews userId={userId} />
-      <Text color="textSecondary">
-        Para poner un widget, mantén presionada la pantalla de inicio y busca Nuvora en Widgets. Al
-        tocarlo se abre esa parte de la app, y si lo mantienes presionado puedes cambiarle el
-        tamaño. Se actualizan cuando usas Nuvora.
-      </Text>
+      <Glide>
+        <Text color="textSecondary">
+          Para poner un widget, mantén presionada la pantalla de inicio y busca Nuvora en Widgets.
+          Al tocarlo se abre esa parte de la app, y si lo mantienes presionado puedes cambiarle el
+          tamaño. Se actualizan cuando usas Nuvora.
+        </Text>
+      </Glide>
     </>
   );
 }

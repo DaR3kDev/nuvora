@@ -42,6 +42,8 @@ export function RootStack() {
         headerTitleStyle: { fontSize: 18, fontWeight: '500' },
         headerStyle: { backgroundColor: theme.background },
         freezeOnBlur: true,
+        // Drawn by the system. On iOS it is the usual one.
+        animation: 'slide_from_right',
       }}
     >
       {user ? (
@@ -49,7 +51,7 @@ export function RootStack() {
           <Stack.Screen
             name="Tabs"
             component={Tabs}
-            options={{ headerShown: false, title: 'Nuvora' }}
+            options={{ headerShown: false, title: 'Nuvora', animation: 'fade' }}
           />
           <Stack.Screen
             name="Categories"
@@ -82,7 +84,7 @@ export function RootStack() {
             getComponent={() => WidgetsPage}
             options={{ title: 'Widgets' }}
           />
-          <Stack.Group screenOptions={{ presentation: 'modal' }}>
+          <Stack.Group screenOptions={{ presentation: 'modal', animation: 'slide_from_bottom' }}>
             <Stack.Screen
               name="Transaction"
               getComponent={() => TransactionEditorPage}
@@ -124,7 +126,7 @@ export function RootStack() {
         <Stack.Screen
           name="SignIn"
           getComponent={() => SignInPage}
-          options={{ headerShown: false, title: 'Entrar' }}
+          options={{ headerShown: false, title: 'Entrar', animation: 'fade' }}
         />
       )}
     </Stack.Navigator>

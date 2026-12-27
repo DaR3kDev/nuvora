@@ -2,7 +2,7 @@ import type { Category } from '~/entities/category';
 import { useSalaryMonth } from '~/entities/salary-plan';
 import type { Transaction } from '~/entities/transaction';
 import { formatMoney, isDay } from '~/shared/lib';
-import { Text } from '~/shared/ui';
+import { Appear, Text } from '~/shared/ui';
 
 type Props = {
   /** The expense as it was saved, when editing one. */
@@ -33,18 +33,22 @@ export function PartHint({ saved, categories, categoryId, amount, date }: Props)
 
   if (part.kind === 'save') {
     return (
-      <Text variant="small" color="textSecondary">
-        {left > 0
-          ? `${name}: te faltarían ${formatMoney(left)} este mes para tu meta.`
-          : `${name}: con esto cumples la meta del mes.`}
-      </Text>
+      <Appear>
+        <Text variant="small" color="textSecondary">
+          {left > 0
+            ? `${name}: te faltarían ${formatMoney(left)} este mes para tu meta.`
+            : `${name}: con esto cumples la meta del mes.`}
+        </Text>
+      </Appear>
     );
   }
   return (
-    <Text variant="small" color={left < 0 ? 'expense' : 'textSecondary'}>
-      {left < 0
-        ? `${name}: te pasarías por ${formatMoney(-left)} de los ${formatMoney(assigned)} del mes.`
-        : `${name}: te quedarían ${formatMoney(left)} de ${formatMoney(assigned)} del mes.`}
-    </Text>
+    <Appear>
+      <Text variant="small" color={left < 0 ? 'expense' : 'textSecondary'}>
+        {left < 0
+          ? `${name}: te pasarías por ${formatMoney(-left)} de los ${formatMoney(assigned)} del mes.`
+          : `${name}: te quedarían ${formatMoney(left)} de ${formatMoney(assigned)} del mes.`}
+      </Text>
+    </Appear>
   );
 }

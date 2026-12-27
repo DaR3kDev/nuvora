@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { type Pocket, type PocketStatus, setPocketStatus } from '~/entities/pocket';
+import { deletePocket, type Pocket, type PocketStatus, setPocketStatus } from '~/entities/pocket';
 import { Spacing } from '~/shared/theme';
-import { Button, FormError, Section, Text } from '~/shared/ui';
+import { Button, DeleteButton, FormError, Glide, Section, Text } from '~/shared/ui';
 
 const actions: Record<PocketStatus, { status: PocketStatus; label: string }[]> = {
   active: [
@@ -29,26 +29,38 @@ const hints: Record<PocketStatus, string> = {
   archived: 'Conserva su historial y no recibe dinero.',
 };
 
-export function StatusActions({ pocket }: { pocket: Pocket }) {
+type Props = { pocket: Pocket; hasHistory: boolean; onDeleted: () => void };
+
+export function StatusActions({ pocket, hasHistory, onDeleted }: Props) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function change(status: PocketStatus) {
+  async function run(action: () => Promise<unknown>) {
     setPending(true);
     setError(null);
     try {
-      await setPocketStatus(pocket.id, status);
+      await action();
     } catch (reason) {
       setError((reason as Error).message);
     }
     setPending(false);
   }
 
+  const change = (status: PocketStatus) => run(() => setPocketStatus(pocket.id, status));
+  const remove = () =>
+    run(async () => {
+      await deletePocket(pocket.id);
+      onDeleted();
+    });
+
   return (
     <Section title="Estado">
-      <Text color="textSecondary">{hints[pocket.status]}</Text>
+      <Text color="textSecondary">
+        {hints[pocket.status]}
+        {hasHistory && ' Como ya tiene movimientos, no se puede eliminar.'}
+      </Text>
       {error && <FormError message={error} />}
-      <View style={styles.actions}>
+      <Glide style={styles.actions}>
         {actions[pocket.status].map(({ status, label }) => (
           <Button
             key={status}
@@ -58,7 +70,8 @@ export function StatusActions({ pocket }: { pocket: Pocket }) {
             onPress={() => change(status)}
           />
         ))}
-      </View>
+        {!hasHistory && <DeleteButton disabled={pending} onDelete={remove} />}
+      </Glide>
     </Section>
   );
 }

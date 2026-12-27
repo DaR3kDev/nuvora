@@ -1,15 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
-import { deleteRecord, fromList, request, saveRecord } from '~/shared/api';
+import {
+  deleteRecord,
+  fromList,
+  keepLastMonth,
+  monthQuery,
+  request,
+  saveRecord,
+} from '~/shared/api';
 
 import type { Transaction, TransactionInput } from '../model/transaction';
 
 const path = '/api/transactions';
 
+export const transactionsQuery = (month: string) =>
+  monthQuery<Transaction[]>(['transactions', 'list'], path, month);
+
 export const useTransactions = (month: string) =>
-  useQuery({
-    queryKey: ['transactions', 'list', month],
-    queryFn: ({ signal }) => request<Transaction[]>(`${path}?month=${month}`, { signal }),
-  });
+  useQuery({ ...transactionsQuery(month), ...keepLastMonth });
 
 export const useTransaction = (id: string | null) =>
   useQuery({

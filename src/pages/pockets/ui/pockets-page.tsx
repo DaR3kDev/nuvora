@@ -6,6 +6,7 @@ import {
   EmptyState,
   List,
   ListRow,
+  Loaded,
   LoadStatus,
   Section,
   StaleNotice,
@@ -35,7 +36,7 @@ export function PocketsPage() {
       {!data ? (
         <LoadStatus error={error?.message} onRetry={refetch} />
       ) : (
-        <>
+        <Loaded>
           {current.length === 0 ? (
             <EmptyState
               title="Aparta dinero para lo que quieres"
@@ -49,7 +50,7 @@ export function PocketsPage() {
               <PocketList pockets={archived} />
             </Section>
           )}
-        </>
+        </Loaded>
       )}
     </TabScreen>
   );

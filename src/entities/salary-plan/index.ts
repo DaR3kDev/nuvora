@@ -1,4 +1,10 @@
-export { deleteSalaryPlan, saveSalaryPlan, useSalaryMonth } from './api/requests';
+export {
+  deleteSalaryPlan,
+  salaryMonthQuery,
+  saveSalaryPlan,
+  useChosenSalaryMonth,
+  useSalaryMonth,
+} from './api/requests';
 export {
   MAX_PARTS,
   type PartKind,
