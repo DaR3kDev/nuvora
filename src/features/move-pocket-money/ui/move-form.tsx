@@ -27,6 +27,12 @@ const labels: Record<PocketMovementType, string> = {
   transfer: 'Trasladar',
 };
 
+const savedMessages: Record<PocketMovementType, string> = {
+  deposit: 'Se guardó el aporte.',
+  withdrawal: 'Se guardó el retiro.',
+  transfer: 'Se guardó el traslado.',
+};
+
 type Values = { amount: number; note: string; toPocketId: string };
 
 const resolver = zodResolver(pocketMovementSchema);
@@ -80,6 +86,7 @@ export function MoveForm({ type, pocket, available, targets, onDone }: Props) {
       <FormActions
         form={form}
         saveLabel={labels[type]}
+        savedMessage={savedMessages[type]}
         onSave={(input) => movePocketMoney(id, input)}
         onDone={onDone}
       />

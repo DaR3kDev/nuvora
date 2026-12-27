@@ -18,6 +18,7 @@ export function TurnOffForm({ onDone }: { onDone: () => void }) {
       <FormActions
         form={form}
         saveLabel="Quitar bloqueo"
+        savedMessage="Quitaste el bloqueo."
         onSave={async ({ current }) => {
           await confirmPin(current);
           await removeLock();

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 import { deletePocket, type Pocket, type PocketStatus, setPocketStatus } from '~/entities/pocket';
 import { Spacing } from '~/shared/theme';
-import { Button, DeleteButton, FormError, Glide, Section, Text } from '~/shared/ui';
+import { Button, DeleteButton, Glide, Section, Text, toast } from '~/shared/ui';
 
 const actions: Record<PocketStatus, { status: PocketStatus; label: string }[]> = {
   active: [
@@ -29,29 +29,36 @@ const hints: Record<PocketStatus, string> = {
   archived: 'Conserva su historial y no recibe dinero.',
 };
 
+const changed: Record<PocketStatus, string> = {
+  active: 'La cajita está activa.',
+  paused: 'La cajita está en pausa.',
+  completed: 'Marcaste la cajita como completada.',
+  archived: 'Archivaste la cajita.',
+};
+
 type Props = { pocket: Pocket; hasHistory: boolean; onDeleted: () => void };
 
 export function StatusActions({ pocket, hasHistory, onDeleted }: Props) {
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  async function run(action: () => Promise<unknown>) {
+  async function run(action: () => Promise<unknown>, message: string) {
     setPending(true);
-    setError(null);
     try {
       await action();
+      toast.success(message);
     } catch (reason) {
-      setError((reason as Error).message);
+      toast.error((reason as Error).message);
     }
     setPending(false);
   }
 
-  const change = (status: PocketStatus) => run(() => setPocketStatus(pocket.id, status));
+  const change = (status: PocketStatus) =>
+    run(() => setPocketStatus(pocket.id, status), changed[status]);
   const remove = () =>
     run(async () => {
       await deletePocket(pocket.id);
       onDeleted();
-    });
+    }, 'Se eliminó.');
 
   return (
     <Section title="Estado">
@@ -59,7 +66,6 @@ export function StatusActions({ pocket, hasHistory, onDeleted }: Props) {
         {hints[pocket.status]}
         {hasHistory && ' Como ya tiene movimientos, no se puede eliminar.'}
       </Text>
-      {error && <FormError message={error} />}
       <Glide style={styles.actions}>
         {actions[pocket.status].map(({ status, label }) => (
           <Button

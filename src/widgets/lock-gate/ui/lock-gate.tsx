@@ -3,6 +3,7 @@ import { AppState, BackHandler, Keyboard, StyleSheet, View } from 'react-native'
 
 import { lock, useLock } from '~/entities/app-lock';
 import { useSession } from '~/entities/session';
+import { toast } from '~/shared/ui';
 
 import { LockScreen } from './lock-screen';
 import { Overlay } from './overlay';
@@ -36,6 +37,8 @@ export function LockGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!locked) return;
     Keyboard.dismiss();
+    // The last notice could have an amount.
+    toast.clear();
     // Otherwise Android's back button would move through the screens underneath.
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       BackHandler.exitApp();

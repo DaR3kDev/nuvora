@@ -69,13 +69,14 @@ export function formatDate(day: string) {
   return `${date} de ${months[month - 1]} de ${year}`;
 }
 
-/** "2026-12-26" → "Hoy", "Ayer" or "vie 25 de diciembre", seen from `now`. */
+/** "2026-12-26" → "Hoy", "Ayer" or "vie 25 de diciembre", seen from `now`. Adds any other year. */
 export function formatDay(day: string, now: string) {
   if (day === now) return 'Hoy';
   if (day === dayBefore(now)) return 'Ayer';
   const [year, month, date] = day.split('-').map(Number);
   const weekday = weekdays[new Date(year, month - 1, date).getDay()];
-  return `${weekday} ${date} de ${months[month - 1]}`;
+  const name = `${weekday} ${date} de ${months[month - 1]}`;
+  return day.slice(0, 4) === now.slice(0, 4) ? name : `${name} de ${year}`;
 }
 
 /** Milliseconds since 1970 → "26 de diciembre, 14:05" */
