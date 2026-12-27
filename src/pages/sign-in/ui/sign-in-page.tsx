@@ -1,0 +1,30 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { SignInForm, SignUpForm } from '~/features/sign-in';
+import { Spacing } from '~/shared/theme';
+import { Button, FormScreen, Logo, Text } from '~/shared/ui';
+
+export function SignInPage() {
+  const insets = useSafeAreaInsets();
+  const [isNew, setIsNew] = useState(false);
+  return (
+    <FormScreen>
+      <View style={[styles.header, { paddingTop: insets.top + Spacing.five }]}>
+        <Logo size={56} />
+        <Text variant="title" accessibilityRole="header">
+          {isNew ? 'Crea tu cuenta' : 'Entra a Nuvora'}
+        </Text>
+      </View>
+      {isNew ? <SignUpForm /> : <SignInForm />}
+      <Button
+        label={isNew ? 'Ya tengo cuenta' : 'Crear una cuenta'}
+        variant="secondary"
+        onPress={() => setIsNew(!isNew)}
+      />
+    </FormScreen>
+  );
+}
+
+const styles = StyleSheet.create({ header: { gap: Spacing.three } });

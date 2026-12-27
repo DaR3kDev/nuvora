@@ -1,56 +1,128 @@
-# Welcome to your Expo app 👋
+# Nuvora
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación de finanzas personales para Android, iOS y web, hecha con Expo y Turso.
 
-## Get started
+**Hecho:** inicio de sesión, cuentas, categorías, ingresos y gastos, resumen mensual,
+cajitas de ahorro, reparto del salario, bloqueo de la app y widgets de Android.
 
-1. Install dependencies
+## Empezar
 
-   ```bash
-   npm install
-   ```
+1. Instala las dependencias con `bun install`.
+2. Copia `.env.example` como `.env` y completa los datos.
+3. Crea o actualiza las tablas con `bun run db:migrate`.
+4. Inicia la app con `bunx expo start --go` para abrirla en Expo Go, y crea tu cuenta.
 
-2. Start the app
+Los widgets no funcionan en Expo Go: necesitan un [development build](#widgets-de-android).
 
-   ```bash
-   npx expo start
-   ```
+## Cómo funciona
 
-In the output, you'll find options to open the app in a
+La app nunca habla directamente con Turso. Llama a las rutas de `src/app/api`, que se ejecutan en
+el servidor de Expo y son las únicas que leen los secretos. Cada ruta exige una sesión y solo toca
+los datos de ese usuario.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Dinero:** pesos colombianos enteros. Las fechas son `AAAA-MM-DD`.
+- **Saldos:** nunca se guardan. Se calculan sumando movimientos, así que no pueden desajustarse.
+- **Cajitas:** apartan dinero dentro de una cuenta, sin sacarlo de ella. Su historial
+  (`pocket_movements`) no se edita ni se borra: una corrección es un movimiento nuevo.
+- **Reintentos:** la app elige el id de cada operación, y repetirla no la duplica.
+- **Aportes automáticos:** el porcentaje de un ingreso se aparta en la misma transacción que lo
+  guarda. El aporte mensual se hace cuando el usuario abre la app; no hay una tarea en segundo plano.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Reparto del salario
 
-## Get a fresh project
+El usuario divide su salario en necesidades, deseos y ahorro o deudas, con una regla (50/30/20,
+60/20/20 o 70/20/10) o con sus propios porcentajes. El servidor calcula cada parte.
 
-When you're ready, run:
+- Se reparte el salario fijo que escriba el usuario o, si no hay uno, los ingresos de cada mes.
+- Cada categoría de gasto pertenece a una parte. Las que no tienen aparecen como «Sin clasificar».
+- El ahorro suma los gastos de sus categorías y lo que pasa a las cajitas, menos lo que se retira.
+- Al anotar un gasto, el formulario dice cuánto queda en su parte. Avisa, pero no lo impide.
+- Es un cálculo: no mueve dinero. Para apartarlo de verdad está el porcentaje de cada cajita.
 
-```bash
-npm run reset-project
+## Bloqueo de la app
+
+Se activa en Perfil, solo en Android y iOS. Es independiente del desbloqueo del teléfono: acepta la
+huella o el rostro, o un PIN propio de Nuvora, pero no el PIN del teléfono.
+
+- Android o iOS comprueban la huella o el rostro. Nuvora solo recibe si coincidió.
+- El PIN se guarda como hash en el almacenamiento seguro del teléfono y no se envía al servidor.
+- Desde el quinto PIN incorrecto hay que esperar, cada vez más, hasta una hora.
+- Quien olvida el PIN cierra la sesión y entra con su contraseña.
+- Con el bloqueo activo, Android no permite capturas de pantalla: es la forma de ocultar el contenido
+  en la lista de apps recientes.
+- En iPhone, Face ID no funciona en Expo Go. Necesita un development build.
+
+## Widgets de Android
+
+Son cinco: saldo disponible, gastos del mes, metas de ahorro, cajitas favoritas y accesos rápidos para
+anotar un gasto o un ingreso. Usan `expo-widgets`, que genera las clases de Kotlin y dibuja con
+Jetpack Glance. El diseño está en `src/widgets/home-screen` y su registro en `app.json`.
+
+- No muestran datos hasta que el usuario elige cuáles en Perfil › Widgets.
+- Solo reciben los textos que muestran. Se vacían al cerrar sesión y no entran en las copias de
+  seguridad del teléfono.
+- No se ofrecen para la pantalla bloqueada (`plugins/with-widgets-off-lock-screen.js`).
+- Se actualizan al usar la app, no en segundo plano. Cada uno dice de cuándo son sus datos.
+- Los accesos rápidos abren el formulario, y el bloqueo de la app se pide antes.
+
+Para probarlos, crea e instala un development build. Hace falta una cuenta de Expo:
+
+1. `bunx eas-cli login`
+2. `bunx eas-cli build --profile development --platform android`
+3. Instala el APK del enlace que aparece al terminar.
+4. `bunx expo start` y abre la app instalada.
+
+Cambiar los widgets en `app.json` exige otro build. Cambiar su diseño, no.
+
+## Cambiar la base de datos
+
+1. Edita las tablas en `src/server/db/schema`.
+2. `bun run db:generate --name lo_que_cambia` escribe la migración en `drizzle/`. Léela.
+3. `bun run db:migrate` la aplica a la base de tu `.env`.
+
+`0000_baseline` describe las tablas que ya existían antes de Drizzle y no las modifica.
+
+## Estructura
+
+```text
+src/
+├── app/         Rutas. Cada archivo solo conecta una URL con una pantalla o con el servidor
+│   ├── (tabs)/  Las cuatro pestañas
+│   └── api/     Rutas de la API
+├── pages/       Pantallas por tema
+├── widgets/     Bloques compartidos: pestañas, lista de movimientos, bloqueo y widgets de Android
+├── features/    Lo que hace el usuario: entrar, guardar, mover dinero, elegir el mes
+├── entities/    Sesión, cuenta, categoría, movimiento, cajita, plan de salario: tipos y peticiones a la API
+├── shared/      Sin lógica de negocio: api, lib, theme y ui
+└── server/      Todo lo que solo corre en el servidor
+    ├── auth/          Better Auth y los datos iniciales de cada usuario
+    ├── db/            Conexión y tablas de Drizzle
+    ├── http/          Sesión, errores y validación de peticiones
+    └── repositories/  Consultas y reglas financieras
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+**¿Dónde va cada cosa?**
 
-### Other setup steps
+- Una pantalla: `pages/<tema>/ui`. Un formulario: `features/<acción>/ui`.
+- Datos del servidor: TanStack Query en `entities/<entidad>/api`. Estado compartido de la interfaz:
+  Zustand en `features/<acción>/model`.
+- Una consulta o una regla financiera: `server/repositories`.
+- Una regla de validación: el esquema de Zod en `entities/<entidad>/model`. Lo usan el formulario y la
+  API, así que se escribe una sola vez.
+- Un botón o campo genérico: `shared/ui`. Colores y espacios: `shared/theme`.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+La app sigue [Feature-Sliced Design](https://feature-sliced.design/): cada capa importa solo de las
+que tiene debajo y a través del `index.ts` de cada módulo.
 
-## Learn more
+`server` queda fuera de esas capas. Solo la importan las rutas de `app/api` (Biome lo comprueba) y
+de la app solo usa lo que hay en `model`, para no cargar componentes en el servidor.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Comprobaciones
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+bunx tsc --noEmit
+bun run lint
+bunx steiger ./src
+```
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Steiger sugiere fusionar con su página los `features` que usa una sola. Se dejan aparte a propósito.
