@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 
 import { unlock } from '~/entities/app-lock';
 import { signIn, signInSchema } from '~/entities/session';
-import { FormActions, FormTextField, useSave } from '~/shared/ui';
+import { FormActions, FormPasswordField, FormTextField, useSave } from '~/shared/ui';
 
 /** The app shows its screens by itself once there is a session. */
 export function SignInForm() {
@@ -31,12 +31,10 @@ export function SignInForm() {
         submitBehavior="submit"
         onSubmitEditing={() => form.setFocus('password')}
       />
-      <FormTextField
+      <FormPasswordField
         control={form.control}
         name="password"
         label="Contraseña"
-        secureTextEntry
-        autoCapitalize="none"
         autoComplete="current-password"
         returnKeyType="go"
         onSubmitEditing={save}

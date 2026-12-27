@@ -31,5 +31,11 @@ if (Platform.OS !== 'web') {
   AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
 }
 
-/** Balances, summaries and lists all depend on each other, so any change refreshes everything. */
-export const refreshAll = () => queryClient.invalidateQueries();
+/**
+ * Balances, summaries and lists all depend on each other, so any change refreshes everything. What
+ * is not on screen is forgotten: a form opened later would start from the old values and save them.
+ */
+export function refreshAll() {
+  queryClient.removeQueries({ type: 'inactive' });
+  return queryClient.invalidateQueries();
+}

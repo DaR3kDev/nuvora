@@ -1,6 +1,5 @@
 export {
   MaxContentWidth,
-  Radius,
   Spacing,
   TabBar,
   type ThemeColor,

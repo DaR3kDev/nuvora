@@ -1,0 +1,38 @@
+import {
+  type NavigationProp,
+  type NavigatorScreenParams,
+  useNavigation,
+} from '@react-navigation/native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+export type TabParams = {
+  Dashboard: undefined;
+  Transactions: undefined;
+  Pockets: undefined;
+  Accounts: undefined;
+};
+
+/** Every screen and what it receives. An `id` of "new" opens an empty form. */
+export type RootParams = {
+  Tabs: NavigatorScreenParams<TabParams> | undefined;
+  Transaction: { id: string; type?: string };
+  Account: { id: string };
+  Categories: undefined;
+  Category: { id: string };
+  Pocket: { id: string };
+  PocketEditor: { id: string };
+  PocketMove: { id: string; type?: string };
+  Salary: undefined;
+  SalaryEditor: undefined;
+  Profile: undefined;
+  Security: undefined;
+  Widgets: undefined;
+  SignIn: undefined;
+};
+
+export type AppNavigation = NavigationProp<RootParams>;
+
+export type ScreenProps<Name extends keyof RootParams> = NativeStackScreenProps<RootParams, Name>;
+
+/** To open screens from any component. Checks the name and the params of each one. */
+export const useAppNavigation = () => useNavigation<AppNavigation>();

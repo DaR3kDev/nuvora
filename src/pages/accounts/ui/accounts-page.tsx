@@ -1,7 +1,6 @@
-import { router } from 'expo-router';
-
 import { accountTypeLabels, useAccounts } from '~/entities/account';
 import { formatMoney } from '~/shared/lib';
+import { useAppNavigation } from '~/shared/navigation';
 import {
   Button,
   EmptyState,
@@ -13,9 +12,9 @@ import {
   Text,
 } from '~/shared/ui';
 
-const open = (id: string) => router.push({ pathname: '/account/[id]', params: { id } });
-
 export function AccountsPage() {
+  const navigation = useAppNavigation();
+  const open = (id: string) => navigation.navigate('Account', { id });
   const accounts = useAccounts();
   const { data, error, refetch } = accounts;
 
