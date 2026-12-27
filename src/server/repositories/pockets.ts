@@ -225,17 +225,19 @@ export const pocketRepository = {
     const today = bogotaToday();
     const month = today.slice(0, 7);
     let made = 0;
+    const scheduled = and(
+      eq(pockets.userId, userId),
+      eq(pockets.status, 'active'),
+      isNotNull(pockets.autoAmount),
+    );
+    // Runs every time the app opens. Most of them there is nothing to do.
+    const [any] = await getDb().select({ id: pockets.id }).from(pockets).where(scheduled).limit(1);
+    if (!any) return { made };
     await getDb().transaction(async (tx) => {
       const due = await tx
         .select()
         .from(pockets)
-        .where(
-          and(
-            eq(pockets.userId, userId),
-            eq(pockets.status, 'active'),
-            isNotNull(pockets.autoAmount),
-          ),
-        )
+        .where(scheduled)
         .orderBy(asc(pockets.createdAt), asc(pockets.id));
       for (const pocket of due) {
         const { autoAmount, autoDay, autoSince } = pocket;
@@ -253,8 +255,17 @@ export const pocketRepository = {
             pocket.goalAmount === null
               ? autoAmount
               : pocket.goalAmount - (await getPocketBalance(tx, pocket.id));
+          if (missing <= 0) {
+            // With the goal met there is nothing to owe. Otherwise, taking the money out later would
+            // set it aside again for every month that went by.
+            await tx
+              .update(pockets)
+              .set({ autoSince: bogotaToday(1) })
+              .where(owned(userId, pocket.id));
+            break;
+          }
           const amount = Math.min(autoAmount, missing);
-          if (amount <= 0 || amount > (await getAvailable(tx, userId, pocket.accountId))) continue;
+          if (amount > (await getAvailable(tx, userId, pocket.accountId))) continue;
           await tx.insert(pocketMovements).values({
             id,
             userId,

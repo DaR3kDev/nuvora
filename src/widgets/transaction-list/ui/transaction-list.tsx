@@ -1,39 +1,67 @@
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { type Transaction, TransactionRow } from '~/entities/transaction';
-import { formatDay } from '~/shared/lib';
-import { List, Text } from '~/shared/ui';
+import { formatDay, useToday } from '~/shared/lib';
+import { List, TabListScreen, Text } from '~/shared/ui';
 
-/** Movements grouped by day. Expects them sorted by date. */
-export function TransactionList({ transactions }: { transactions: Transaction[] }) {
-  const days: { date: string; items: Transaction[] }[] = [];
+type Day = { key: string; items: Transaction[] };
+
+/** Expects them sorted by date. */
+function byDay(transactions: Transaction[]) {
+  const days: Day[] = [];
   for (const transaction of transactions) {
     const last = days.at(-1);
-    if (last?.date === transaction.date) last.items.push(transaction);
-    else days.push({ date: transaction.date, items: [transaction] });
+    if (last?.key === transaction.date) last.items.push(transaction);
+    else days.push({ key: transaction.date, items: [transaction] });
   }
+  return days;
+}
 
+function DaySection({ day, today }: { day: Day; today: string }) {
+  return (
+    <View className="gap-3">
+      <Text variant="small" color="textSecondary">
+        {formatDay(day.key, today)}
+      </Text>
+      <List>
+        {day.items.map((transaction) => (
+          <TransactionRow
+            key={transaction.id}
+            transaction={transaction}
+            onPress={() =>
+              router.push({ pathname: '/transaction/[id]', params: { id: transaction.id } })
+            }
+          />
+        ))}
+      </List>
+    </View>
+  );
+}
+
+/** A few movements grouped by day, inside another screen. */
+export function TransactionList({ transactions }: { transactions: Transaction[] }) {
+  const today = useToday();
   return (
     <View className="gap-6">
-      {days.map(({ date, items }) => (
-        <View key={date} className="gap-3">
-          <Text variant="small" color="textSecondary">
-            {formatDay(date)}
-          </Text>
-          <List>
-            {items.map((transaction) => (
-              <TransactionRow
-                key={transaction.id}
-                transaction={transaction}
-                onPress={() =>
-                  router.push({ pathname: '/transaction/[id]', params: { id: transaction.id } })
-                }
-              />
-            ))}
-          </List>
-        </View>
+      {byDay(transactions).map((day) => (
+        <DaySection key={day.key} day={day} today={today} />
       ))}
     </View>
+  );
+}
+
+type ScreenProps = { title: string; transactions: Transaction[]; children: ReactNode };
+
+/** A whole month as a tab screen. Only the days near the ones on screen are drawn. */
+export function TransactionListScreen({ transactions, ...props }: ScreenProps) {
+  const today = useToday();
+  return (
+    <TabListScreen
+      {...props}
+      items={byDay(transactions)}
+      renderItem={(day) => <DaySection day={day} today={today} />}
+    />
   );
 }

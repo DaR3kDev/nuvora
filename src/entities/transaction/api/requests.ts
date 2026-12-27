@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { deleteRecord, request, saveRecord } from '~/shared/api';
+import { deleteRecord, fromList, request, saveRecord } from '~/shared/api';
 
 import type { Transaction, TransactionInput } from '../model/transaction';
 
@@ -17,6 +17,7 @@ export const useTransaction = (id: string | null) =>
     queryFn: ({ signal }) =>
       request<Transaction>(`${path}/${encodeURIComponent(id ?? '')}`, { signal }),
     enabled: id !== null,
+    ...fromList<Transaction>(['transactions', 'list'], id),
   });
 
 export const saveTransaction = (id: string, isNew: boolean, input: TransactionInput) =>

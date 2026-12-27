@@ -40,6 +40,7 @@
         }
       ],
       "./plugins/with-widgets-off-lock-screen",
+      "./plugins/with-widget-previews",
       [
         "expo-widgets",
         {

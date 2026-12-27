@@ -47,7 +47,6 @@ export function useTheme() {
 }
 
 export const Spacing = { one: 4, two: 8, three: 16, four: 24, five: 32 } as const;
-export const Radius = { control: 12, card: 16 } as const;
 export const MaxContentWidth = 640;
 /** The tab bar floats over the content, so screens leave this room at their end. */
 export const TabBar = {

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { deleteRecord, request, saveRecord } from '~/shared/api';
+import { deleteRecord, fromList, request, saveRecord } from '~/shared/api';
 
 import type { Account, AccountInput } from '../model/account';
 
@@ -17,6 +17,7 @@ export const useAccount = (id: string | null) =>
     queryFn: ({ signal }) =>
       request<Account>(`${path}/${encodeURIComponent(id ?? '')}`, { signal }),
     enabled: id !== null,
+    ...fromList<Account>(['accounts', 'list'], id),
   });
 
 export const saveAccount = (id: string, isNew: boolean, input: AccountInput) =>

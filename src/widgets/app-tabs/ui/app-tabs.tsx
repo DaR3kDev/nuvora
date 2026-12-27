@@ -13,6 +13,8 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAccounts } from '~/entities/account';
+import { useCategories } from '~/entities/category';
 import { useScheduledContributions } from '~/entities/pocket';
 import { Spacing, TabBar, useTheme } from '~/shared/theme';
 import { Icon, type IconComponent } from '~/shared/ui';
@@ -29,6 +31,9 @@ export function AppTabs() {
   const window = useWindowDimensions();
   const width = Math.min(window.width - Spacing.three * 2, MAX_WIDTH);
   useScheduledContributions();
+  // Every movement needs them: kept at hand, its form opens without waiting.
+  useAccounts();
+  useCategories();
   return (
     <Tabs style={[styles.tabs, { backgroundColor: theme.background }]}>
       <TabSlot style={styles.slot} />

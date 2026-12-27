@@ -7,7 +7,7 @@ import {
   type SalaryMonth,
   useSalaryMonth,
 } from '~/entities/salary-plan';
-import { useMonthStore } from '~/features/select-month';
+import { useMonth } from '~/features/select-month';
 import { formatMoney } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
 import {
@@ -26,7 +26,7 @@ import {
 const edit = () => router.push('/salary/edit');
 
 export function SalaryPage() {
-  const { month, setMonth } = useMonthStore();
+  const { month, setMonth } = useMonth();
   const salary = useSalaryMonth(month);
   const { data, error, refetch } = salary;
 

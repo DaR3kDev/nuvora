@@ -25,11 +25,14 @@ export function useSession() {
   return { user: data?.user ?? null, isPending };
 }
 
+// Signing in also starts clean: a session that expired by itself leaves its data behind.
 export async function signIn(input: SignInInput) {
+  queryClient.clear();
   check(await authClient.signIn.email(input));
 }
 
 export async function signUp(input: SignUpInput) {
+  queryClient.clear();
   check(await authClient.signUp.email(input));
 }
 

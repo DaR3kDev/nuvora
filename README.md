@@ -91,6 +91,9 @@ viven en el entorno `production` de Expo, nunca en la app.
 4. `bunx eas-cli deploy --prod --environment production`
 5. `bunx eas-cli build --profile preview --platform android` crea un APK para instalar. Con
    `--profile production` crea el paquete para Google Play.
+6. `bunx eas-cli submit --profile production --platform android` lo sube a Google Play como borrador de
+   prueba interna. Hace falta una cuenta de desarrollador, la app creada en Play Console y su clave de
+   servicio guardada en Expo.
 
 Si cambia solo el servidor, basta con los pasos 2 a 4. La app instalada no se actualiza sola.
 

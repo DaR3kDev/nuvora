@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { usePockets } from '~/entities/pocket';
 import { useSummary } from '~/entities/summary';
 import { useTransactions } from '~/entities/transaction';
-import { useMonthStore } from '~/features/select-month';
+import { useMonth } from '~/features/select-month';
 import {
   Button,
   EmptyState,
@@ -27,7 +27,7 @@ import { SalarySection } from './salary-section';
 const RECENT_COUNT = 5;
 
 export function DashboardPage() {
-  const { month, setMonth } = useMonthStore();
+  const { month, setMonth } = useMonth();
   const summary = useSummary(month);
   const transactions = useTransactions(month);
   const pockets = usePockets();
