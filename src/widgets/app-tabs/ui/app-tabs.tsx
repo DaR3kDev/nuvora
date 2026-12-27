@@ -82,7 +82,7 @@ function TabButton({ label, icon, activeIcon, isFocused, ...props }: TabButtonPr
     >
       <Icon
         icon={isFocused ? activeIcon : icon}
-        size={26}
+        size={24}
         color={isFocused ? 'text' : 'textSecondary'}
       />
     </Pressable>
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: TabBar.height / 2,
     borderWidth: StyleSheet.hairlineWidth,
-    boxShadow: '0 6px 24px rgba(0, 0, 0, 0.16)',
+    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)',
   },
   tab: { flex: 1, height: TabBar.height, alignItems: 'center', justifyContent: 'center' },
   add: {

@@ -12,13 +12,13 @@ import { formatMoney } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
 import {
   Button,
-  Card,
   EmptyState,
   FormScreen,
   List,
   ListRow,
   LoadStatus,
   MonthPicker,
+  Section,
   StaleNotice,
   Text,
 } from '~/shared/ui';
@@ -45,14 +45,14 @@ export function SalaryPage() {
     }
     return (
       <>
-        <Card>
+        <View>
           <MonthPicker month={month} onChange={setMonth} />
           <Text color="textSecondary">
             {data.total > 0
-              ? `Repartes ${formatMoney(data.total)}${data.plan.salary === null ? ' de ingresos del mes' : ' de salario'}.`
+              ? `Repartes ${formatMoney(data.total)}${data.plan.salary === null ? ' de ingresos del mes' : ' de salario'}`
               : 'Aún no hay ingresos este mes. Registra tu salario o escríbelo en el reparto para saber cuánto aportar a cada parte.'}
           </Text>
-        </Card>
+        </View>
         {data.parts.map((part) => (
           <PartCard key={part.id} part={part} />
         ))}
@@ -73,23 +73,25 @@ export function SalaryPage() {
 
 function PartCard({ part }: { part: PartStatus }) {
   return (
-    <Card>
+    <View className="gap-2">
       <PartProgress part={part} />
       {part.pocketed > 0 && <Line name="Pasado a cajitas" amount={part.pocketed} />}
       {part.categories.map(({ id, name, total }) => (
         <Line key={id} name={name} amount={total} />
       ))}
-    </Card>
+    </View>
   );
 }
 
 function Line({ name, amount }: { name: string; amount: number }) {
   return (
     <View style={styles.line}>
-      <Text numberOfLines={1} style={styles.name}>
+      <Text variant="small" color="textSecondary" numberOfLines={1} style={styles.name}>
         {name}
       </Text>
-      <Text variant="amount">{formatMoney(amount)}</Text>
+      <Text variant="small" color="textSecondary" className="tabular-nums">
+        {formatMoney(amount)}
+      </Text>
     </View>
   );
 }
@@ -97,10 +99,7 @@ function Line({ name, amount }: { name: string; amount: number }) {
 function Unassigned({ data: { unassigned } }: { data: SalaryMonth }) {
   if (unassigned.used === 0) return null;
   return (
-    <View style={styles.section}>
-      <Text variant="heading" accessibilityRole="header">
-        Sin clasificar
-      </Text>
+    <Section title="Sin clasificar">
       <Text color="textSecondary">
         {formatMoney(unassigned.used)} no cuentan en ninguna parte. Toca cada categoría o cajita
         para elegir la suya.
@@ -122,12 +121,11 @@ function Unassigned({ data: { unassigned } }: { data: SalaryMonth }) {
           />
         )}
       </List>
-    </View>
+    </Section>
   );
 }
 
 const styles = StyleSheet.create({
   line: { flexDirection: 'row', gap: Spacing.three },
   name: { flex: 1 },
-  section: { gap: Spacing.two },
 });

@@ -28,7 +28,7 @@ export function SignOutButton() {
       {error && <FormError message={error} />}
       <Button
         label={pending ? 'Un momento…' : 'Cerrar sesión'}
-        variant="danger"
+        variant="secondary"
         disabled={pending}
         onPress={leave}
       />

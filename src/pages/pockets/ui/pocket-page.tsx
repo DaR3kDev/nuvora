@@ -1,5 +1,6 @@
+import IconPencil from '@tabler/icons-react-native/IconPencil';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
   type PocketMovementType,
@@ -10,7 +11,7 @@ import {
 } from '~/entities/pocket';
 import { formatDate, formatMoney, formatPercent } from '~/shared/lib';
 import { Spacing } from '~/shared/theme';
-import { Button, Card, FormScreen, LoadStatus, StaleNotice, Text } from '~/shared/ui';
+import { Button, FormScreen, Icon, LoadStatus, Section, StaleNotice, Text } from '~/shared/ui';
 
 import { MovementHistory } from './movement-history';
 import { StatusActions } from './status-actions';
@@ -43,9 +44,14 @@ export function PocketPage() {
 
   return (
     <FormScreen>
-      <Stack.Screen options={{ title: name }} />
+      <Stack.Screen
+        options={{
+          title: name,
+          headerRight: () => status !== 'archived' && <EditButton id={id} />,
+        }}
+      />
       <StaleNotice queries={[pocket, movements]} />
-      <Card>
+      <View className="gap-4">
         <View>
           <Text color="textSecondary">Apartado en {accountName}</Text>
           <Text variant="display" adjustsFontSizeToFit numberOfLines={1}>
@@ -67,7 +73,7 @@ export function PocketPage() {
             <Detail label="De cada ingreso" value={`${formatPercent(incomePercent)} %`} />
           )}
         </View>
-      </Card>
+      </View>
       <View style={styles.actions}>
         {receives && <Button label="Aportar" onPress={() => move('deposit')} />}
         {balance > 0 && (
@@ -76,22 +82,25 @@ export function PocketPage() {
             <Button label="Trasladar" variant="secondary" onPress={() => move('transfer')} />
           </>
         )}
-        {status !== 'archived' && (
-          <Button
-            label="Editar"
-            variant="secondary"
-            onPress={() => router.push({ pathname: '/pocket/edit/[id]', params: { id } })}
-          />
-        )}
       </View>
-      <View style={styles.section}>
-        <Text variant="heading" accessibilityRole="header">
-          Historial
-        </Text>
+      <Section title="Historial">
         <MovementHistory pocketId={id} movements={movements.data} />
-      </View>
+      </Section>
       <StatusActions pocket={pocket.data} />
     </FormScreen>
+  );
+}
+
+function EditButton({ id }: { id: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Editar cajita"
+      onPress={() => router.push({ pathname: '/pocket/edit/[id]', params: { id } })}
+      className="size-12 items-center justify-center rounded-full active:bg-secondary"
+    >
+      <Icon icon={IconPencil} size={22} />
+    </Pressable>
   );
 }
 
@@ -106,6 +115,11 @@ function Detail({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  section: { gap: Spacing.two },
-  detail: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three },
+  detail: {
+    minHeight: 36,
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: Spacing.three,
+  },
 });

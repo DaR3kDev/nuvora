@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { canLock, useLock } from '~/entities/app-lock';
 import { useSession } from '~/entities/session';
 import { BiometricsSetting, DelaySetting, PinForm, TurnOffForm } from '~/features/set-up-lock';
-import { Button, Card, EmptyState, FormScreen, Text } from '~/shared/ui';
+import { Button, EmptyState, FormScreen, Text } from '~/shared/ui';
 
 type Editing = 'pin' | 'turn-off' | null;
 
@@ -48,9 +48,7 @@ export function SecurityPage() {
     }
     return (
       <>
-        <Card>
-          <BiometricsSetting enabled={settings.biometrics} />
-        </Card>
+        <BiometricsSetting enabled={settings.biometrics} />
         <DelaySetting delay={settings.delay} />
         <Button label="Cambiar PIN" variant="secondary" onPress={() => setEditing('pin')} />
         <Button label="Quitar bloqueo" variant="danger" onPress={() => setEditing('turn-off')} />

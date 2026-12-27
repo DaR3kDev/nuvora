@@ -3,7 +3,7 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { toggleFavoritePocket, type WidgetSettings } from '~/entities/home-widgets';
 import { usePockets } from '~/entities/pocket';
 import { Spacing, useTheme } from '~/shared/theme';
-import { Card, LoadStatus, Text } from '~/shared/ui';
+import { LoadStatus, Section, Text } from '~/shared/ui';
 
 export function FavoritePockets({ settings }: { settings: WidgetSettings }) {
   const theme = useTheme();
@@ -13,14 +13,11 @@ export function FavoritePockets({ settings }: { settings: WidgetSettings }) {
   }
   const available = pockets.data.filter(({ status }) => status !== 'archived');
   return (
-    <View style={styles.section}>
-      <Text variant="heading" accessibilityRole="header">
-        Tus cajitas favoritas
-      </Text>
+    <Section title="Tus cajitas favoritas">
       {available.length === 0 ? (
         <Text color="textSecondary">Cuando crees una cajita, podrás elegirla aquí.</Text>
       ) : (
-        <Card>
+        <View>
           {available.map(({ id, name }) => (
             <View key={id} style={styles.row}>
               <Text style={styles.name}>{name}</Text>
@@ -33,14 +30,13 @@ export function FavoritePockets({ settings }: { settings: WidgetSettings }) {
               />
             </View>
           ))}
-        </Card>
+        </View>
       )}
-    </View>
+    </Section>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: Spacing.three },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 48 },
   name: { flex: 1 },
 });

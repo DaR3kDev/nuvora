@@ -34,7 +34,7 @@ export function StaleNotice({ queries }: { queries: Query[] }) {
   if (failed.length === 0) return null;
   const fetching = failed.some(({ isFetching }) => isFetching);
   return (
-    <View style={styles.stale}>
+    <View className="flex-row flex-wrap items-center gap-3 rounded-2xl bg-secondary p-4">
       <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.staleText}>
         No se pudo actualizar. Estos datos pueden estar desactualizados.
       </Text>
@@ -52,13 +52,9 @@ export function StaleNotice({ queries }: { queries: Query[] }) {
 
 export function EmptyState({ title, detail }: { title: string; detail: string }) {
   return (
-    <View style={styles.box}>
-      <Text variant="heading" style={styles.center}>
-        {title}
-      </Text>
-      <Text color="textSecondary" style={styles.center}>
-        {detail}
-      </Text>
+    <View className="gap-1 py-4">
+      <Text variant="heading">{title}</Text>
+      <Text color="textSecondary">{detail}</Text>
     </View>
   );
 }
@@ -73,7 +69,5 @@ export function FormError({ message }: { message: string }) {
 
 const styles = StyleSheet.create({
   box: { paddingVertical: Spacing.five, gap: Spacing.two, alignItems: 'center' },
-  stale: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two },
   staleText: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
-  center: { textAlign: 'center' },
 });

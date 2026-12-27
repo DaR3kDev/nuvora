@@ -44,8 +44,8 @@ export function PinPad({ value, length, onChange, disabled, extraKey }: Props) {
             key={index}
             style={[
               styles.dot,
-              { borderColor: theme.accent },
-              index < value.length && { backgroundColor: theme.accent },
+              { borderColor: theme.text },
+              index < value.length && { backgroundColor: theme.text },
             ]}
           />
         ))}
@@ -84,7 +84,7 @@ function Key({ label, onPress, disabled, children }: KeyProps) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.key,
-        { backgroundColor: pressed ? theme.raised : theme.surface },
+        { backgroundColor: pressed ? theme.border : theme.raised },
         disabled && styles.dimmed,
       ]}
     >
@@ -96,7 +96,7 @@ function Key({ label, onPress, disabled, children }: KeyProps) {
 const styles = StyleSheet.create({
   pad: { alignItems: 'center', gap: Spacing.three },
   dots: { flexDirection: 'row', gap: Spacing.three, paddingVertical: Spacing.two },
-  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
+  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5 },
   row: { flexDirection: 'row', gap: Spacing.four },
   key: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
   digit: { fontSize: 28, lineHeight: 36 },

@@ -31,6 +31,7 @@ export function TabScreen({
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={[
           styles.content,
+          styles.tabContent,
           { paddingBottom: TabBar.bottom(insets.bottom) + TabBar.height + Spacing.four },
         ]}
       >
@@ -61,7 +62,11 @@ export function FormScreen({ children }: { children: ReactNode }) {
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.four }]}
+        contentContainerStyle={[
+          styles.content,
+          styles.formContent,
+          { paddingBottom: insets.bottom + Spacing.four },
+        ]}
       >
         {children}
       </ScrollView>
@@ -75,9 +80,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
-    padding: Spacing.three,
-    gap: Spacing.four,
+    paddingHorizontal: 20,
+    paddingVertical: Spacing.three,
   },
+  tabContent: { gap: 40 },
+  formContent: { gap: 28 },
   // As tall as a button, so the title sits at the same height on every tab.
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   title: { flex: 1 },

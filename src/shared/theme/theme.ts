@@ -3,40 +3,38 @@ import './global.css';
 import { useColorScheme } from './use-color-scheme';
 
 /**
- * Violet palette on neutral surfaces, matching the logo. Violet marks the balance, what is selected
- * and the main action. `raised` is the neutral step for everything else that can be pressed.
+ * For what takes a color instead of a class: icons, navigation and the system's own controls. The
+ * values match `global.css`: change both.
+ *
+ * Almost gray surfaces and ink for text and buttons. Violet, the color of the logo, is left for the
+ * money: the bars that measure it and the button that records it. `raised` is the neutral step for
+ * what can be pressed or written in.
  */
 const colors = {
   light: {
-    background: '#F3F2F8',
+    background: '#FAFAFB',
     surface: '#FFFFFF',
-    selected: '#E5DCFB',
     /** The tab bar, almost opaque so the icons stay clear over the content. */
     floating: 'rgba(255, 255, 255, 0.98)',
-    raised: '#E6E3EF',
-    border: '#E6E4EE',
-    text: '#17151F',
-    textSecondary: '#625E70',
+    raised: '#F0EFF3',
+    border: '#E4E2E9',
+    text: '#1A1820',
+    textSecondary: '#66626F',
     accent: '#6538CF',
     onAccent: '#FFFFFF',
-    hero: '#5A2FC2',
-    onHero: '#FFFFFF',
     income: '#17774A',
     expense: '#BF3419',
   },
   dark: {
-    background: '#08070C',
-    surface: '#1A1822',
-    selected: '#3A2C66',
-    floating: 'rgba(38, 35, 50, 0.98)',
-    raised: '#292635',
-    border: '#2C2938',
-    text: '#F3F1FA',
-    textSecondary: '#ABA6BB',
+    background: '#121214',
+    surface: '#1A1A1D',
+    floating: 'rgba(35, 35, 39, 0.98)',
+    raised: '#232327',
+    border: '#323238',
+    text: '#EFEEF2',
+    textSecondary: '#A5A2AD',
     accent: '#B99FFF',
     onAccent: '#1C0F45',
-    hero: '#3E2784',
-    onHero: '#F6F2FF',
     income: '#6FD39B',
     expense: '#FF8F72',
   },
