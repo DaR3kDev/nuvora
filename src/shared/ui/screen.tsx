@@ -47,7 +47,9 @@ type BodyProps = { gap: number; children: ReactNode };
 function Body({ gap, children }: BodyProps) {
   return (
     <Gap value={gap}>
-      <LayoutAnimationConfig skipEntering>{children}</LayoutAnimationConfig>
+      <LayoutAnimationConfig skipEntering skipExiting>
+        {children}
+      </LayoutAnimationConfig>
     </Gap>
   );
 }

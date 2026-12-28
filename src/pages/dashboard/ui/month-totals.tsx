@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { useMoney } from '~/shared/lib';
-import { Text } from '~/shared/ui';
+import { Text, useCounted } from '~/shared/ui';
 
 type Props = { income: number; expense: number };
 
@@ -28,12 +28,13 @@ export function MonthTotals({ income, expense }: Props) {
 
 function Total({ label, amount }: { label: string; amount: number }) {
   const money = useMoney();
+  const shown = useCounted(amount);
   return (
     <View className="min-w-32 flex-1">
       <Text variant="small" color="textSecondary">
         {label}
       </Text>
-      <Text className="text-xl leading-7 font-medium tabular-nums">{money(amount)}</Text>
+      <Text className="text-xl leading-7 font-medium tabular-nums">{money(shown)}</Text>
     </View>
   );
 }

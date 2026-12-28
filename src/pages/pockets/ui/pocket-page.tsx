@@ -17,7 +17,7 @@ import { formatDate, formatPercent, useMoney } from '~/shared/lib';
 import type { ScreenProps } from '~/shared/navigation';
 import { Spacing } from '~/shared/theme';
 import {
-  Appear,
+  Amount,
   Card,
   Disclosure,
   FormScreen,
@@ -92,11 +92,7 @@ export function PocketPage({ route, navigation }: ScreenProps<'Pocket'>) {
           <View className="flex-row items-end gap-4">
             <View className="flex-1">
               <Text color="textSecondary">Apartado en {accountName}</Text>
-              <Appear key={balance}>
-                <Text variant="figure" adjustsFontSizeToFit numberOfLines={1}>
-                  {money(balance)}
-                </Text>
-              </Appear>
+              <Amount variant="figure" value={balance} />
               {goal && <Text color="textSecondary">{goal}</Text>}
             </View>
             <View className="w-24">

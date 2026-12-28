@@ -5,7 +5,7 @@ import { byBalance, type Pocket, TONE_COUNT, toneAt, usePocketPaint } from '~/en
 import { AmountsButton } from '~/features/personalize';
 import { useMoney } from '~/shared/lib';
 import { type AppNavigation, useAppNavigation } from '~/shared/navigation';
-import { Appear, Glide, IconButton, Text } from '~/shared/ui';
+import { Amount, FillTo, Glide, IconButton, Text } from '~/shared/ui';
 
 type Props = {
   balance: number;
@@ -65,25 +65,20 @@ export function Balance({ balance, reserved, pockets }: Props) {
           </View>
           <AmountsButton />
         </View>
-        <Appear key={money(available)}>
-          <Text
-            variant="display"
-            color={available < 0 ? 'expense' : 'text'}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-          >
-            {money(available)}
-          </Text>
-        </Appear>
+        <Amount variant="display" color={available < 0 ? 'expense' : 'text'} value={available} />
       </View>
       {split && (
         <View className="overflow-hidden rounded-2xl bg-popover pt-4 pb-1">
-          <View className="mx-4 mb-2 h-8 flex-row gap-1">
-            {available > 0 && <Block id="" amount={available} tone={1} />}
-            {parts.map(
-              ({ key, amount }, index) =>
-                amount > 0 && <Block key={key} id={key} amount={amount} tone={toneAt(index)} />,
-            )}
+          <View className="mx-4 mb-2 h-8 overflow-hidden rounded-md">
+            <FillTo percent={100}>
+              <View className="flex-1 flex-row gap-1">
+                {available > 0 && <Block id="" amount={available} tone={1} />}
+                {parts.map(
+                  ({ key, amount }, index) =>
+                    amount > 0 && <Block key={key} id={key} amount={amount} tone={toneAt(index)} />,
+                )}
+              </View>
+            </FillTo>
           </View>
           <View>
             {parts.map(({ key, label, amount, onPress }, index) => (

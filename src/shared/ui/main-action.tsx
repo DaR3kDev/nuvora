@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MaxContentWidth, useTheme } from '../theme';
 import { Button } from './button';
+import { Appear } from './motion';
 import { Text } from './text';
 
 export type MainAction = {
@@ -47,9 +48,11 @@ export function MainActionBar({ label, disabled, note, onPress }: MainAction) {
     >
       <View style={styles.content}>
         {note && (
-          <Text variant="small" color="expense">
-            {note}
-          </Text>
+          <Appear key={note}>
+            <Text variant="small" color="expense">
+              {note}
+            </Text>
+          </Appear>
         )}
         <Button label={label} disabled={disabled} onPress={onPress} />
       </View>

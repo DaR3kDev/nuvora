@@ -1,10 +1,9 @@
 import IconChevronDown from '@tabler/icons-react-native/IconChevronDown';
-import IconChevronUp from '@tabler/icons-react-native/IconChevronUp';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from './icon';
-import { Glide } from './motion';
+import { Glide, HalfTurn, Unfold } from './motion';
 import { Text } from './text';
 
 type Props = {
@@ -33,9 +32,11 @@ export function Disclosure({ title, detail, open, onToggle, children }: Props) {
             {detail}
           </Text>
         </View>
-        <Icon icon={open ? IconChevronUp : IconChevronDown} size={20} color="textSecondary" />
+        <HalfTurn active={open}>
+          <Icon icon={IconChevronDown} size={20} color="textSecondary" />
+        </HalfTurn>
       </Pressable>
-      {open && children}
+      {open && <Unfold style={{ gap: 20 }}>{children}</Unfold>}
     </Glide>
   );
 }

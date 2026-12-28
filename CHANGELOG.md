@@ -19,6 +19,8 @@ Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale 
 - Los avisos dicen qué pasó y con cuánto, como «Gasto guardado, $ 45.000 en Mercado». Se quitan con un toque o
   deslizándolos hacia arriba.
 - Antes de eliminar, Nuvora dice qué vas a borrar y qué se queda igual.
+- Todo se mueve más suave: el saldo cuenta hasta su nuevo valor, y los avisos, las preguntas y lo que se despliega
+  entran y salen poco a poco. Si tu teléfono reduce el movimiento, Nuvora también.
 - Personalizar se divide en Colores, Inicio y Cajitas, con una vista previa de tu Inicio que cambia al momento.
   «Restablecer el aspecto» lo deja como al principio, y se puede deshacer.
 - Personalizar tiene mucho más: ocho colores, negro puro, el título de Inicio, el orden de sus secciones y la

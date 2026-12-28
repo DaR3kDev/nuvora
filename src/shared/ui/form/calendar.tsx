@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatDate, monthGrid, today } from '../../lib/date';
 import { MonthPicker } from '../month-picker';
+import { Pop, SlideOnChange } from '../motion';
 import { Text } from '../text';
 
 const weekdays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -27,24 +28,26 @@ export function Calendar({ value, onChange }: Props) {
           </Text>
         ))}
       </View>
-      {monthGrid(month).map((week) => (
-        <View key={week.find(Boolean)} style={styles.week}>
-          {week.map((day, index) =>
-            day ? (
-              <Day
-                key={day}
-                day={day}
-                chosen={day === value}
-                isToday={day === now}
-                onPress={() => onChange(day)}
-              />
-            ) : (
-              // biome-ignore lint/suspicious/noArrayIndexKey: an empty place never moves
-              <View key={index} style={styles.day} />
-            ),
-          )}
-        </View>
-      ))}
+      <SlideOnChange value={month} style={styles.weeks}>
+        {monthGrid(month).map((week) => (
+          <View key={week.find(Boolean)} style={styles.week}>
+            {week.map((day, index) =>
+              day ? (
+                <Day
+                  key={day}
+                  day={day}
+                  chosen={day === value}
+                  isToday={day === now}
+                  onPress={() => onChange(day)}
+                />
+              ) : (
+                // biome-ignore lint/suspicious/noArrayIndexKey: an empty place never moves
+                <View key={index} style={styles.day} />
+              ),
+            )}
+          </View>
+        ))}
+      </SlideOnChange>
     </View>
   );
 }
@@ -62,16 +65,17 @@ function Day({ day, chosen, isToday, onPress }: DayProps) {
       onPress={onPress}
       style={styles.day}
     >
-      <View className={`size-10 items-center justify-center rounded-full ${look}`}>
+      <Pop active={chosen} className={`size-10 items-center justify-center rounded-full ${look}`}>
         <Text color={chosen ? 'onInk' : 'text'} className="tabular-nums">
           {Number(day.slice(8))}
         </Text>
-      </View>
+      </Pop>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  weeks: { gap: 4 },
   week: { flexDirection: 'row' },
   name: { flex: 1, textAlign: 'center' },
   day: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' },

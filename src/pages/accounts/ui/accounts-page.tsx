@@ -39,7 +39,7 @@ export function AccountsPage() {
           {data.length > 1 && (
             <Total
               label="Total en tus cuentas"
-              amount={money(data.reduce((sum, { balance }) => sum + balance, 0))}
+              amount={data.reduce((sum, { balance }) => sum + balance, 0)}
             />
           )}
           {data.length === 0 ? (

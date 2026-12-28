@@ -1,16 +1,15 @@
-import { Appear } from './motion';
+import { View } from 'react-native';
+import { Amount } from './amount';
 import { Text } from './text';
 
-type Props = { label: string; amount: string };
+type Props = { label: string; amount: number };
 
 /** The sum of what a screen lists, above it. */
 export function Total({ label, amount }: Props) {
   return (
-    <Appear key={amount}>
+    <View>
       <Text color="textSecondary">{label}</Text>
-      <Text variant="display" adjustsFontSizeToFit numberOfLines={1}>
-        {amount}
-      </Text>
-    </Appear>
+      <Amount variant="display" value={amount} />
+    </View>
   );
 }

@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated';
 
 import { type Accent, accents } from '~/shared/preferences';
 import { accentColors, useColorScheme } from '~/shared/theme';
-import { Appear, Text, usePressScale } from '~/shared/ui';
+import { Appear, Pop, Text, usePressScale } from '~/shared/ui';
 
 const labels: Record<Accent, string> = {
   violet: 'Violeta',
@@ -46,22 +46,24 @@ function Swatch({ color, selected, onPress }: SwatchProps) {
   const { style, handlers } = usePressScale();
   return (
     <Animated.View style={style}>
-      <Pressable
-        accessibilityRole="radio"
-        accessibilityLabel={labels[color]}
-        accessibilityState={{ checked: selected }}
-        aria-checked={selected}
-        onPress={onPress}
-        {...handlers}
-        className="size-12 items-center justify-center rounded-full"
-        style={{ backgroundColor: accent }}
-      >
-        {selected && (
-          <Appear>
-            <IconCheck size={22} color={onAccent} strokeWidth={1.6} />
-          </Appear>
-        )}
-      </Pressable>
+      <Pop active={selected} from={0.88}>
+        <Pressable
+          accessibilityRole="radio"
+          accessibilityLabel={labels[color]}
+          accessibilityState={{ checked: selected }}
+          aria-checked={selected}
+          onPress={onPress}
+          {...handlers}
+          className="size-12 items-center justify-center rounded-full"
+          style={{ backgroundColor: accent }}
+        >
+          {selected && (
+            <Appear>
+              <IconCheck size={22} color={onAccent} strokeWidth={1.6} />
+            </Appear>
+          )}
+        </Pressable>
+      </Pop>
     </Animated.View>
   );
 }

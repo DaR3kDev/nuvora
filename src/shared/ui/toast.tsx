@@ -1,14 +1,14 @@
 import IconAlertCircle from '@tabler/icons-react-native/IconAlertCircle';
 import IconCircleCheck from '@tabler/icons-react-native/IconCircleCheck';
 import IconInfoCircle from '@tabler/icons-react-native/IconInfoCircle';
-import { useEffect, useState } from 'react';
-import { PanResponder, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 
 import { Spacing, useInkColors } from '../theme';
 import type { IconComponent } from './icon';
-import { Appear } from './motion';
+import { SwipeAway } from './motion';
 import { Text } from './text';
 import { ToastLayer } from './toast-layer';
 
@@ -77,22 +77,12 @@ function Toast({ kind, title, detail, action }: Notice) {
     const timer = setTimeout(toast.clear, duration);
     return () => clearTimeout(timer);
   }, [duration]);
-  // Pushed back to where it came from. A tap is left to what is inside.
-  const [swipe] = useState(() =>
-    PanResponder.create({
-      onMoveShouldSetPanResponder: (_, { dy }) => dy < -6,
-      onPanResponderRelease: (_, { dy }) => {
-        if (dy < -12) toast.clear();
-      },
-    }),
-  );
   return (
     <ToastLayer>
       {/* At the top, where the keyboard does not cover it. */}
       <View pointerEvents="box-none" style={[styles.place, { top: insets.top + Spacing.two }]}>
-        <Appear style={styles.box}>
+        <SwipeAway onDismiss={toast.clear} style={styles.box}>
           <View
-            {...swipe.panHandlers}
             accessibilityRole="alert"
             accessibilityLiveRegion={failed ? 'assertive' : 'polite'}
             className="flex-row items-center overflow-hidden rounded-2xl bg-foreground"
@@ -136,7 +126,7 @@ function Toast({ kind, title, detail, action }: Notice) {
               </Pressable>
             )}
           </View>
-        </Appear>
+        </SwipeAway>
       </View>
     </ToastLayer>
   );

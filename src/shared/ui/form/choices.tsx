@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { SlidingSegment, usePressScale } from '../motion';
+import { Pop, SlidingSegment, usePressScale } from '../motion';
 import { Text } from '../text';
 
 const group = 'flex-row flex-wrap gap-2';
@@ -126,27 +126,29 @@ function OptionButton({
         style,
       ]}
     >
-      <Pressable
-        accessibilityRole={role}
-        accessibilityLabel={option.label}
-        accessibilityState={{ checked: selected }}
-        aria-checked={selected}
-        onPress={onPress}
-        {...handlers}
-        className={`items-center justify-center gap-2 active:opacity-70 ${box}`}
-      >
-        {option.icon}
-        {!iconsOnly && (
-          <Text
-            variant={grid ? 'small' : 'body'}
-            color={selected || !segmented ? 'text' : 'textSecondary'}
-            numberOfLines={grid ? 2 : undefined}
-            className={grid ? 'text-center' : ''}
-          >
-            {option.label}
-          </Text>
-        )}
-      </Pressable>
+      <Pop active={selected && !segmented} from={0.94}>
+        <Pressable
+          accessibilityRole={role}
+          accessibilityLabel={option.label}
+          accessibilityState={{ checked: selected }}
+          aria-checked={selected}
+          onPress={onPress}
+          {...handlers}
+          className={`items-center justify-center gap-2 active:opacity-70 ${box}`}
+        >
+          {option.icon}
+          {!iconsOnly && (
+            <Text
+              variant={grid ? 'small' : 'body'}
+              color={selected || !segmented ? 'text' : 'textSecondary'}
+              numberOfLines={grid ? 2 : undefined}
+              className={grid ? 'text-center' : ''}
+            >
+              {option.label}
+            </Text>
+          )}
+        </Pressable>
+      </Pop>
     </Animated.View>
   );
 }

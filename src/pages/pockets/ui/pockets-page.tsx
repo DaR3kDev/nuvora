@@ -25,7 +25,6 @@ import {
 import { PocketGrid } from './pocket-grid';
 
 export function PocketsPage() {
-  const money = useMoney();
   const navigation = useAppNavigation();
   const pockets = usePockets();
   const { data, error, refetch } = pockets;
@@ -58,7 +57,7 @@ export function PocketsPage() {
             <>
               <Total
                 label="Apartado en cajitas"
-                amount={money(current.reduce((sum, { balance }) => sum + balance, 0))}
+                amount={current.reduce((sum, { balance }) => sum + balance, 0)}
               />
               <PocketGrid pockets={current} />
             </>

@@ -1,3 +1,4 @@
+export { Amount } from './amount';
 export { Button } from './button';
 export { DeleteButton } from './delete-button';
 export { Disclosure } from './disclosure';
@@ -14,7 +15,7 @@ export { IconButton } from './icon-button';
 export { Card, List, ListRow, RowIcon } from './list';
 export { Logo } from './logo';
 export { MonthPicker } from './month-picker';
-export { Appear, Glide, Pop, RiseTo, Settling, usePressScale } from './motion';
+export { Appear, FillTo, Glide, Pop, RiseTo, Settling, useCounted, usePressScale } from './motion';
 export { PinPad } from './pin-pad';
 export { ProgressBar } from './progress-bar';
 export { FormScreen, Loaded, TabListScreen, TabScreen } from './screen';
