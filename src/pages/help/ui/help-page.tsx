@@ -1,63 +1,103 @@
 import IconArrowDown from '@tabler/icons-react-native/IconArrowDown';
 import IconChartPie from '@tabler/icons-react-native/IconChartPie';
-import IconChevronRight from '@tabler/icons-react-native/IconChevronRight';
 import IconCreditCard from '@tabler/icons-react-native/IconCreditCard';
 import IconEye from '@tabler/icons-react-native/IconEye';
+import IconHeartHandshake from '@tabler/icons-react-native/IconHeartHandshake';
 import IconPencil from '@tabler/icons-react-native/IconPencil';
 import IconPig from '@tabler/icons-react-native/IconPig';
 import IconReceipt from '@tabler/icons-react-native/IconReceipt';
 import IconRepeat from '@tabler/icons-react-native/IconRepeat';
-import { Pressable, View } from 'react-native';
+import IconTarget from '@tabler/icons-react-native/IconTarget';
+import { View } from 'react-native';
 
 import { formatMoney } from '~/shared/lib';
 import type { ScreenProps } from '~/shared/navigation';
-import { Card, FormScreen, Icon, type IconComponent, RowIcon, Section, Text } from '~/shared/ui';
+import { Button, Card, FormScreen, Section, Text } from '~/shared/ui';
+import { FreeSum, story } from '~/widgets/example-story';
 
-// Round numbers, to do the sum in one's head.
-const TOTAL = 1_000_000;
-const SET_ASIDE = 300_000;
+import { Part, Step, Tip } from './pieces';
+import { questions } from './questions';
 
-/** The idea behind the app, with an example, and what each part is for. */
+/** The idea behind the app, told as the month of someone, and what each part is for. */
 export function HelpPage({ navigation }: ScreenProps<'Help'>) {
   return (
     <FormScreen>
-      <Section title="Cuánto puedes gastar">
-        <Text color="textSecondary">
-          Tu banco te muestra todo lo que tienes. Nuvora te muestra lo que queda después de apartar
-          para tus metas.
+      <Section title="Un cuaderno para tus cuentas">
+        <Text>
+          Anotas lo que tienes, lo que gastas y lo que guardas. Nuvora hace las sumas y te dice
+          cuánto puedes gastar.
         </Text>
-        <Example />
+        <Text>No se conecta con tu banco, no pide sus claves y no mueve tu dinero.</Text>
+      </Section>
+      <Section title={`Así la usa ${story.name}`}>
+        <Card>
+          <View className="gap-4">
+            <Step
+              number={1}
+              text={`Tiene ${formatMoney(story.start)} en el banco. Crea una cuenta llamada Banco y escribe ese valor.`}
+            />
+            <Step
+              number={2}
+              text={`Hace mercado por ${formatMoney(story.groceries)}. Toca +, escribe el valor, elige Mercado y guarda.`}
+            />
+            <Step
+              number={3}
+              text={`Quiere visitar a su hermana. Crea una cajita llamada Viaje y le pone ${formatMoney(story.setAside)}.`}
+            />
+          </View>
+        </Card>
+        <Text>Al abrir Nuvora, el número grande es lo que le queda libre:</Text>
+        <FreeSum />
       </Section>
       <Section title="Las partes de Nuvora">
         <View className="overflow-hidden rounded-2xl bg-popover py-1">
           <Part
             icon={IconCreditCard}
             title="Cuentas"
-            detail="Los lugares donde está tu dinero: efectivo, banco, ahorros o tarjeta"
+            detail="Los lugares donde está tu dinero"
+            example="Billetera, Banco, Alcancía"
             onPress={() => navigation.navigate('Tabs', { screen: 'Accounts' })}
           />
           <Part
             icon={IconReceipt}
             title="Movimientos"
-            detail="Lo que entra y lo que sale. Cada uno cambia el saldo de su cuenta"
+            detail="Cada vez que gastas o recibes dinero"
+            example="Gasté $ 8.000 en el bus"
             onPress={() => navigation.navigate('Tabs', { screen: 'Transactions' })}
           />
           <Part
             icon={IconPig}
             title="Cajitas"
-            detail="Dinero apartado para algo. Sigue en tu cuenta, pero ya no cuenta como libre"
+            detail="Dinero guardado para algo, como en un sobre. No sale de tu cuenta"
+            example="Una cajita para los regalos de Navidad"
             onPress={() => navigation.navigate('Tabs', { screen: 'Pockets' })}
           />
           <Part
             icon={IconChartPie}
             title="Reparto del salario"
-            detail="Divide lo que ganas en partes y mira cómo va cada una"
+            detail="Divide lo que ganas y mira cómo va cada parte"
+            example="La mitad para la casa y un poco para ahorrar"
             onPress={() => navigation.navigate('Salary')}
+          />
+          <Part
+            icon={IconTarget}
+            title="Presupuestos"
+            detail="Lo máximo que quieres gastar en algo al mes. Te avisa, pero no te bloquea"
+            example="Hasta $ 200.000 en mercado"
+            onPress={() => navigation.navigate('Budgets')}
+          />
+          <Part
+            icon={IconHeartHandshake}
+            title="Deudas y préstamos"
+            detail="Lo que debes y lo que te deben, con cada pago"
+            example="Le presté $ 50.000 a mi sobrino"
+            onPress={() => navigation.navigate('Debts')}
           />
           <Part
             icon={IconRepeat}
             title="Movimientos que se repiten"
-            detail="El arriendo o el salario: los creas una vez y Nuvora los anota en su fecha"
+            detail="Lo que pagas o recibes cada mes. Lo escribes una vez y Nuvora lo anota en su fecha"
+            example="El arriendo, el 5 de cada mes"
             onPress={() => navigation.navigate('RecurringList')}
           />
         </View>
@@ -71,79 +111,23 @@ export function HelpPage({ navigation }: ScreenProps<'Help'>) {
           </View>
         </Card>
       </Section>
-      <Text variant="small" color="textSecondary">
-        Nuvora no se conecta con tu banco ni mueve tu dinero: solo lleva las cuentas que tú
-        escribes.
-      </Text>
+      <Section title="Preguntas comunes">
+        <Card>
+          <View className="gap-5">
+            {questions.map(({ question, answer }) => (
+              <View key={question} className="gap-1">
+                <Text variant="strong">{question}</Text>
+                <Text color="textSecondary">{answer}</Text>
+              </View>
+            ))}
+          </View>
+        </Card>
+      </Section>
+      <Button
+        label="Ver la bienvenida"
+        variant="secondary"
+        onPress={() => navigation.navigate('Welcome')}
+      />
     </FormScreen>
-  );
-}
-
-function Example() {
-  return (
-    <Card>
-      <View className="gap-3">
-        <Text variant="small" color="textSecondary">
-          Un ejemplo
-        </Text>
-        <View
-          aria-hidden
-          importantForAccessibility="no-hide-descendants"
-          className="h-8 flex-row gap-1"
-        >
-          <View className="rounded-md bg-primary" style={{ flex: TOTAL - SET_ASIDE }} />
-          <View className="rounded-md bg-primary" style={{ flex: SET_ASIDE, opacity: 0.42 }} />
-        </View>
-        <Line label="En tu banco" amount={TOTAL} />
-        <Line label="En la cajita del viaje" amount={-SET_ASIDE} />
-        <View className="border-t border-border pt-3">
-          <Line label="Libre para gastar" amount={TOTAL - SET_ASIDE} strong />
-        </View>
-      </View>
-    </Card>
-  );
-}
-
-function Line({ label, amount, strong }: { label: string; amount: number; strong?: boolean }) {
-  return (
-    <View className="flex-row items-center gap-3">
-      <Text variant={strong ? 'strong' : 'body'} className="flex-1">
-        {label}
-      </Text>
-      <Text variant="amount">{formatMoney(amount)}</Text>
-    </View>
-  );
-}
-
-type PartProps = { icon: IconComponent; title: string; detail: string; onPress: () => void };
-
-/** Like a row of a list, with room for the whole explanation. */
-function Part({ icon, title, detail, onPress }: PartProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      className="flex-row items-center gap-3 px-4 py-3 active:bg-secondary"
-    >
-      <RowIcon>
-        <Icon icon={icon} size={22} color="textSecondary" />
-      </RowIcon>
-      <View className="flex-1">
-        <Text>{title}</Text>
-        <Text variant="small" color="textSecondary">
-          {detail}
-        </Text>
-      </View>
-      <Icon icon={IconChevronRight} size={18} color="textSecondary" />
-    </Pressable>
-  );
-}
-
-function Tip({ icon, text }: { icon: IconComponent; text: string }) {
-  return (
-    <View className="flex-row items-center gap-3">
-      <Icon icon={icon} size={22} color="textSecondary" />
-      <Text className="flex-1">{text}</Text>
-    </View>
   );
 }

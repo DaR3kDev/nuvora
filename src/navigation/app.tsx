@@ -6,13 +6,15 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useSession } from '~/entities/session';
+import { forgetCode, useSession } from '~/entities/session';
 import { DataCopy, queryClient } from '~/shared/api';
 import { deleteExport } from '~/shared/export-file';
+import { setPreferences, usePreferences } from '~/shared/preferences';
 import { useColorScheme, useTheme } from '~/shared/theme';
 import { GluestackProvider, Toaster } from '~/shared/ui';
 import { HomeWidgetsSync } from '~/widgets/home-screen';
 import { LockGate } from '~/widgets/lock-gate';
+import { OutboxSync } from '~/widgets/outbox';
 import { RemindersSync } from '~/widgets/reminders';
 
 import { linking } from './linking';
@@ -35,7 +37,13 @@ export function App() {
     if (!signedOut) return;
     queryClient.clear();
     deleteExport();
+    forgetCode();
   }, [signedOut]);
+  // Who already uses the app does not need the welcome, not even after signing out.
+  const signedIn = Boolean(user);
+  useEffect(() => {
+    if (signedIn && !usePreferences.getState().welcomeSeen) setPreferences({ welcomeSeen: true });
+  }, [signedIn]);
   // Until the saved session is read, neither the app nor the sign-in screen is the right one. Only
   // the first time: reading it again would erase what the screen of a signed out user is showing.
   const [opened, setOpened] = useState(false);
@@ -59,6 +67,7 @@ export function App() {
         <DataCopy userId={user?.id ?? null}>
           <HomeWidgetsSync />
           <RemindersSync />
+          <OutboxSync />
           <LockGate>
             <GluestackProvider>
               <NavigationContainer

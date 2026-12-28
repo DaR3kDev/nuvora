@@ -2,6 +2,46 @@
 
 Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale de aquí.
 
+## 2.0.0
+
+- Crea tu usuario solo con un nombre y una contraseña, sin correo. Si ya tenías cuenta, entras con tu correo como
+  siempre, y en Perfil puedes elegir un usuario.
+- Bienvenida: la primera vez, Nuvora te cuenta para qué sirve con el mes de Rosa, un ejemplo con cuentas claras y letra
+  grande. Puedes volver a verla en Perfil › Cómo funciona, que ahora también trae ejemplos y preguntas comunes.
+- Código de recuperación: si olvidas tu contraseña, con él eliges otra. Lo recibes al crear tu cuenta; si ya tenías una,
+  créalo en Perfil.
+- Presupuestos: ponle un tope al mes a cada categoría. Nuvora dice cuánto queda, cuánto puedes gastar por día y
+  avisa al anotar un gasto que se pasa.
+- Tu mes puede empezar el día en que te pagan. Lo eliges en Perfil › Inicio del mes, y lo siguen Inicio, Movimientos,
+  presupuestos, reparto y comparaciones en todos tus dispositivos.
+- Tarjetas de crédito: con el cupo y los días de corte y pago, Nuvora dice cuánto pagar, cuándo y cuánto cupo te
+  queda. Las compras se pueden dividir en cuotas.
+- Deudas y préstamos: anota lo que debes y lo que te deben, con cada abono. Mueven tus cuentas, pero no cuentan
+  como gasto ni como ingreso.
+- Al tocar una cuenta ves sus movimientos de cada mes.
+- Una cuenta que ya no usas se puede archivar sin perder su historial. Mientras esté archivada no recibe nada nuevo.
+- Anota gastos, ingresos y transferencias sin conexión: se guardan en el teléfono y se envían solos al volver la red.
+- Importa tus movimientos desde un archivo CSV de tu banco o de Excel. Ves cómo quedan antes de guardar, no se repiten
+  si lo importas dos veces y se puede deshacer.
+- La búsqueda tiene filtros por tipo, fechas y valor, y también encuentra transferencias.
+- Los recordatorios de pagos incluyen las deudas con fecha y el día de pago de tus tarjetas.
+- El archivo con tus movimientos incluye las deudas y sus abonos.
+- Las tarjetas de crédito se ven como tarjetas, con lo que debes y el cupo que te queda.
+- Inicio tiene accesos directos, y tú eliges cuáles.
+- En Personalizar › Anotar eliges con qué cuenta empieza un movimiento, cómo se ordenan las categorías y si quieres
+  anotar varios seguidos.
+- Movimientos dice cuánto gastaste cada día, en una lista más limpia.
+- Hay 63 iconos para tus categorías y 47 para tus cajitas. Al escribir el nombre de una categoría nueva, su icono sale solo.
+- Al anotar un gasto, las categorías que más usas salen primero.
+- Deudas, lo que se repite y cada cajita abren sin esperar.
+- Perfil es más corto y fácil de recorrer.
+- Deudas abre donde tienes algo pendiente, y un presupuesto pasado del tope se ve en rojo.
+- Al aportar a una cajita, el dinero cae dentro y su nivel sube. Al cumplir la meta se cierra la tapa y sale una
+  bandera.
+- Las listas entran fila por fila, las pantallas vacías tienen su paisaje y, mientras algo carga, se ve su silueta.
+- La app carga menos cosas al abrir.
+- El servidor rechaza peticiones demasiado grandes y nombres o dibujos que la app nunca enviaría.
+
 ## 1.4.1
 
 - Guardar el reparto del salario ya no falla con «No se pudo acceder a tus datos», y es más rápido.

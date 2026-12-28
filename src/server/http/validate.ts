@@ -25,3 +25,21 @@ export function checkSameRecord(existing: Record<string, unknown>, input: Record
     throw new HttpError(409, 'Esto ya se había guardado con otros datos. Revísalo en la lista.');
   }
 }
+
+type Saved = Record<string, unknown> & { userId: string | null };
+
+/**
+ * Whether a record with the id of a new one is there because this same request already created it.
+ * The id of another user's record answers as any other that does not exist.
+ */
+export function wasSaved(
+  existing: Saved | undefined,
+  userId: string,
+  input: Record<string, unknown>,
+  notFound: () => HttpError,
+) {
+  if (!existing) return false;
+  if (existing.userId !== userId) throw notFound();
+  checkSameRecord(existing, input);
+  return true;
+}

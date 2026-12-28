@@ -33,8 +33,8 @@ export function ReminderSwitches({ userId }: { userId: string }) {
     <View className="gap-3">
       <Card>
         <SwitchRow
-          label="Pagos que se repiten"
-          detail="Un aviso el día antes, a las 9 a. m."
+          label="Pagos próximos"
+          detail="Repeticiones, deudas y tarjetas. El día antes, a las 9 a. m."
           value={payments}
           onChange={(on) =>
             on ? turnOn({ payments: true }) : setReminders(userId, { payments: on })

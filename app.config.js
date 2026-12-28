@@ -25,6 +25,7 @@ const contentPolicy = [
 /** What browsers are told to refuse. Phones do not use it. */
 const headers = {
   'Content-Security-Policy': contentPolicy,
+  'Strict-Transport-Security': 'max-age=31536000',
   'X-Frame-Options': 'DENY',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',

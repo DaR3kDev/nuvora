@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { isDay } from '~/shared/lib/date';
-import { MAX_AMOUNT } from '~/shared/lib/money';
+import { amountSchema, chosenSchema, nameSchema } from '~/shared/lib/fields';
 import { percentSchema } from '~/shared/lib/percent';
 
 export const pocketStatuses = ['active', 'paused', 'completed', 'archived'] as const;
@@ -13,29 +13,20 @@ export const pocketStatusLabels: Record<PocketStatus, string> = {
   archived: 'Archivada',
 };
 
-const amount = z
-  .int('El valor debe ser un número entero.')
-  .min(1, 'Escribe un valor mayor que cero.')
-  .max(MAX_AMOUNT, 'El valor es demasiado grande.');
-
 /** Checked by the form before sending and by the API before saving. */
 export const pocketSchema = z
   .object({
-    name: z
-      .string('Escribe un nombre para la cajita.')
-      .trim()
-      .min(1, 'Escribe un nombre para la cajita.')
-      .max(40, 'El nombre admite máximo 40 caracteres.'),
+    name: nameSchema('Escribe un nombre para la cajita.'),
     description: z.string().trim().max(200, 'La descripción admite máximo 200 caracteres.'),
     /** Fixed once the pocket exists: its money lives in this account. */
-    accountId: z.string('Elige una cuenta.').min(1, 'Elige una cuenta.'),
-    goalAmount: amount.nullable(),
+    accountId: chosenSchema('Elige una cuenta.'),
+    goalAmount: amountSchema.nullable(),
     deadline: z
       .string()
       .refine(isDay, 'Escribe la fecha como AAAA-MM-DD, por ejemplo 2026-12-31.')
       .nullable(),
     /** Monthly contribution. */
-    autoAmount: amount.nullable(),
+    autoAmount: amountSchema.nullable(),
     /** Up to 28 so that every month has the day. */
     autoDay: z
       .int('Escribe un día entre 1 y 28.')

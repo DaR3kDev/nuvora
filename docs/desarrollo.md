@@ -16,8 +16,11 @@ Los widgets no funcionan en Expo Go: necesitan un [development build](widgets.md
 ```bash
 bunx tsc --noEmit
 bun run lint
+bun run test
 bunx steiger ./src
 ```
+
+`bun run test` prueba las reglas del dinero con una base de datos temporal, sin tocar la de tu `.env`.
 
 Steiger sugiere fusionar con su página los `features` que usa una sola. Se dejan aparte a propósito.
 
@@ -25,7 +28,7 @@ Steiger sugiere fusionar con su página los `features` que usa una sola. Se deja
 
 `rama → developer → main`, siempre con pull request. A `main` solo llega `developer` (o `hotfix/…` en una
 urgencia). Una vez por equipo, activa la comprobación que se hace antes de subir: impide subir directo a `main` o
-`developer`, y pasa formato y tipos si cambió el código.
+`developer`, y pasa formato, tipos y pruebas si cambió el código.
 
 ```sh
 git config core.hooksPath .githooks
@@ -34,8 +37,8 @@ git config core.hooksPath .githooks
 Para que GitHub también lo exija: **Settings → Rules → Rulesets → New ruleset → Import a ruleset** y elige
 `.github/rulesets/ramas.json`.
 
-Cada pull request, y cada cambio en `developer` o `main`, pasa por `.github/workflows/ci.yml`: formato, tipos
-y compilación de la web y Android.
+Cada pull request, y cada cambio en `developer` o `main`, pasa por `.github/workflows/ci.yml`: formato, tipos,
+pruebas y compilación de la web y Android.
 
 Dependabot (`.github/dependabot.yml`) busca versiones nuevas y abre pull requests hacia `developer`: cada lunes
 las de la app y cada mes las de GitHub Actions. No une nada solo. Las que fija el SDK de Expo se actualizan a mano
@@ -69,6 +72,8 @@ los datos de ese usuario.
   o descargar los datos busca la sesión en la base de datos.
 - **Intentos de contraseña:** diez cada cinco minutos por dirección, contados en `auth_rate_limits`. Solo en
   producción.
+- **Código de recuperación:** `server/auth/recovery-code.ts` es un complemento de Better Auth. Solo se guarda la
+  huella del código, y usarlo lo reemplaza y cierra todas las sesiones. Tiene el mismo límite de intentos.
 - **Avisos de fallos:** `shared/error-reports` los envía a Sentry, solo en producción y si `sentryDsn` de
   `app.json` no está vacío. Sin usuario, dirección ni datos: de una consulta que falla se envía la causa, no
   sus valores.
@@ -80,16 +85,24 @@ los datos de ese usuario.
 
 Las pantallas usan [React Navigation](https://reactnavigation.org). Expo Router queda solo como servidor
 de `src/app/api` y no entra en la app. Para agregar una pantalla: su nombre y parámetros en
-`shared/navigation`, su componente en `navigation/root-stack.tsx` y su dirección en
+`shared/navigation`, su componente en `navigation/detail-screens.tsx` o `navigation/editor-screens.tsx` y su dirección en
 `navigation/linking.ts`, que también usan los widgets (`nuvora://…`).
 
 - El código de cada pantalla se ejecuta la primera vez que se abre (`inlineRequires` en Metro).
 - En el teléfono, la app abre con la sesión y los últimos datos guardados, y los actualiza después. Esa
   copia está en el almacenamiento privado de la app, fuera de las copias de seguridad, y se borra al
-  cerrar sesión. Si cambia la forma de una respuesta, aumenta `VERSION` en `data-copy.native.ts`.
+  cerrar sesión. Si cambia la forma de una respuesta, aumenta `VERSION` en `shared/api/queries/data-copy.native.ts`.
 - Las animaciones usan [Reanimated](https://docs.swmansion.com/react-native-reanimated/) y están en
-  `shared/ui/motion.tsx`.
+  `shared/ui/motion`. Ninguna se repite sin fin, y todas respetan la opción de reducir el movimiento.
+- Los paisajes se dibujan con las piezas de `shared/ui/art/scenery`: los de la bienvenida en su página, y los de las
+  pantallas vacías en `landscape.tsx`.
+- `LoadStatus` muestra la silueta de una lista. En un formulario, usa `shape="form"`. Si la pantalla espera varias
+  consultas, usa `LoadQueries`.
+- Los movimientos van directo sobre la pantalla (`List flat`), y lo demás en tarjetas. Una lista que quita y pone sus
+  filas al deslizar lleva `still`, para que no se animen otra vez.
 - Las cuatro secciones cambian al deslizar la pantalla o al tocar la barra.
+- Un mes es `AAAA-MM`, o `AAAA-MM~DD` si el usuario lo empieza otro día. En las pantallas sale de `useCurrentMonth` o
+  `monthAt`, y sus fechas de `rangeOf`: nunca de cortar la fecha.
 - Los meses vecinos se piden por adelantado (`usePreparedMonths`). Mientras llega uno que no estaba, el
   anterior sigue en pantalla, atenuado.
 
@@ -116,7 +129,9 @@ src/
     ├── auth/          Better Auth y los datos iniciales de cada usuario
     ├── db/            Conexión y tablas de Drizzle
     ├── http/          Sesión, errores y validación de peticiones
-    └── repositories/  Consultas y reglas financieras
+    ├── repositories/  Leer y guardar cada tipo de dato
+    ├── reports/       Resumen, historial y archivo de Excel: solo leen
+    └── rules/         Saldos, reparto de ingresos y lo que comparten los demás
 ```
 
 **¿Dónde va cada cosa?**
@@ -124,18 +139,27 @@ src/
 - Una pantalla: `pages/<tema>/ui`. Un formulario: `features/<acción>/ui`.
 - Datos del servidor: TanStack Query en `entities/<entidad>/api`. Estado compartido de la interfaz:
   Zustand en `features/<acción>/model`.
-- Una consulta o una regla financiera: `server/repositories`.
+- Leer o guardar un dato: `server/repositories`. Una regla que usan varios: `server/rules`. Todo registro que
+  mueve dinero comprueba sus cuentas con `checkOpenAccounts`.
 - Una regla de validación: el esquema de Zod en `entities/<entidad>/model`. Lo usan el formulario y la
   API, así que se escribe una sola vez.
-- Un botón o campo genérico: `shared/ui`. Por dentro usa [gluestack-ui](https://gluestack.io/ui), cuyos
+- Un botón o campo genérico: `shared/ui`, en su grupo: `actions`, `form`, `layout`, `feedback`, `text` o `art`. Por dentro usa [gluestack-ui](https://gluestack.io/ui), cuyos
   componentes están copiados y adaptados en `shared/ui/gluestack`. Las pantallas usan solo `shared/ui`.
+- Antes de escribir algo que quizá ya existe, mira estas piezas:
+  - `shared/lib/fields.ts`: valor, nombre, nota y fecha, para los esquemas de Zod.
+  - `shared/lib/lists.ts`: contar en singular y plural, quitar y poner en una lista, ordenar por fecha.
+  - `shared/api/queries/record-query.ts`: pedir una lista o uno solo de sus registros.
+  - `shared/ui`: `Press` (algo que se encoge al tocarlo), `usePending` (esperar y avisar si falla), `toOptions`,
+    `convertedResolver` y `useRecordHeader` (título y lápiz de una pantalla).
+  - `server/http/validate.ts`: `wasSaved`, para que un registro enviado dos veces se guarde una.
 - Colores: `shared/theme/global.css` (clases) y `shared/theme/theme.ts` (iconos y navegación). Cambia
   los dos a la vez.
 - Un ajuste del proyecto de Android que Expo no ofrece: un config plugin en `plugins/`, en TypeScript.
   Una función propia que use APIs de Android: un módulo de Expo en Kotlin. Hoy no hace falta ninguno.
 
 La app sigue [Feature-Sliced Design](https://feature-sliced.design/): cada capa importa solo de las
-que tiene debajo y a través del `index.ts` de cada módulo.
+que tiene debajo y a través del `index.ts` de cada módulo. `tests/architecture.test.ts` lo comprueba, y
+también que ninguna carpeta junte demasiados archivos.
 
 `server` queda fuera de esas capas. Solo la importan las rutas de `app/api` (Biome lo comprueba) y
 de la app solo usa lo que hay en `model`, para no cargar componentes en el servidor.

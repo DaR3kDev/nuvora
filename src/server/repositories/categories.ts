@@ -1,6 +1,7 @@
 import { and, eq, notExists, or, sql } from 'drizzle-orm';
 import { type Category, categorySchema } from '~/entities/category/model/category';
 
+import { byName } from '../db/by-name';
 import { getDb } from '../db/client';
 import { categories, recurring, transactions } from '../db/schema';
 import { HttpError } from '../http/route';
@@ -32,7 +33,7 @@ export const categoryRepository = {
       .select(columns)
       .from(categories)
       .where(eq(categories.userId, userId))
-      .orderBy(sql`${categories.name} COLLATE NOCASE`);
+      .orderBy(byName(categories.name));
   },
 
   async get(userId: string, id: string): Promise<Category> {
@@ -60,11 +61,14 @@ export const categoryRepository = {
     // Changing the type of a used category would contradict its existing movements.
     const updated = await getDb().transaction(async (tx) => {
       await checkSalaryPart(tx, userId, input.salaryPartId);
-      return tx
-        .update(categories)
-        .set(input)
-        .where(and(owned(userId, id), or(eq(categories.type, input.type), unused(id))))
-        .returning({ id: categories.id });
+      return (
+        tx
+          .update(categories)
+          // An income has no budget.
+          .set(input.type === 'income' ? { ...input, monthlyLimit: null } : input)
+          .where(and(owned(userId, id), or(eq(categories.type, input.type), unused(id))))
+          .returning({ id: categories.id })
+      );
     });
     if (updated.length === 0) {
       await this.get(userId, id);

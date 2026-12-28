@@ -31,7 +31,7 @@ export function LockScreen({ biometrics }: { biometrics: boolean }) {
       {forgotten || exhausted ? (
         <View style={styles.forgotten}>
           <Text color="textSecondary" style={styles.center}>
-            Cierra la sesión y vuelve a entrar con tu correo y contraseña. Luego podrás crear otro
+            Cierra la sesión y vuelve a entrar con tu usuario y contraseña. Luego podrás crear otro
             PIN.
           </Text>
           <SignOutButton />

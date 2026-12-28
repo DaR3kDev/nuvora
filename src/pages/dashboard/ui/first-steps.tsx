@@ -1,11 +1,10 @@
 import IconCheck from '@tabler/icons-react-native/IconCheck';
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
-
 import { useAccounts } from '~/entities/account';
 import { useHistory } from '~/entities/history';
 import { usePockets } from '~/entities/pocket';
-import { useToday } from '~/shared/lib';
+import { useCurrentMonth } from '~/entities/session';
 import { useAppNavigation } from '~/shared/navigation';
 import { setPreferences } from '~/shared/preferences';
 import { Appear, Button, Card, Icon, Section, Text } from '~/shared/ui';
@@ -18,27 +17,29 @@ export function FirstSteps() {
   const navigation = useAppNavigation();
   const accounts = useAccounts();
   const pockets = usePockets();
-  const history = useHistory(useToday().slice(0, 7));
+  const history = useHistory(useCurrentMonth());
   const loaded = accounts.data && pockets.data && history.data;
 
   const steps = [
     {
       title: 'Crea tu primera cuenta',
-      detail: 'Un lugar donde guardas dinero: tu billetera, tu banco o tus ahorros',
+      detail:
+        'Es un lugar donde tienes dinero. Por ejemplo, Billetera, y escribes cuánto hay en ella',
       action: 'Crear cuenta',
       done: Boolean(accounts.data?.length),
       open: () => navigation.navigate('Account', { id: 'new' }),
     },
     {
-      title: 'Registra un movimiento',
-      detail: 'Algo que gastaste o que te entró. También con el botón + de abajo',
-      action: 'Registrar movimiento',
+      title: 'Anota tu primer gasto',
+      detail:
+        'Por ejemplo, lo que pagaste hoy de almuerzo. Después lo haces con el botón + de abajo',
+      action: 'Anotar un gasto',
       done: Boolean(history.data?.months.some(({ income, expense }) => income > 0 || expense > 0)),
       open: () => navigation.navigate('Transaction', { id: 'new' }),
     },
     {
-      title: 'Aparta dinero en una cajita',
-      detail: 'Para un viaje, una deuda o una emergencia. El dinero sigue en tu cuenta',
+      title: 'Guarda dinero en una cajita',
+      detail: 'Es como un sobre con nombre. Por ejemplo, Navidad. El dinero no sale de tu cuenta',
       action: 'Crear cajita',
       done: Boolean(pockets.data?.length),
       open: () => navigation.navigate('PocketEditor', { id: 'new' }),

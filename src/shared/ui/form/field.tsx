@@ -2,10 +2,10 @@ import type { ComponentProps, ReactNode } from 'react';
 import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { useTheme } from '../../theme';
+import { FormError } from '../feedback/status';
 import { Input, InputField } from '../gluestack/input';
 import { Glide } from '../motion';
-import { FormError } from '../status';
-import { Text } from '../text';
+import { Text } from '../text/text';
 
 type FieldProps = { label?: string; error?: string; hint?: string; children: ReactNode };
 

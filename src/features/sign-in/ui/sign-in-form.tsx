@@ -2,14 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import { unlock } from '~/entities/app-lock';
-import { signIn, signInSchema } from '~/entities/session';
-import { FormActions, FormPasswordField, FormTextField, useSave } from '~/shared/ui';
+import { FormUserField, signIn, signInSchema } from '~/entities/session';
+import { FormActions, FormPasswordField, useSave } from '~/shared/ui';
 
 /** The app shows its screens by itself once there is a session. */
 export function SignInForm() {
   const form = useForm({
     resolver: zodResolver(signInSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { user: '', password: '' },
   });
   const onSave = async (input: Parameters<typeof signIn>[0]) => {
     await signIn(input);
@@ -19,18 +19,7 @@ export function SignInForm() {
   const save = useSave({ form, onSave, savedMessage: null });
   return (
     <>
-      <FormTextField
-        control={form.control}
-        name="email"
-        label="Correo"
-        placeholder="ana@correo.com"
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => form.setFocus('password')}
-      />
+      <FormUserField control={form.control} name="user" onNext={() => form.setFocus('password')} />
       <FormPasswordField
         control={form.control}
         name="password"

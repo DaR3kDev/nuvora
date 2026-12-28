@@ -11,7 +11,13 @@ const UIProgress = createProgress({
 const progressStyle = tva({ base: 'h-1.5 w-full overflow-hidden rounded-full bg-secondary' });
 const filledTrackStyle = tva({
   base: 'h-full w-full rounded-full',
-  variants: { tone: { accent: 'bg-primary', neutral: 'bg-muted-foreground opacity-45' } },
+  variants: {
+    tone: {
+      accent: 'bg-primary',
+      neutral: 'bg-muted-foreground opacity-45',
+      over: 'bg-destructive',
+    },
+  },
 });
 
 type ProgressProps = ComponentProps<typeof UIProgress> & { className?: string };

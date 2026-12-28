@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 import { deletePocket, type Pocket, type PocketStatus, setPocketStatus } from '~/entities/pocket';
 import { Spacing } from '~/shared/theme';
-import { Button, DeleteButton, Disclosure, Glide, Text, toast } from '~/shared/ui';
+import { Button, DeleteButton, Disclosure, Glide, Text, toast, usePending } from '~/shared/ui';
 
 const actions: Record<PocketStatus, { status: PocketStatus; label: string }[]> = {
   active: [
@@ -46,27 +46,21 @@ const changed: Record<PocketStatus, string> = {
 type Props = { pocket: Pocket; hasHistory: boolean; onDeleted: () => void };
 
 export function StatusActions({ pocket, hasHistory, onDeleted }: Props) {
-  const [pending, setPending] = useState(false);
+  const [pending, run] = usePending();
   const [open, setOpen] = useState(false);
 
-  async function run(action: () => Promise<unknown>, message: string) {
-    setPending(true);
-    try {
-      await action();
-      toast.success(message);
-    } catch (reason) {
-      toast.error((reason as Error).message);
-    }
-    setPending(false);
-  }
-
   const change = (status: PocketStatus) =>
-    run(() => setPocketStatus(pocket.id, status), changed[status]);
+    run(async () => {
+      await setPocketStatus(pocket.id, status);
+      toast.success(changed[status]);
+    });
+
   const remove = () =>
     run(async () => {
       await deletePocket(pocket.id);
       onDeleted();
-    }, 'Cajita eliminada');
+      toast.success('Cajita eliminada');
+    });
 
   return (
     <Disclosure
