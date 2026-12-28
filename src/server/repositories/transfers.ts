@@ -59,11 +59,13 @@ async function keepingPockets(
   accountIds: string[],
   write: () => Promise<unknown>,
 ) {
-  const before = new Map<string, number>();
-  for (const id of accountIds) before.set(id, await getAvailable(tx, userId, id));
+  const ids = [...new Set(accountIds)];
+  const availableNow = () => Promise.all(ids.map((id) => getAvailable(tx, userId, id)));
+  const before = await availableNow();
   await write();
-  for (const [id, had] of before) {
-    const has = await getAvailable(tx, userId, id);
+  const after = await availableNow();
+  for (const [index, id] of ids.entries()) {
+    const [had, has] = [before[index], after[index]];
     if (has >= 0 || has >= had) continue;
     const [account] = await tx
       .select({ name: accounts.name, reserved: accountReserved })

@@ -2,6 +2,16 @@
 
 Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale de aquí.
 
+## 1.4.1
+
+- Guardar el reparto del salario ya no falla con «No se pudo acceder a tus datos», y es más rápido.
+- Los movimientos que se repiten se anotan todos, aunque lleves semanas sin abrir la app.
+- Guardar ingresos y transferencias, y eliminar tu cuenta, es más rápido y falla menos.
+- El límite de intentos de contraseña ya se cumple siempre.
+- Si la conexión se queda colgada, la app te avisa en vez de esperar sin fin.
+- En pantallas estrechas o con la letra grande, los nombres de las categorías ya no se parten.
+- La web se declara en español: el navegador ya no ofrece traducirla.
+
 ## 1.4.0
 
 - Al empezar, Inicio te guía en tres pasos: crear una cuenta, registrar un movimiento y apartar dinero en una
@@ -31,8 +41,6 @@ Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale 
 - Cajitas y Cuentas muestran el total arriba.
 - Al registrar un movimiento, las categorías están en columnas y se encuentran más rápido.
 - Los días se leen completos: «Viernes 25 de diciembre».
-- Cuando Nuvora falla, nos avisa sola para poder corregirlo. El aviso lleva el error y el modelo del teléfono,
-  nunca tu nombre, tu correo ni tus movimientos.
 
 ## 1.3.2
 
