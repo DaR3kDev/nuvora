@@ -38,8 +38,9 @@ function createAuth() {
     }),
     // Expo Hosting writes this header itself. Password attempts are limited by address.
     advanced: { ipAddress: { ipAddressHeaders: ['x-real-ip'] } },
-    // Only in production, by default.
     rateLimit: {
+      // Better Auth would look for NODE_ENV while it runs, and Expo Hosting does not set it.
+      enabled: !development,
       storage: 'database',
       customRules: {
         '/sign-in/email': passwordAttempts,

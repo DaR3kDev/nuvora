@@ -22,27 +22,31 @@ async function countMovements(tx: Tx, incomeId: string) {
  * or the money available. Shares are rounded down to whole pesos.
  */
 export async function distributeIncome(tx: Tx, userId: string, income: Income) {
-  const targets = await tx
-    .select({
-      id: pockets.id,
-      goalAmount: pockets.goalAmount,
-      incomePercent: pockets.incomePercent,
-      balance: pocketBalance,
-    })
-    .from(pockets)
-    .where(
-      and(
-        eq(pockets.userId, userId),
-        eq(pockets.accountId, income.accountId),
-        eq(pockets.status, 'active'),
-        gt(pockets.incomePercent, 0),
-      ),
-    )
-    .orderBy(asc(pockets.createdAt), asc(pockets.id));
+  // Asked for together, so they take one trip to the database.
+  const [targets, revision, free] = await Promise.all([
+    tx
+      .select({
+        id: pockets.id,
+        goalAmount: pockets.goalAmount,
+        incomePercent: pockets.incomePercent,
+        balance: pocketBalance,
+      })
+      .from(pockets)
+      .where(
+        and(
+          eq(pockets.userId, userId),
+          eq(pockets.accountId, income.accountId),
+          eq(pockets.status, 'active'),
+          gt(pockets.incomePercent, 0),
+        ),
+      )
+      .orderBy(asc(pockets.createdAt), asc(pockets.id)),
+    countMovements(tx, income.id),
+    getAvailable(tx, userId, income.accountId),
+  ]);
   if (targets.length === 0) return;
 
-  const revision = await countMovements(tx, income.id);
-  let available = await getAvailable(tx, userId, income.accountId);
+  let available = free;
   const deposits: (typeof pocketMovements.$inferInsert)[] = [];
   for (const { id, goalAmount, incomePercent, balance } of targets) {
     const share = shareOf(income.amount, incomePercent);
