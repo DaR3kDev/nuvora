@@ -102,9 +102,14 @@ test('the widgets, the app and the previews use the same colors', () => {
   }
 });
 
-const { paymentsContent, expensesContent, balanceContent } = await import(
-  '~/widgets/home-screen/model/content'
-);
+const {
+  balanceContent,
+  expensesContent,
+  favoritesContent,
+  goalsContent,
+  paymentsContent,
+  salaryContent,
+} = await import('~/widgets/home-screen/model/content');
 const time = Date.UTC(2026, 11, 28, 15);
 const today = '2026-12-28';
 
@@ -173,4 +178,39 @@ test('says what is left of a budget, and compares what is free only if something
   assert.equal(transport.percent, null);
   assert.equal(balanceContent(summary as never, [], time).share?.percent, 75);
   assert.equal(balanceContent({ ...summary, reserved: 0 } as never, [], time).share, null);
+});
+
+test('no amount reaches a widget while they are hidden', () => {
+  const amount = 777_777;
+  const summary = {
+    balance: amount * 3,
+    reserved: amount,
+    expense: amount,
+    expensesByCategory: [{ id: 'm', name: 'Mercado', total: amount }],
+  } as never;
+  const pockets = [
+    { id: 'p', name: 'Viaje', balance: amount, goalAmount: amount * 2, status: 'active' },
+  ] as never;
+  const budgets = [{ id: 'm', name: 'Mercado', limit: amount * 2, spent: amount }];
+  const dues = {
+    recurring: [{ type: 'expense', active: true, note: 'Arriendo', amount, date: today }],
+    debts: [{ id: 'a', kind: 'owe', person: 'Ana', amount, paid: 0, dueDate: today }],
+    accounts: [],
+  } as never;
+  const part = { name: 'Necesidades', kind: 'spend', assigned: amount * 2, used: amount };
+  const salary = { plan: {}, total: amount * 2, parts: [part] } as never;
+  const all = (money?: () => string) => [
+    balanceContent(summary, pockets, time, money),
+    paymentsContent(dues, today, time, money),
+    expensesContent(summary, budgets, '2026-12', time, money),
+    salaryContent(salary, '2026-12', time, money),
+    goalsContent(pockets, time, money),
+    favoritesContent(pockets, ['p'], time, money),
+  ];
+  const written = /\$/;
+  for (const content of all()) assert.match(JSON.stringify(content), written);
+  for (const content of all(() => '•••')) {
+    assert.doesNotMatch(JSON.stringify(content), written);
+    assert.ok(content.lines.length > 0);
+  }
 });

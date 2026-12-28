@@ -9,6 +9,7 @@ Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale 
 - El widget de lo libre para gastar muestra qué parte de tu dinero es, y tiene un botón para anotar un gasto.
 - El de gastos dice cuánto te queda en las categorías con presupuesto.
 - Nuevo widget de próximos pagos: lo que se repite, tus deudas y tus tarjetas, por fecha.
+- Si ocultas los valores en la app, los widgets también los ocultan.
 
 ## 2.0.0
 

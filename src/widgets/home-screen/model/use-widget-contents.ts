@@ -7,7 +7,7 @@ import { useRecurringList } from '~/entities/recurring';
 import { useSalaryMonth } from '~/entities/salary-plan';
 import { useCurrentMonth } from '~/entities/session';
 import { useSummary } from '~/entities/summary';
-import { useToday } from '~/shared/lib';
+import { useMoney, useToday } from '~/shared/lib';
 
 import {
   balanceContent,
@@ -44,13 +44,16 @@ export function useWidgetContents(userId: string): Record<WidgetTopic, WidgetCon
   const { data: debts, dataUpdatedAt: debtsTime } = useDebts(pays);
   const { data: accounts, dataUpdatedAt: accountsTime } = useAccounts();
 
+  const money = useMoney();
   const contentOf = (topic: WidgetTopic, content: WidgetContent | undefined) =>
     shown.includes(topic) ? (content ?? null) : turnedOff(topic);
 
   return {
     balance: contentOf(
       'balance',
-      summary && pockets && balanceContent(summary, pockets, Math.min(summaryTime, pocketsTime)),
+      summary &&
+        pockets &&
+        balanceContent(summary, pockets, Math.min(summaryTime, pocketsTime), money),
     ),
     payments: contentOf(
       'payments',
@@ -61,17 +64,18 @@ export function useWidgetContents(userId: string): Record<WidgetTopic, WidgetCon
           { recurring, debts, accounts },
           today,
           Math.min(recurringTime, debtsTime, accountsTime),
+          money,
         ),
     ),
-    salary: contentOf('salary', salary && salaryContent(salary, month, salaryTime)),
+    salary: contentOf('salary', salary && salaryContent(salary, month, salaryTime, money)),
     expenses: contentOf(
       'expenses',
-      summary && budgets && expensesContent(summary, budgets, month, summaryTime),
+      summary && budgets && expensesContent(summary, budgets, month, summaryTime, money),
     ),
-    goals: contentOf('goals', pockets && goalsContent(pockets, pocketsTime)),
+    goals: contentOf('goals', pockets && goalsContent(pockets, pocketsTime, money)),
     favorites: contentOf(
       'favorites',
-      pockets && favoritesContent(pockets, favoritePocketIds, pocketsTime),
+      pockets && favoritesContent(pockets, favoritePocketIds, pocketsTime, money),
     ),
   };
 }

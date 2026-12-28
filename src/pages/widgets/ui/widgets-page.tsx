@@ -26,7 +26,8 @@ function Settings({ userId }: { userId: string }) {
     <>
       <Text color="textSecondary">
         Elige qué datos pueden salir en la pantalla de inicio de tu teléfono. Quien la vea podrá
-        leerlos sin abrir Nuvora, aunque tengas activado el bloqueo.
+        leerlos sin abrir Nuvora, aunque tengas activado el bloqueo. Si ocultas los valores en
+        Personalizar, aquí tampoco se ven.
       </Text>
       <TopicSwitches settings={settings} />
       {settings.shown.includes('favorites') && (
