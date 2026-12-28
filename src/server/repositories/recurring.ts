@@ -57,6 +57,65 @@ function checkFuture(date: string) {
   if (date < bogotaToday(-1)) throw new HttpError(400, 'Elige una fecha desde hoy en adelante.');
 }
 
+type Rule = typeof recurring.$inferSelect;
+
+/** What a rule records on a date. */
+const toRow = (userId: string, rule: Rule, date: string) => ({
+  id: `${rule.id}_${date}`,
+  userId,
+  type: rule.type,
+  amount: rule.amount,
+  accountId: rule.accountId,
+  categoryId: rule.categoryId,
+  note: rule.note,
+  date,
+});
+
+const moveOn = (tx: Tx, rule: Rule, date: string) =>
+  tx.update(recurring).set({ nextDate: date }).where(eq(recurring.id, rule.id));
+
+/** Every expense that is due. Returns how many there were. */
+function recordExpenses(userId: string, today: string) {
+  return getDb().transaction(async (tx) => {
+    // Read again: another phone could have recorded them in between.
+    const rules = (await findDue(tx, userId, today)).filter(({ type }) => type === 'expense');
+    const rows: ReturnType<typeof toRow>[] = [];
+    const moves = rules.map((rule) => {
+      let date = rule.nextDate;
+      for (; date <= today; date = nextDate(rule.startDate, rule.frequency, date)) {
+        rows.push(toRow(userId, rule, date));
+      }
+      return moveOn(tx, rule, date);
+    });
+    if (rows.length === 0) return 0;
+    const [inserted] = await Promise.all([
+      tx.insert(transactions).values(rows).onConflictDoNothing().returning({ id: transactions.id }),
+      ...moves,
+    ]);
+    return inserted.length;
+  });
+}
+
+/** The next income of a rule, shared out among the pockets. Returns whether there was one. */
+function recordIncome(userId: string, ruleId: string, today: string) {
+  return getDb().transaction(async (tx) => {
+    const [rule] = await tx
+      .select()
+      .from(recurring)
+      .where(
+        and(owned(userId, ruleId), eq(recurring.active, true), lte(recurring.nextDate, today)),
+      );
+    if (!rule) return false;
+    const row = toRow(userId, rule, rule.nextDate);
+    const [inserted] = await Promise.all([
+      tx.insert(transactions).values(row).onConflictDoNothing().returning({ id: transactions.id }),
+      moveOn(tx, rule, nextDate(rule.startDate, rule.frequency, rule.nextDate)),
+    ]);
+    if (inserted.length > 0) await distributeIncome(tx, userId, row);
+    return true;
+  });
+}
+
 export const recurringRepository = {
   async list(userId: string) {
     const rows = await select()
@@ -129,43 +188,19 @@ export const recurringRepository = {
   /**
    * Records what is due. Safe to call at any time: the id of each movement comes from its rule and
    * date, and the rule moves on in the same transaction, so one the user deletes does not come back.
+   *
+   * After some weeks away there can be many, and Turso gives up on a transaction that takes too
+   * long. Expenses go all together, and each income, which is also shared out, in one of its own.
    */
   async run(userId: string) {
     const today = bogotaToday();
-    if ((await findDue(getDb(), userId, today)).length === 0) return { made: 0 };
-
-    const made = await getDb().transaction(async (tx) => {
-      const rows: (typeof transactions.$inferInsert & { userId: string })[] = [];
-      for (const rule of await findDue(tx, userId, today)) {
-        let date = rule.nextDate;
-        for (; date <= today; date = nextDate(rule.startDate, rule.frequency, date)) {
-          rows.push({
-            id: `${rule.id}_${date}`,
-            userId,
-            type: rule.type,
-            amount: rule.amount,
-            accountId: rule.accountId,
-            categoryId: rule.categoryId,
-            note: rule.note,
-            date,
-          });
-        }
-        await tx.update(recurring).set({ nextDate: date }).where(eq(recurring.id, rule.id));
-      }
-      if (rows.length === 0) return 0;
-      const inserted = await tx
-        .insert(transactions)
-        .values(rows)
-        .onConflictDoNothing()
-        .returning({ id: transactions.id });
-      const added = new Set(inserted.map(({ id }) => id));
-      for (const { id, type, accountId, amount } of rows) {
-        if (type === 'income' && added.has(id)) {
-          await distributeIncome(tx, userId, { id, accountId, amount });
-        }
-      }
-      return inserted.length;
-    });
+    const due = await findDue(getDb(), userId, today);
+    let made = 0;
+    if (due.some(({ type }) => type === 'expense')) made += await recordExpenses(userId, today);
+    for (const { id, type } of due) {
+      if (type !== 'income') continue;
+      while (await recordIncome(userId, id, today)) made += 1;
+    }
     return { made };
   },
 };

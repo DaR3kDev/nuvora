@@ -32,8 +32,9 @@ const tables = [
  * would delete the user right after, and a failure in between would leave an empty account.
  */
 export async function deleteUserData(userId: string) {
-  await getDb().transaction(async (tx) => {
-    for (const table of tables) await tx.delete(table).where(eq(table.userId, userId));
-    await tx.delete(users).where(eq(users.id, userId));
-  });
+  // In one trip. The user goes last, because everything else points to it.
+  const [first, ...rest] = tables.map((table) =>
+    getDb().delete(table).where(eq(table.userId, userId)),
+  );
+  await getDb().batch([first, ...rest, getDb().delete(users).where(eq(users.id, userId))]);
 }
