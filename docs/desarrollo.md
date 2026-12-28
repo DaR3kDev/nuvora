@@ -69,6 +69,9 @@ los datos de ese usuario.
   o descargar los datos busca la sesión en la base de datos.
 - **Intentos de contraseña:** diez cada cinco minutos por dirección, contados en `auth_rate_limits`. Solo en
   producción.
+- **Avisos de fallos:** `shared/error-reports` los envía a Sentry, solo en producción y si `sentryDsn` de
+  `app.json` no está vacío. Sin usuario, dirección ni datos: de una consulta que falla se envía la causa, no
+  sus valores.
 - **Cabeceras de la web:** están en `app.config.js` y solo se aplican al publicar. Si la web necesita cargar algo
   de otro sitio, agrégalo a la política de contenido.
 - **Permisos de Android:** `blockedPermissions` en `app.json` quita los que agregan las plantillas y no se usan.

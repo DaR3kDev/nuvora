@@ -39,7 +39,7 @@ export function SignInForm() {
         returnKeyType="go"
         onSubmitEditing={save}
       />
-      <FormActions form={form} saveLabel="Entrar" onSave={onSave} savedMessage={null} />
+      <FormActions inline form={form} saveLabel="Entrar" onSave={onSave} savedMessage={null} />
     </>
   );
 }

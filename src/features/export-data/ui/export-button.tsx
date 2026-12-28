@@ -13,11 +13,12 @@ export function ExportButton() {
     try {
       const { count, csv } = await request<{ count: number; csv: string }>('/api/export');
       if (count > 0) await saveFile(`nuvora-${today()}.csv`, csv);
-      toast.success(
-        count === 0
-          ? 'Todavía no tienes movimientos para descargar.'
-          : `El archivo tiene ${count === 1 ? '1 movimiento' : `${count} movimientos`}.`,
-      );
+      if (count === 0) toast.info('Todavía no tienes movimientos para descargar');
+      else {
+        toast.success('Archivo listo', {
+          detail: count === 1 ? '1 movimiento' : `${count} movimientos`,
+        });
+      }
     } catch (reason) {
       toast.error((reason as Error).message);
     }

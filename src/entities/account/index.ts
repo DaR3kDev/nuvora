@@ -7,3 +7,4 @@ export {
   accountTypeLabels,
   accountTypes,
 } from './model/account';
+export { AccountSymbol } from './ui/account-symbol';

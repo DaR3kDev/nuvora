@@ -1,8 +1,6 @@
-import { View } from 'react-native';
-
 import { toggleFavoritePocket, type WidgetSettings } from '~/entities/home-widgets';
 import { usePockets } from '~/entities/pocket';
-import { LoadStatus, Section, SwitchRow, Text } from '~/shared/ui';
+import { Card, LoadStatus, Section, SwitchRow, Text } from '~/shared/ui';
 
 export function FavoritePockets({ settings }: { settings: WidgetSettings }) {
   const pockets = usePockets();
@@ -15,7 +13,7 @@ export function FavoritePockets({ settings }: { settings: WidgetSettings }) {
       {available.length === 0 ? (
         <Text color="textSecondary">Cuando crees una cajita, podrás elegirla aquí.</Text>
       ) : (
-        <View>
+        <Card>
           {available.map(({ id, name }) => (
             <SwitchRow
               key={id}
@@ -24,7 +22,7 @@ export function FavoritePockets({ settings }: { settings: WidgetSettings }) {
               onChange={() => toggleFavoritePocket(settings.userId, id)}
             />
           ))}
-        </View>
+        </Card>
       )}
     </Section>
   );

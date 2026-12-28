@@ -4,6 +4,7 @@ import IconChartBar from '@tabler/icons-react-native/IconChartBar';
 import IconChartPie from '@tabler/icons-react-native/IconChartPie';
 import IconChevronRight from '@tabler/icons-react-native/IconChevronRight';
 import IconDownload from '@tabler/icons-react-native/IconDownload';
+import IconHelpCircle from '@tabler/icons-react-native/IconHelpCircle';
 import IconKey from '@tabler/icons-react-native/IconKey';
 import IconLock from '@tabler/icons-react-native/IconLock';
 import IconPalette from '@tabler/icons-react-native/IconPalette';
@@ -63,9 +64,15 @@ export function ProfilePage() {
       <Section title="Tu Nuvora">
         <List>
           <Item
+            icon={IconHelpCircle}
+            title="Cómo funciona"
+            detail="Cuentas, cajitas y lo que queda libre"
+            onPress={() => navigation.navigate('Help')}
+          />
+          <Item
             icon={IconPalette}
             title="Personalizar"
-            detail="Tema, color y qué ver en Inicio"
+            detail="Tema, colores, Inicio y cajitas"
             onPress={() => navigation.navigate('Personalize')}
           />
           {canRemind && (
@@ -103,7 +110,7 @@ export function ProfilePage() {
           <Item
             icon={IconTags}
             title="Categorías"
-            detail="Cómo se agrupan tus ingresos y gastos"
+            detail="Grupos de ingresos y gastos"
             onPress={() => navigation.navigate('Categories')}
           />
           <Item

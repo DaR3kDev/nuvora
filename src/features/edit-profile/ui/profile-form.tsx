@@ -64,7 +64,12 @@ export function ProfileForm({ user, onDone }: Props) {
         autoComplete="name"
         maxLength={60}
       />
-      <FormActions form={form} onSave={updateProfile} onDone={onDone} />
+      <FormActions
+        form={form}
+        onSave={updateProfile}
+        savedMessage="Perfil actualizado"
+        onDone={onDone}
+      />
     </>
   );
 }

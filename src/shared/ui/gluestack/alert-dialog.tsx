@@ -19,7 +19,6 @@ const backdropStyle = tva({ base: 'absolute inset-0 bg-black/60' });
 const contentStyle = tva({
   base: 'w-full max-w-sm gap-4 rounded-2xl bg-popover p-6',
 });
-const footerStyle = tva({ base: 'flex-row flex-wrap justify-end gap-2' });
 
 type AlertDialogProps = ComponentProps<typeof UIAlertDialog> & { className?: string };
 
@@ -58,8 +57,4 @@ export function AlertDialogContent(props: ComponentProps<typeof UIAlertDialog.Co
       className={contentStyle({})}
     />
   );
-}
-
-export function AlertDialogFooter(props: ComponentProps<typeof UIAlertDialog.Footer>) {
-  return <UIAlertDialog.Footer {...props} className={footerStyle({})} />;
 }

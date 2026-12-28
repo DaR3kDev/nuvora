@@ -8,7 +8,7 @@ import {
   type PocketMovementType,
   pocketMovementSchema,
 } from '~/entities/pocket';
-import { formatMoney, useRecordId } from '~/shared/lib';
+import { formatMoney, useMoney, useRecordId } from '~/shared/lib';
 import { FormActions, FormChoices, FormMoneyField, FormTextField } from '~/shared/ui';
 
 type Props = {
@@ -27,10 +27,10 @@ const labels: Record<PocketMovementType, string> = {
   transfer: 'Trasladar',
 };
 
-const savedMessages: Record<PocketMovementType, string> = {
-  deposit: 'Se guardó el aporte.',
-  withdrawal: 'Se guardó el retiro.',
-  transfer: 'Se guardó el traslado.',
+const savedTitles: Record<PocketMovementType, string> = {
+  deposit: 'Aporte guardado',
+  withdrawal: 'Retiro guardado',
+  transfer: 'Traslado guardado',
 };
 
 type Values = { amount: number; note: string; toPocketId: string };
@@ -39,6 +39,7 @@ const resolver = zodResolver(pocketMovementSchema);
 
 export function MoveForm({ type, pocket, available, targets, onDone }: Props) {
   const id = useRecordId();
+  const money = useMoney();
   const form = useForm<Values, unknown, PocketMovementInput>({
     resolver: async (values, context, options) => {
       const input = {
@@ -86,7 +87,10 @@ export function MoveForm({ type, pocket, available, targets, onDone }: Props) {
       <FormActions
         form={form}
         saveLabel={labels[type]}
-        savedMessage={savedMessages[type]}
+        savedMessage={({ amount }) => ({
+          title: savedTitles[type],
+          detail: `${money(amount)} ${type === 'deposit' ? 'en' : 'de'} ${pocket.name}`,
+        })}
         onSave={(input) => movePocketMoney(id, input)}
         onDone={onDone}
       />

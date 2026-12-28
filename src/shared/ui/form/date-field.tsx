@@ -1,24 +1,27 @@
 import { useState } from 'react';
 import { type Control, type FieldPath, type FieldValues, useController } from 'react-hook-form';
-import { StyleSheet } from 'react-native';
+import { View } from 'react-native';
 
-import { today } from '../../lib/date';
-import { Glide } from '../motion';
+import { formatDayOfMonth, today } from '../../lib/date';
+import { Button } from '../button';
+import { Appear } from '../motion';
+import { Calendar } from './calendar';
 import { Choices } from './choices';
-import { Field, TextField } from './field';
+import { Field } from './field';
 
-type Props<T extends FieldValues> = {
+type Connection<T extends FieldValues> = {
   // biome-ignore lint/suspicious/noExplicitAny: the schema's output type does not matter here
   control: Control<T, any, any>;
   name: FieldPath<T>;
+};
+
+type Props<T extends FieldValues> = Connection<T> & {
   label?: string;
   /** The day offered next to today: yesterday for what happened, tomorrow for what will. */
   near?: 'yesterday' | 'tomorrow';
 };
 
-type Choice = 'today' | 'near' | 'other';
-
-/** Today or the day next to it with one touch. The date is only written for the rest. */
+/** Today or the day next to it with one touch. The rest are in a calendar. */
 export function FormDateField<T extends FieldValues>({
   control,
   name,
@@ -26,43 +29,80 @@ export function FormDateField<T extends FieldValues>({
   near = 'yesterday',
 }: Props<T>) {
   const { field, fieldState } = useController({ control, name });
-  const offset = near === 'yesterday' ? -1 : 1;
-  const [choice, setChoice] = useState<Choice>(() => {
-    if (field.value === today()) return 'today';
-    return field.value === today(offset) ? 'near' : 'other';
-  });
+  const [open, setOpen] = useState(false);
+  const now = today();
+  const nearDay = today(near === 'yesterday' ? -1 : 1);
+  const isOther = field.value !== now && field.value !== nearDay;
 
   return (
-    <Glide style={styles.date}>
-      <Field label={label}>
-        <Choices
-          label={label}
-          options={[
-            { value: 'today', label: 'Hoy' },
-            { value: 'near', label: near === 'yesterday' ? 'Ayer' : 'Mañana' },
-            { value: 'other', label: 'Otra fecha' },
-          ]}
-          value={choice}
-          onChange={(next) => {
-            setChoice(next);
-            if (next !== 'other') field.onChange(today(next === 'today' ? 0 : offset));
-          }}
-        />
-      </Field>
-      {choice === 'other' && (
-        <TextField
-          label="Escribe la fecha"
-          placeholder="AAAA-MM-DD"
-          keyboardType="numbers-and-punctuation"
-          maxLength={10}
-          value={field.value}
-          onChangeText={field.onChange}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
-        />
+    <Field label={label} error={fieldState.error?.message}>
+      <Choices
+        label={label}
+        options={[
+          { value: now, label: 'Hoy' },
+          { value: nearDay, label: near === 'yesterday' ? 'Ayer' : 'Mañana' },
+          { value: 'other', label: isOther ? formatDayOfMonth(field.value, now) : 'Otra fecha' },
+        ]}
+        value={open || isOther ? 'other' : field.value}
+        onChange={(next) => {
+          if (next === 'other') return setOpen(!open);
+          field.onChange(next);
+          setOpen(false);
+        }}
+      />
+      {open && (
+        <Appear>
+          <Calendar
+            value={field.value}
+            onChange={(day) => {
+              field.onChange(day);
+              setOpen(false);
+            }}
+          />
+        </Appear>
       )}
-    </Glide>
+    </Field>
   );
 }
 
-const styles = StyleSheet.create({ date: { gap: 12 } });
+/** A date that can be left out, saved as an empty text. */
+export function FormOptionalDateField<T extends FieldValues>({
+  control,
+  name,
+  label,
+}: Connection<T> & { label: string }) {
+  const { field, fieldState } = useController({ control, name });
+  const [open, setOpen] = useState(false);
+  return (
+    <Field label={label} error={fieldState.error?.message}>
+      <View className="flex-row flex-wrap gap-2">
+        <Button
+          label={field.value ? formatDayOfMonth(field.value, today()) : 'Elegir fecha'}
+          variant="secondary"
+          onPress={() => setOpen(!open)}
+        />
+        {field.value !== '' && (
+          <Button
+            label="Quitar"
+            variant="secondary"
+            onPress={() => {
+              field.onChange('');
+              setOpen(false);
+            }}
+          />
+        )}
+      </View>
+      {open && (
+        <Appear>
+          <Calendar
+            value={field.value}
+            onChange={(day) => {
+              field.onChange(day);
+              setOpen(false);
+            }}
+          />
+        </Appear>
+      )}
+    </Field>
+  );
+}

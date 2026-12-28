@@ -3,9 +3,21 @@ import { Pressable, View } from 'react-native';
 
 import { Text } from './text';
 
-/** Keeps rows together. They have no box or lines: their height is what sets them apart. */
+/** The surface that holds what belongs together. */
+export function Card({ children }: { children: ReactNode }) {
+  return <View className="rounded-2xl bg-popover p-4">{children}</View>;
+}
+
+/** Keeps rows together on one surface. There are no lines: their height is what sets them apart. */
 export function List({ children }: { children: ReactNode }) {
-  return <View className="-my-2">{children}</View>;
+  return <View className="overflow-hidden rounded-2xl bg-popover py-1">{children}</View>;
+}
+
+/** The place of the icon of a row, as wide in all of them. */
+export function RowIcon({ children }: { children: ReactNode }) {
+  return (
+    <View className="size-10 items-center justify-center rounded-xl bg-secondary">{children}</View>
+  );
 }
 
 type RowProps = {
@@ -23,7 +35,7 @@ export function ListRow({ title, detail, leading, trailing, footer, onPress }: R
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className={`-mx-3 min-h-14 justify-center gap-2 rounded-xl px-3 active:bg-secondary ${footer ? 'py-3' : 'py-2'}`}
+      className={`min-h-14 justify-center gap-2 px-4 active:bg-secondary ${footer ? 'py-3' : 'py-2'}`}
     >
       <View className="flex-row items-center gap-3">
         {leading}

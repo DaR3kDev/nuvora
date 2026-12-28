@@ -11,30 +11,30 @@
 @layer theme {
   :root {
     @variant light {
-      --color-background: #fafafb;
+      --color-background: #f5f4f7;
       --color-foreground: #1a1820;
       --color-popover: #ffffff;
       --color-primary: #6538cf;
-      --color-secondary: #f0eff3;
+      --color-secondary: #eae8ef;
       --color-selected: #ffffff;
       --color-muted-foreground: #66626f;
       --color-destructive: #bf3419;
       --color-destructive-soft: #f8eae7;
       --color-income: #17774a;
-      --color-border: #e4e2e9;
+      --color-border: #dedbe5;
     }
     @variant dark {
       --color-background: #121214;
       --color-foreground: #efeef2;
-      --color-popover: #1a1a1d;
+      --color-popover: #1c1c20;
       --color-primary: #b99fff;
-      --color-secondary: #232327;
-      --color-selected: #3a3a41;
+      --color-secondary: #2a2a2f;
+      --color-selected: #44444c;
       --color-muted-foreground: #a5a2ad;
       --color-destructive: #ff8f72;
       --color-destructive-soft: #35211e;
       --color-income: #6fd39b;
-      --color-border: #323238;
+      --color-border: #38383f;
     }
   }
 }

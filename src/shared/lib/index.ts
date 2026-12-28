@@ -2,6 +2,7 @@ export {
   currentMonth,
   formatDate,
   formatDay,
+  formatDayOfMonth,
   formatMoment,
   formatMonth,
   isDay,

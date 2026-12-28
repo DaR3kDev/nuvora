@@ -14,7 +14,7 @@ const inputStyle = tva({
   base: 'min-h-12 w-full flex-row items-center border data-[focus=true]:border-foreground data-[invalid=true]:border-destructive',
   variants: {
     variant: {
-      filled: 'rounded-xl border-secondary bg-secondary',
+      filled: 'rounded-xl border-popover bg-popover',
       /** Only a line below, for the one value a form is about. */
       underlined: 'border-x-0 border-t-0 border-border',
     },

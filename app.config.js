@@ -4,11 +4,16 @@ const { createHash } = require('node:crypto');
 const inlineScript = 'globalThis.__EXPO_ROUTER_HYDRATE__=true;';
 const hash = createHash('sha256').update(inlineScript).digest('base64');
 
+/** Where the errors of the web go. See `sentryDsn` in `app.json`. */
+const { sentryDsn } = require('./app.json').expo.extra;
+const reports = sentryDsn ? ` ${new URL(sentryDsn).origin}` : '';
+
 const contentPolicy = [
   "default-src 'self'",
   `script-src 'self' 'sha256-${hash}'`,
   // React Native writes the styles of each element in the page.
   "style-src 'self' 'unsafe-inline'",
+  `connect-src 'self'${reports}`,
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "object-src 'none'",

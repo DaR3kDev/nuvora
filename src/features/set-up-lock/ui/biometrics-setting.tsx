@@ -8,7 +8,7 @@ import {
   updateLock,
 } from '~/entities/app-lock';
 import { Spacing } from '~/shared/theme';
-import { SwitchRow, Text, toast } from '~/shared/ui';
+import { Card, SwitchRow, Text, toast } from '~/shared/ui';
 
 const hints: Record<BiometricSupport, string> = {
   ready: 'Tu teléfono la comprueba. Nuvora nunca la ve ni la guarda.',
@@ -37,19 +37,21 @@ export function BiometricsSetting({ enabled }: { enabled: boolean }) {
   }
 
   return (
-    <View style={styles.box}>
-      <SwitchRow
-        label="Huella o rostro"
-        value={enabled}
-        disabled={!enabled && support !== 'ready'}
-        onChange={change}
-      />
-      {support && (
-        <Text variant="small" color="textSecondary">
-          {hints[support]}
-        </Text>
-      )}
-    </View>
+    <Card>
+      <View style={styles.box}>
+        <SwitchRow
+          label="Huella o rostro"
+          value={enabled}
+          disabled={!enabled && support !== 'ready'}
+          onChange={change}
+        />
+        {support && (
+          <Text variant="small" color="textSecondary">
+            {hints[support]}
+          </Text>
+        )}
+      </View>
+    </Card>
   );
 }
 

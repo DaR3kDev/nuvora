@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import * as z from 'zod';
 
 import {
@@ -44,7 +44,8 @@ export function AccountForm({ account, onDone }: Props) {
       sign: (account?.initialBalance ?? 0) < 0 ? ('negative' as const) : ('positive' as const),
     },
   });
-  const { control } = form;
+  const { control, getValues, setValue } = form;
+  const sign = useWatch({ control, name: 'sign' });
 
   return (
     <>
@@ -56,18 +57,44 @@ export function AccountForm({ account, onDone }: Props) {
         maxLength={40}
         autoFocus={!account}
       />
-      <FormChoices control={control} name="type" label="Tipo" options={typeOptions} />
+      <FormChoices
+        control={control}
+        name="type"
+        label="Tipo"
+        options={typeOptions}
+        // A card usually starts with a debt, and the rest with money.
+        onChanged={() =>
+          !account && setValue('sign', getValues('type') === 'card' ? 'negative' : 'positive')
+        }
+      />
       <FormChoices
         control={control}
         name="sign"
-        label="Al empezar a usar Nuvora"
+        label={account ? 'Al empezar a usar Nuvora' : 'Hoy en esta cuenta'}
         options={signOptions}
       />
-      <FormMoneyField control={control} name="initialBalance" label="Saldo inicial" />
+      <FormMoneyField
+        control={control}
+        name="initialBalance"
+        label={
+          account ? 'Saldo inicial' : sign === 'negative' ? '¿Cuánto debes?' : '¿Cuánto tienes?'
+        }
+        hint={account ? undefined : 'Nuvora parte de este valor y lo cambia con cada movimiento'}
+      />
       <FormActions
         form={form}
         onSave={(input) => saveAccount(id, !account, input)}
-        onDelete={account && (() => deleteAccount(id))}
+        savedMessage={({ name }) => ({
+          title: account ? 'Cuenta actualizada' : 'Cuenta creada',
+          detail: name,
+        })}
+        deletion={
+          account && {
+            title: `¿Eliminar «${account.name}»?`,
+            deleted: 'Cuenta eliminada',
+            run: () => deleteAccount(id),
+          }
+        }
         onDone={onDone}
       />
     </>

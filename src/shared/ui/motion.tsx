@@ -127,6 +127,18 @@ export function FillTo({ percent, children }: FillProps) {
   return <Animated.View style={[styles.fill, style]}>{children}</Animated.View>;
 }
 
+/** Like `FillTo`, from the bottom of its container up. */
+export function RiseTo({ percent, children }: FillProps) {
+  const filled = useSharedValue(0);
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateY: `${100 - filled.get()}%` }],
+  }));
+  useEffect(() => {
+    filled.set(withTiming(Math.min(Math.max(percent, 0), 100), FILL));
+  }, [filled, percent]);
+  return <Animated.View style={[styles.fill, style]}>{children}</Animated.View>;
+}
+
 type SegmentProps = { index: number; count: number; children: ReactNode };
 
 /** Carries its child behind the chosen one of `count` options that share a line equally. */
