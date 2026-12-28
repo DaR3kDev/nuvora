@@ -1,6 +1,5 @@
-import { DrizzleQueryError } from 'drizzle-orm/errors';
-
 import { getAuth } from '../auth/auth';
+import { logFailure } from './log-failure';
 
 /** In characters. The largest request, a whole salary plan, takes far less. */
 const MAX_BODY = 64 * 1024;
@@ -54,9 +53,7 @@ export function route(
       if (error instanceof HttpError) {
         return Response.json({ error: error.message }, { status: error.status, headers });
       }
-      // The message of a failed query has its values: amounts and notes do not belong in a log.
-      if (error instanceof DrizzleQueryError) console.error(error.query, error.cause);
-      else console.error(error);
+      await logFailure(error);
       return Response.json({ error: 'No se pudo acceder a tus datos.' }, { status: 500, headers });
     }
   };

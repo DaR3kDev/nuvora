@@ -59,6 +59,7 @@ type FormChoicesProps<T extends FieldValues> = Connection<T> & {
   hint?: string;
   options: readonly { value: string; label: string; icon?: ReactNode }[];
   iconsOnly?: boolean;
+  grid?: boolean;
   /** Joined on one line and without a visible label: the options explain themselves. */
   segmented?: boolean;
   /** Runs after the new value is set. */

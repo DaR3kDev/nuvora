@@ -3,7 +3,7 @@ import { useForm, useWatch } from 'react-hook-form';
 
 import type { Account } from '~/entities/account';
 import { deleteTransfer, saveTransfer, type Transfer, transferSchema } from '~/entities/transfer';
-import { formatMoney, today, useRecordId } from '~/shared/lib';
+import { formatMoney, today, useMoney, useRecordId } from '~/shared/lib';
 import {
   Choices,
   FormActions,
@@ -39,6 +39,8 @@ export function TransferForm({
   onDone,
 }: Props) {
   const id = useRecordId(transfer?.id);
+  const money = useMoney();
+  const nameOf = (accountId: string) => accounts.find((one) => one.id === accountId)?.name ?? '';
   const form = useForm({
     resolver: zodResolver(transferSchema),
     defaultValues: {
@@ -108,7 +110,18 @@ export function TransferForm({
         form={form}
         saveLabel={transfer ? 'Guardar' : 'Transferir'}
         onSave={(input) => saveTransfer(id, !transfer, input)}
-        onDelete={transfer && (() => deleteTransfer(id))}
+        savedMessage={(input) => ({
+          title: 'Transferencia guardada',
+          detail: `${money(input.amount)} de ${nameOf(input.fromAccountId)} a ${nameOf(input.toAccountId)}`,
+        })}
+        deletion={
+          transfer && {
+            title: '¿Eliminar esta transferencia?',
+            detail: 'El saldo de las dos cuentas se corrige solo',
+            deleted: 'Transferencia eliminada',
+            run: () => deleteTransfer(id),
+          }
+        }
         onDone={onDone}
       />
     </>

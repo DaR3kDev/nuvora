@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
 import { Spacing, useTheme } from '../theme';
@@ -42,7 +43,7 @@ export function StaleNotice({ queries }: { queries: Query[] }) {
   const fetching = failed.some(({ isFetching }) => isFetching);
   return (
     <Appear>
-      <View className="flex-row flex-wrap items-center gap-3 rounded-2xl bg-secondary p-4">
+      <View className="flex-row flex-wrap items-center gap-3 rounded-2xl bg-popover p-4">
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.staleText}>
           No se pudo actualizar. Estos datos pueden estar desactualizados.
         </Text>
@@ -59,11 +60,24 @@ export function StaleNotice({ queries }: { queries: Query[] }) {
   );
 }
 
-export function EmptyState({ title, detail }: { title: string; detail: string }) {
+type EmptyProps = {
+  title: string;
+  detail: string;
+  /** What will be here. */
+  picture?: ReactNode;
+  /** The way to stop being empty. */
+  action?: { label: string; onPress: () => void };
+};
+
+export function EmptyState({ title, detail, picture, action }: EmptyProps) {
   return (
-    <View className="gap-1 py-4">
-      <Text variant="heading">{title}</Text>
-      <Text color="textSecondary">{detail}</Text>
+    <View className="gap-5 py-4">
+      {picture}
+      <View className="gap-1">
+        <Text variant="heading">{title}</Text>
+        <Text color="textSecondary">{detail}</Text>
+      </View>
+      {action && <Button {...action} />}
     </View>
   );
 }

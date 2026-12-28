@@ -24,14 +24,14 @@ import { useCategories } from '~/entities/category';
 import { useScheduledContributions } from '~/entities/pocket';
 import { usePreparedMonths } from '~/features/select-month';
 import { type TabParams, useAppNavigation } from '~/shared/navigation';
-import { Spacing, TabBar, useTheme } from '~/shared/theme';
-import { Icon, type IconComponent, Pop, usePressScale } from '~/shared/ui';
+import { useTheme } from '~/shared/theme';
+import { Icon, type IconComponent, Pop, Text, usePressScale } from '~/shared/ui';
 
-const MAX_WIDTH = 420;
-const PADDING = Spacing.two;
-const MARK = 44;
+const HEIGHT = 64;
+/** On a wide window the sections stay near each other. */
+const MAX_WIDTH = 480;
+const MARK = 56;
 
-/** The bar shows just the icons. The labels are only read by screen readers. */
 const tabs: Record<keyof TabParams, { label: string; icon: IconComponent; active: IconComponent }> =
   {
     Dashboard: { label: 'Inicio', icon: IconHome, active: IconHomeFilled },
@@ -41,15 +41,15 @@ const tabs: Record<keyof TabParams, { label: string; icon: IconComponent; active
   };
 
 /**
- * A capsule that floats over the content, with the four sections and, between them, the most
+ * At the end of the screen, below the content, with the four sections and, between them, the most
  * frequent task: writing down a movement.
  */
 export function AppTabBar({ state, navigation, position }: MaterialTopTabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const width = Math.min(window.width - Spacing.three * 2, MAX_WIDTH);
-  const slot = (width - PADDING * 2 - StyleSheet.hairlineWidth * 2) / (state.routes.length + 1);
+  const width = Math.min(window.width, MAX_WIDTH);
+  const slot = width / (state.routes.length + 1);
   useScheduledContributions();
   // Every movement needs them: kept at hand, its form opens without waiting.
   useAccounts();
@@ -58,60 +58,59 @@ export function AppTabBar({ state, navigation, position }: MaterialTopTabBarProp
   usePreparedTabs(navigation);
   return (
     <View
-      accessibilityRole="tablist"
       style={[
         styles.bar,
         {
-          width,
-          left: (window.width - width) / 2,
-          bottom: TabBar.bottom(insets.bottom),
-          backgroundColor: theme.floating,
+          paddingBottom: insets.bottom,
+          backgroundColor: theme.surface,
           borderColor: theme.border,
         },
       ]}
     >
-      <Mark position={position} count={state.routes.length} slot={slot} />
-      {state.routes.map((route, index) => {
-        const { label, icon, active } = tabs[route.name as keyof TabParams];
-        const isFocused = index === state.index;
-        const press = () => {
-          // Pressing the open tab goes back to the top: its screen listens to this event.
-          const event = navigation.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-          });
-          if (!isFocused && !event.defaultPrevented) navigation.navigate(route.name);
-        };
-        return (
-          <Fragment key={route.key}>
-            {index === state.routes.length / 2 && <AddButton />}
-            <TabButton
-              label={label}
-              icon={isFocused ? active : icon}
-              isFocused={isFocused}
-              onPress={press}
-            />
-          </Fragment>
-        );
-      })}
+      <View accessibilityRole="tablist" style={[styles.tabs, { width }]}>
+        <Mark position={position} count={state.routes.length} slot={slot} />
+        {state.routes.map((route, index) => {
+          const { label, icon, active } = tabs[route.name as keyof TabParams];
+          const isFocused = index === state.index;
+          const press = () => {
+            // Pressing the open tab goes back to the top: its screen listens to this event.
+            const event = navigation.emit({
+              type: 'tabPress',
+              target: route.key,
+              canPreventDefault: true,
+            });
+            if (!isFocused && !event.defaultPrevented) navigation.navigate(route.name);
+          };
+          return (
+            <Fragment key={route.key}>
+              {index === state.routes.length / 2 && <AddButton />}
+              <TabButton
+                label={label}
+                icon={isFocused ? active : icon}
+                isFocused={isFocused}
+                onPress={press}
+              />
+            </Fragment>
+          );
+        })}
+      </View>
     </View>
   );
 }
 
-/** Draws the other tabs once the first one has been on screen for a moment, one at a time. */
+/** Draws the other tabs once the one that opened has been on screen for a moment, one at a time. */
 function usePreparedTabs(navigation: MaterialTopTabBarProps['navigation']) {
   useEffect(() => {
-    const timers = (['Transactions', 'Pockets', 'Accounts'] satisfies (keyof TabParams)[]).map(
-      (name, index) => setTimeout(() => navigation.preload(name), 1500 + index * 400),
-    );
+    const timers = (
+      ['Dashboard', 'Transactions', 'Pockets', 'Accounts'] satisfies (keyof TabParams)[]
+    ).map((name, index) => setTimeout(() => navigation.preload(name), 1500 + index * 400));
     return () => timers.forEach(clearTimeout);
   }, [navigation]);
 }
 
 type MarkProps = Pick<MaterialTopTabBarProps, 'position'> & { count: number; slot: number };
 
-/** The circle behind the open section. It follows the finger while the screen is swiped. */
+/** The mark behind the icon of the open section. It follows the finger while the screen is swiped. */
 function Mark({ position, count, slot }: MarkProps) {
   const theme = useTheme();
   const places = Array.from({ length: count }, (_, index) => index);
@@ -119,12 +118,12 @@ function Mark({ position, count, slot }: MarkProps) {
     inputRange: places,
     // The add button takes the place in the middle.
     outputRange: places.map(
-      (index) => PADDING + (index < count / 2 ? index : index + 1) * slot + (slot - MARK) / 2,
+      (index) => (index < count / 2 ? index : index + 1) * slot + (slot - MARK) / 2,
     ),
   });
   return (
     <RNAnimated.View
-      style={[styles.mark, { backgroundColor: theme.border, transform: [{ translateX }] }]}
+      style={[styles.mark, { backgroundColor: theme.raised, transform: [{ translateX }] }]}
     />
   );
 }
@@ -148,10 +147,19 @@ function TabButton({ label, icon, isFocused, onPress }: TabButtonProps) {
       {...handlers}
       style={styles.tab}
     >
-      <Animated.View style={style}>
-        <Pop active={isFocused}>
+      <Animated.View style={[styles.item, style]}>
+        <Pop active={isFocused} style={styles.icon}>
           <Icon icon={icon} size={24} color={isFocused ? 'text' : 'textSecondary'} />
         </Pop>
+        <Text
+          color={isFocused ? 'text' : 'textSecondary'}
+          numberOfLines={1}
+          // The five places share the width of the phone, whatever the size of its text.
+          maxFontSizeMultiplier={1.1}
+          className="text-xs leading-4"
+        >
+          {label}
+        </Text>
       </Animated.View>
     </Pressable>
   );
@@ -177,18 +185,12 @@ function AddButton() {
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    position: 'absolute',
-    flexDirection: 'row',
-    height: TabBar.height,
-    paddingHorizontal: PADDING,
-    alignItems: 'center',
-    borderRadius: TabBar.height / 2,
-    borderWidth: StyleSheet.hairlineWidth,
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)',
-  },
-  mark: { position: 'absolute', left: 0, width: MARK, height: MARK, borderRadius: MARK / 2 },
-  tab: { flex: 1, height: TabBar.height, alignItems: 'center', justifyContent: 'center' },
+  bar: { alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth },
+  tabs: { flexDirection: 'row', height: HEIGHT },
+  mark: { position: 'absolute', left: 0, top: 6, width: MARK, height: 32, borderRadius: 16 },
+  tab: { flex: 1, height: HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  item: { height: HEIGHT, alignItems: 'center', paddingTop: 6, gap: 2 },
+  icon: { height: 32, justifyContent: 'center' },
   add: {
     width: 48,
     height: 48,

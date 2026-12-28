@@ -9,7 +9,8 @@ import {
   type Transaction,
   transactionSchema,
 } from '~/entities/transaction';
-import { today, useRecordId } from '~/shared/lib';
+import { today, useMoney, useRecordId } from '~/shared/lib';
+import { setPreferences, usePreferences } from '~/shared/preferences';
 import {
   Choices,
   FormActions,
@@ -39,6 +40,13 @@ const typeOptions = [
 ] as const;
 const transferOption = { value: 'transfer', label: 'Transferir' } as const;
 
+/** The only one, or the one of the last movement: most people pay from the same place. */
+function usualAccount(accounts: Account[]) {
+  if (accounts.length === 1) return accounts[0].id;
+  const { lastAccountId } = usePreferences.getState();
+  return accounts.some(({ id }) => id === lastAccountId) ? lastAccountId : '';
+}
+
 export function TransactionForm({
   transaction,
   initialType = 'expense',
@@ -49,12 +57,18 @@ export function TransactionForm({
   onDone,
 }: Props) {
   const id = useRecordId(transaction?.id);
+  const money = useMoney();
+  /** "$ 45.000 en Mercado" */
+  const describe = (movement: { amount: number; categoryId: string }) => {
+    const category = categories.find((one) => one.id === movement.categoryId);
+    return category ? `${money(movement.amount)} en ${category.name}` : money(movement.amount);
+  };
   const form = useForm({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
       type: transaction?.type ?? initialType,
       amount: transaction?.amount ?? initialAmount,
-      accountId: transaction?.accountId ?? (accounts.length === 1 ? accounts[0].id : ''),
+      accountId: transaction?.accountId ?? usualAccount(accounts),
       categoryId: transaction?.categoryId ?? '',
       date: transaction?.date ?? today(),
       note: transaction?.note ?? '',
@@ -91,6 +105,7 @@ export function TransactionForm({
         control={control}
         name="categoryId"
         label="Categoría"
+        grid
         options={categories
           .filter((category) => category.type === type)
           .map(({ id: value, name, icon }) => ({
@@ -124,8 +139,23 @@ export function TransactionForm({
       />
       <FormActions
         form={form}
-        onSave={(input) => saveTransaction(id, !transaction, input)}
-        onDelete={transaction && (() => deleteTransaction(id))}
+        onSave={async (input) => {
+          await saveTransaction(id, !transaction, input);
+          if (!transaction) setPreferences({ lastAccountId: input.accountId });
+        }}
+        savedMessage={(input) => ({
+          title: input.type === 'income' ? 'Ingreso guardado' : 'Gasto guardado',
+          detail: describe(input),
+        })}
+        deletion={
+          transaction && {
+            title:
+              transaction.type === 'income' ? '¿Eliminar este ingreso?' : '¿Eliminar este gasto?',
+            detail: `${describe(transaction)}. El saldo de la cuenta se corrige solo.`,
+            deleted: transaction.type === 'income' ? 'Ingreso eliminado' : 'Gasto eliminado',
+            run: () => deleteTransaction(id),
+          }
+        }
         onDone={onDone}
       />
     </>

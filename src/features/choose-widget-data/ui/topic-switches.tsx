@@ -6,7 +6,7 @@ import {
   type WidgetTopic,
   widgetTopics,
 } from '~/entities/home-widgets';
-import { SwitchRow } from '~/shared/ui';
+import { Card, SwitchRow } from '~/shared/ui';
 
 const topics: Record<WidgetTopic, { label: string; detail: string }> = {
   balance: { label: 'Saldo', detail: 'Lo disponible y lo que hay en cada cajita.' },
@@ -21,15 +21,17 @@ const topics: Record<WidgetTopic, { label: string; detail: string }> = {
 
 export function TopicSwitches({ settings }: { settings: WidgetSettings }) {
   return (
-    <View className="gap-4">
-      {widgetTopics.map((topic) => (
-        <SwitchRow
-          key={topic}
-          {...topics[topic]}
-          value={settings.shown.includes(topic)}
-          onChange={() => toggleTopic(settings.userId, topic)}
-        />
-      ))}
-    </View>
+    <Card>
+      <View className="gap-4">
+        {widgetTopics.map((topic) => (
+          <SwitchRow
+            key={topic}
+            {...topics[topic]}
+            value={settings.shown.includes(topic)}
+            onChange={() => toggleTopic(settings.userId, topic)}
+          />
+        ))}
+      </View>
+    </Card>
   );
 }

@@ -3,7 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useSession } from '~/entities/session';
@@ -36,8 +36,11 @@ export function App() {
     queryClient.clear();
     deleteExport();
   }, [signedOut]);
-  // Until the saved session is read, neither the app nor the sign-in screen is the right one.
-  if (isPending) return null;
+  // Until the saved session is read, neither the app nor the sign-in screen is the right one. Only
+  // the first time: reading it again would erase what the screen of a signed out user is showing.
+  const [opened, setOpened] = useState(false);
+  if (!isPending && !opened) setOpened(true);
+  if (!opened) return null;
   const navigationTheme = {
     ...base,
     colors: {

@@ -1,29 +1,52 @@
 import IconAlertCircle from '@tabler/icons-react-native/IconAlertCircle';
 import IconCircleCheck from '@tabler/icons-react-native/IconCircleCheck';
+import IconInfoCircle from '@tabler/icons-react-native/IconInfoCircle';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 
-import { Spacing } from '../theme';
-import { Icon } from './icon';
-import { Appear } from './motion';
+import { Spacing, useInkColors } from '../theme';
+import type { IconComponent } from './icon';
+import { SwipeAway } from './motion';
 import { Text } from './text';
 import { ToastLayer } from './toast-layer';
 
-type Kind = 'success' | 'error';
-type Notice = { id: number; kind: Kind; message: string };
+type Kind = 'success' | 'error' | 'info';
+type Options = {
+  /** Which one, or how much: "$ 45.000 en Mercado". */
+  detail?: string;
+  /** To take back what was just done. */
+  action?: { label: string; onPress: () => void };
+};
+type Notice = Options & { id: number; kind: Kind; title: string };
 
-/** An error takes longer to read, and says what to do. */
-const DURATION: Record<Kind, number> = { success: 3000, error: 7000 };
+const SHORT = 3000;
+/** For what has more to read, or something to press. */
+const LONG = 7000;
+
+const icons: Record<Kind, IconComponent> = {
+  success: IconCircleCheck,
+  error: IconAlertCircle,
+  info: IconInfoCircle,
+};
 
 const useNotice = create<{ notice: Notice | null }>(() => ({ notice: null }));
 
 let count = 0;
 
-function show(kind: Kind, message: string) {
+function show(kind: Kind, title: string, options?: Options) {
   count += 1;
-  useNotice.setState({ notice: { id: count, kind, message } });
+  useNotice.setState({ notice: { id: count, kind, title, ...options } });
+}
+
+/** Errors come as sentences: what happened and then, after a colon or a period, why or what to do. */
+function showError(message: string) {
+  const text = message.replace(/\.$/, '');
+  const end = text.search(/[.:] /);
+  if (end === -1) return show('error', text);
+  const rest = text.slice(end + 2);
+  show('error', text.slice(0, end), { detail: rest.charAt(0).toUpperCase() + rest.slice(1) });
 }
 
 /**
@@ -31,8 +54,9 @@ function show(kind: Kind, message: string) {
  * mistake in a field is not one of them: it stays next to its field until it is corrected.
  */
 export const toast = {
-  success: (message: string) => show('success', message),
-  error: (message: string) => show('error', message),
+  success: (title: string, options?: Options) => show('success', title, options),
+  info: (title: string, options?: Options) => show('info', title, options),
+  error: showError,
   clear: () => useNotice.setState({ notice: null }),
 };
 
@@ -42,34 +66,67 @@ export function Toaster() {
   return notice && <Toast key={notice.id} {...notice} />;
 }
 
-function Toast({ kind, message }: Notice) {
+/** Ink, the opposite of the screen, so it is never mistaken for one more card. */
+function Toast({ kind, title, detail, action }: Notice) {
   const insets = useSafeAreaInsets();
-  useEffect(() => {
-    const timer = setTimeout(toast.clear, DURATION[kind]);
-    return () => clearTimeout(timer);
-  }, [kind]);
+  const ink = useInkColors();
+  const StatusIcon = icons[kind];
   const failed = kind === 'error';
+  const duration = failed || action ? LONG : SHORT;
+  useEffect(() => {
+    const timer = setTimeout(toast.clear, duration);
+    return () => clearTimeout(timer);
+  }, [duration]);
   return (
     <ToastLayer>
       {/* At the top, where the keyboard does not cover it. */}
       <View pointerEvents="box-none" style={[styles.place, { top: insets.top + Spacing.two }]}>
-        <Appear style={styles.box}>
-          <Pressable
+        <SwipeAway onDismiss={toast.clear} style={styles.box}>
+          <View
             accessibilityRole="alert"
             accessibilityLiveRegion={failed ? 'assertive' : 'polite'}
-            accessibilityHint="Toca para cerrar"
-            onPress={toast.clear}
-            className="flex-row items-center gap-3 rounded-2xl border border-border bg-popover p-4"
+            className="flex-row items-center overflow-hidden rounded-2xl bg-foreground"
             style={styles.shadow}
           >
-            <Icon
-              icon={failed ? IconAlertCircle : IconCircleCheck}
-              size={22}
-              color={failed ? 'expense' : 'income'}
-            />
-            <Text className="flex-1">{message}</Text>
-          </Pressable>
-        </Appear>
+            <Pressable
+              accessibilityHint="Toca para cerrar"
+              onPress={toast.clear}
+              className="min-h-12 shrink flex-row items-center gap-3 px-4 py-3"
+            >
+              <View className="shrink-0">
+                <StatusIcon
+                  size={22}
+                  strokeWidth={1.6}
+                  color={failed ? ink.expense : kind === 'success' ? ink.income : ink.text}
+                />
+              </View>
+              <View className="shrink">
+                <Text variant="strong" color="onInk">
+                  {title}
+                </Text>
+                {detail && (
+                  <Text variant="small" color="onInk" style={styles.detail}>
+                    {detail}
+                  </Text>
+                )}
+              </View>
+            </Pressable>
+            {action && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  toast.clear();
+                  action.onPress();
+                }}
+                className="min-h-12 justify-center self-stretch pr-5 pl-2 active:opacity-70"
+              >
+                <Text variant="strong" color="onInk" className="underline">
+                  {action.label}
+                </Text>
+              </Pressable>
+            )}
+          </View>
+        </SwipeAway>
       </View>
     </ToastLayer>
   );
@@ -77,6 +134,8 @@ function Toast({ kind, message }: Notice) {
 
 const styles = StyleSheet.create({
   place: { position: 'absolute', left: 0, right: 0, paddingHorizontal: 20, alignItems: 'center' },
-  box: { width: '100%', maxWidth: 420 },
+  // As wide as what it says.
+  box: { maxWidth: 420 },
   shadow: { boxShadow: '0 8px 24px rgba(0, 0, 0, 0.16)' },
+  detail: { opacity: 0.75 },
 });

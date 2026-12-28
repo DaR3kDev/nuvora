@@ -1,3 +1,4 @@
+import { CategorySymbol } from '~/entities/category';
 import { frequencyLabels, type Recurring, useRecurringList } from '~/entities/recurring';
 import { formatDate, useMoney } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
@@ -9,6 +10,7 @@ import {
   ListRow,
   Loaded,
   LoadStatus,
+  RowIcon,
   Section,
   StaleNotice,
   Text,
@@ -60,24 +62,31 @@ function Items({ items }: { items: Recurring[] }) {
   const money = useMoney();
   return (
     <List>
-      {items.map(({ id, type, note, categoryName, amount, frequency, date, active }) => (
-        <ListRow
-          key={id}
-          title={note || categoryName}
-          detail={
-            active
-              ? `Próximo: ${formatDate(date).replace(/ de \d+$/, '')}, ${frequencyLabels[frequency].toLowerCase()}`
-              : frequencyLabels[frequency]
-          }
-          trailing={
-            <Text variant="amount" color={type === 'income' ? 'income' : 'text'}>
-              {type === 'income' && '+ '}
-              {money(amount)}
-            </Text>
-          }
-          onPress={() => navigation.navigate('Recurring', { id })}
-        />
-      ))}
+      {items.map(
+        ({ id, type, note, categoryName, categoryIcon, amount, frequency, date, active }) => (
+          <ListRow
+            key={id}
+            leading={
+              <RowIcon>
+                <CategorySymbol icon={categoryIcon} color="textSecondary" />
+              </RowIcon>
+            }
+            title={note || categoryName}
+            detail={
+              active
+                ? `Próximo: ${formatDate(date).replace(/ de \d+$/, '')}, ${frequencyLabels[frequency].toLowerCase()}`
+                : frequencyLabels[frequency]
+            }
+            trailing={
+              <Text variant="amount" color={type === 'income' ? 'income' : 'text'}>
+                {type === 'income' && '+ '}
+                {money(amount)}
+              </Text>
+            }
+            onPress={() => navigation.navigate('Recurring', { id })}
+          />
+        ),
+      )}
     </List>
   );
 }

@@ -2,6 +2,8 @@ import { Text as NativeText, type TextProps as NativeTextProps } from 'react-nat
 
 const variants = {
   display: 'text-[44px] leading-[52px] font-medium tabular-nums',
+  /** A `display` that shares its line with something else. */
+  figure: 'text-[34px] leading-10 font-medium tabular-nums',
   title: 'text-[26px] leading-8 font-medium',
   heading: 'text-lg leading-6 font-medium',
   body: 'text-base leading-6',
@@ -15,6 +17,8 @@ const colors = {
   textSecondary: 'text-muted-foreground',
   income: 'text-income',
   expense: 'text-destructive',
+  /** Over ink, which is the color of the text. */
+  onInk: 'text-background',
 };
 
 export type TextProps = NativeTextProps & {

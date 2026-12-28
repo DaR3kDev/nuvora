@@ -29,6 +29,7 @@ export type RootParams = {
   PocketMove: { id: string; type?: string };
   Salary: undefined;
   SalaryEditor: undefined;
+  Help: undefined;
   Profile: undefined;
   ProfileEditor: undefined;
   Password: undefined;

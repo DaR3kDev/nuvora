@@ -1,14 +1,18 @@
-import { type ReactNode, useEffect, useState } from 'react';
-import { StyleSheet, type ViewProps } from 'react-native';
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
+import { PanResponder, StyleSheet, type ViewProps } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
   FadeInDown,
   FadeInLeft,
   FadeInRight,
+  FadeOut,
+  FadeOutUp,
+  Keyframe,
   LayoutAnimationConfig,
   LinearTransition,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withDelay,
   withSequence,
@@ -20,13 +24,15 @@ import Animated, {
 // reduced motion. What is there when a screen opens does not move: the screen already does.
 
 /** Starts fast and settles gently. A curve, because browsers only understand those. */
-const easing = Easing.bezier(0.33, 1, 0.68, 1);
+const easing = Easing.bezier(0.22, 1, 0.36, 1);
 /** Answers to a touch. */
 const QUICK = { duration: 120, easing };
 /** Something that appears or changes place. */
-const ENTER = { duration: 200, easing };
+const ENTER = { duration: 280, easing };
+/** Something that leaves: nobody waits for it. */
+const LEAVE = { duration: 160, easing };
 /** A bar that fills. */
-const FILL = { duration: 450, easing };
+const FILL = { duration: 650, easing };
 
 // In a browser an offset of our own leaves the element out of the flow of the page once it ends, over
 // what comes next. There it only fades.
@@ -38,12 +44,19 @@ const enter = (animation: typeof FadeInDown | typeof FadeInLeft, offset: object)
 const rise = enter(FadeInDown, { transform: [{ translateY: 8 }] });
 const fromRight = enter(FadeInRight, { transform: [{ translateX: 16 }] });
 const fromLeft = enter(FadeInLeft, { transform: [{ translateX: -16 }] });
+const drop = enter(FadeInDown, { transform: [{ translateY: -24 }] });
+const fadeOut = FadeOut.duration(LEAVE.duration).easing(easing);
+const liftOut = (process.env.EXPO_OS === 'web' ? FadeOut : FadeOutUp)
+  .duration(LEAVE.duration)
+  .easing(easing);
 const glide = LinearTransition.duration(ENTER.duration).easing(easing);
+
+type AppearProps = ViewProps & Pick<ComponentProps<typeof Animated.View>, 'exiting'>;
 
 /**
  * Fades in while it rises a little, everything inside at once. With another `key`, it does it again.
  */
-export function Appear({ children, ...props }: ViewProps) {
+export function Appear({ children, ...props }: AppearProps) {
   return (
     <Animated.View entering={rise} {...props}>
       <LayoutAnimationConfig skipEntering>{children}</LayoutAnimationConfig>
@@ -54,6 +67,81 @@ export function Appear({ children, ...props }: ViewProps) {
 /** One of a column that changes: it appears, and moves to its new place when others do. */
 export function Glide(props: ViewProps) {
   return <Animated.View entering={rise} layout={glide} {...props} />;
+}
+
+/** What opens below its title, and fades away when it closes. */
+export function Unfold(props: ViewProps) {
+  return <Appear exiting={fadeOut} {...props} />;
+}
+
+/** For a dialog, which the library that draws it takes in and out. */
+export const dialogMotion = {
+  backdrop: { entering: FadeIn.duration(ENTER.duration).easing(easing), exiting: fadeOut },
+  content: {
+    entering: new Keyframe({
+      from: { opacity: 0, transform: [{ scale: 0.94 }] },
+      to: { opacity: 1, transform: [{ scale: 1 }], easing },
+    }).duration(ENTER.duration),
+    exiting: fadeOut,
+  },
+};
+
+type SwipeAwayProps = ViewProps & { onDismiss: () => void };
+
+/** Comes down from the top edge and follows the finger, which can push it back out. */
+export function SwipeAway({ onDismiss, children, ...props }: SwipeAwayProps) {
+  const offset = useSharedValue(0);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: offset.get() }] }));
+  // A tap is left to what is inside.
+  const [swipe] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, { dy }) => Math.abs(dy) > 6,
+      // Downwards there is nowhere to go: it resists.
+      onPanResponderMove: (_, { dy }) => offset.set(dy < 0 ? dy : dy / 6),
+      onPanResponderRelease: (_, { dy, vy }) => {
+        if (dy < -24 || vy < -0.5) onDismiss();
+        else offset.set(withTiming(0, ENTER));
+      },
+      onPanResponderTerminate: () => offset.set(withTiming(0, ENTER)),
+    }),
+  );
+  return (
+    <Animated.View entering={drop} exiting={liftOut} {...props}>
+      <Animated.View style={style} {...swipe.panHandlers}>
+        {children}
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+/** Turns its child half way round while `active`. */
+export function HalfTurn({ active, children }: { active: boolean; children: ReactNode }) {
+  const angle = useSharedValue(active ? 180 : 0);
+  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.get()}deg` }] }));
+  useEffect(() => {
+    angle.set(withTiming(active ? 180 : 0, ENTER));
+  }, [active, angle]);
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
+/** Goes to a new `value` through the ones in between. */
+export function useCounted(value: number) {
+  const reduced = useReducedMotion();
+  const [shown, setShown] = useState(value);
+  const last = useRef(value);
+  useEffect(() => {
+    const start = last.current;
+    if (start === value) return;
+    const began = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const time = reduced ? 1 : Math.min(Math.max((now - began) / FILL.duration, 0), 1);
+      last.current = Math.round(start + (value - start) * (1 - (1 - time) ** 3));
+      setShown(last.current);
+      if (time < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [value, reduced]);
+  return shown;
 }
 
 type SettlingProps = ViewProps & { pending: boolean };
@@ -88,16 +176,18 @@ export function usePressScale() {
   return { style, handlers };
 }
 
+type PopProps = ViewProps & { active: boolean /** The size it starts from. */; from?: number };
+
 /** Grows from a smaller size each time `active` turns on. */
-export function Pop({ active, style, ...props }: ViewProps & { active: boolean }) {
+export function Pop({ active, from = 0.8, style, ...props }: PopProps) {
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   const [wasActive, setWasActive] = useState(active);
   useEffect(() => {
     if (active === wasActive) return;
     setWasActive(active);
-    if (active) scale.set(withSequence(withTiming(0.8, { duration: 0 }), withTiming(1, ENTER)));
-  }, [active, wasActive, scale]);
+    if (active) scale.set(withSequence(withTiming(from, { duration: 0 }), withTiming(1, ENTER)));
+  }, [active, wasActive, from, scale]);
   return <Animated.View style={[style, animated]} {...props} />;
 }
 
@@ -120,6 +210,18 @@ export function FillTo({ percent, children }: FillProps) {
   const filled = useSharedValue(0);
   const style = useAnimatedStyle(() => ({
     transform: [{ translateX: `${filled.get() - 100}%` }],
+  }));
+  useEffect(() => {
+    filled.set(withTiming(Math.min(Math.max(percent, 0), 100), FILL));
+  }, [filled, percent]);
+  return <Animated.View style={[styles.fill, style]}>{children}</Animated.View>;
+}
+
+/** Like `FillTo`, from the bottom of its container up. */
+export function RiseTo({ percent, children }: FillProps) {
+  const filled = useSharedValue(0);
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateY: `${100 - filled.get()}%` }],
   }));
   useEffect(() => {
     filled.set(withTiming(Math.min(Math.max(percent, 0), 100), FILL));

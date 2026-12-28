@@ -1,64 +1,93 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Avatar, useSession } from '~/entities/session';
-import { useSummary } from '~/entities/summary';
 import {
   AccentSetting,
   AmountsSetting,
+  BlackSetting,
+  canChooseStart,
   HomeSectionsSetting,
+  HomeTitleSetting,
   ModeSetting,
+  ResetButton,
+  StartTabSetting,
 } from '~/features/personalize';
-import { currentMonth, useMoney } from '~/shared/lib';
-import { Appear, FormScreen, ProgressBar, Section, Text } from '~/shared/ui';
+import { usePreferences } from '~/shared/preferences';
+import { Appear, Card, Choices, FormScreen, Glide, Section, Text } from '~/shared/ui';
 
+import { PocketsPanel } from './pockets-panel';
+import { Preview } from './preview';
+
+const panels = [
+  { value: 'colors', label: 'Colores' },
+  { value: 'home', label: 'Inicio' },
+  { value: 'pockets', label: 'Cajitas' },
+] as const;
+
+/** In parts, so that what is chosen and what it changes fit on the screen together. */
 export function PersonalizePage() {
+  const [panel, setPanel] = useState<(typeof panels)[number]['value']>('colors');
   return (
     <FormScreen>
-      <Preview />
-      <Section title="Tema">
-        <ModeSetting />
-      </Section>
-      <Section title="Color">
-        <AccentSetting />
-      </Section>
-      <Section title="Privacidad">
-        <AmountsSetting />
-      </Section>
-      <Section title="Qué ver en Inicio">
-        <HomeSectionsSetting />
-      </Section>
-      <Text variant="small" color="textSecondary">
-        Estos cambios se guardan solo en este dispositivo.
-      </Text>
+      <Choices label="Qué cambiar" options={panels} value={panel} onChange={setPanel} segmented />
+      {panel !== 'pockets' && <Preview />}
+      <Appear key={panel} style={{ gap: 28 }}>
+        {panel === 'colors' && <ColorsPanel />}
+        {panel === 'home' && <HomePanel />}
+        {panel === 'pockets' && <PocketsPanel />}
+      </Appear>
+      <View className="gap-3">
+        <ResetButton />
+        <Text variant="small" color="textSecondary" className="text-center">
+          Se guarda al momento, solo en este dispositivo
+        </Text>
+      </View>
     </FormScreen>
   );
 }
 
-/** The user's own balance, with the colors and the privacy being chosen. */
-function Preview() {
-  const { user } = useSession();
-  const { data } = useSummary(currentMonth());
-  const money = useMoney();
-  if (!user || !data) return null;
-  const available = data.balance - data.reserved;
-  const free = data.balance > 0 ? Math.max(0, (available / data.balance) * 100) : 0;
-  const text = money(available);
+function ColorsPanel() {
+  const mode = usePreferences((preferences) => preferences.mode);
   return (
-    <View className="gap-4 rounded-2xl bg-popover p-5">
-      <View className="flex-row items-center gap-4">
-        <Avatar name={user.name} image={user.image} size={44} />
-        <View className="flex-1">
-          <Text variant="small" color="textSecondary">
-            Libre para gastar
-          </Text>
-          <Appear key={text}>
-            <Text variant="title" adjustsFontSizeToFit numberOfLines={1} className="tabular-nums">
-              {text}
-            </Text>
-          </Appear>
-        </View>
-      </View>
-      <ProgressBar percent={free} label="Libre del total de tus cuentas" />
-    </View>
+    <>
+      <Section title="Color">
+        <Card>
+          <AccentSetting />
+        </Card>
+      </Section>
+      <Section title="Tema">
+        <ModeSetting />
+        {mode !== 'light' && (
+          <Glide>
+            <Card>
+              <BlackSetting />
+            </Card>
+          </Glide>
+        )}
+      </Section>
+    </>
+  );
+}
+
+function HomePanel() {
+  return (
+    <>
+      <HomeTitleSetting />
+      <Section title="Qué muestra">
+        <Card>
+          <HomeSectionsSetting />
+        </Card>
+      </Section>
+      {canChooseStart && (
+        <Section title="Al abrir Nuvora">
+          <StartTabSetting />
+        </Section>
+      )}
+      <Section title="Privacidad">
+        <Card>
+          <AmountsSetting />
+        </Card>
+      </Section>
+    </>
   );
 }

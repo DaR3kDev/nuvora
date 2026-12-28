@@ -1,8 +1,20 @@
+import IconSearch from '@tabler/icons-react-native/IconSearch';
+import IconX from '@tabler/icons-react-native/IconX';
 import { useEffect, useState } from 'react';
 
 import { type TransactionSearch, useTransactionSearch } from '~/entities/transaction';
 import { useMoney } from '~/shared/lib';
-import { EmptyState, FormScreen, Loaded, LoadStatus, Settling, Text, TextField } from '~/shared/ui';
+import {
+  EmptyState,
+  FormScreen,
+  Icon,
+  IconButton,
+  Loaded,
+  LoadStatus,
+  Settling,
+  Text,
+  TextField,
+} from '~/shared/ui';
 import { TransactionList } from '~/widgets/transaction-list';
 
 /** Long enough not to ask for every letter. */
@@ -21,8 +33,21 @@ export function SearchPage() {
     <FormScreen>
       <TextField
         label="Buscar"
-        placeholder="Ej. mercado, taxi, 25.000"
-        hint="Por nota, categoría, cuenta o valor, en todos los meses."
+        labelHidden
+        placeholder="Mercado, taxi, 25.000"
+        hint={text ? undefined : 'Por nota, categoría, cuenta o valor, en todos los meses'}
+        leading={<Icon icon={IconSearch} size={20} color="textSecondary" />}
+        trailing={
+          text !== '' && (
+            <IconButton
+              label="Borrar"
+              icon={IconX}
+              size={20}
+              color="textSecondary"
+              onPress={() => setText('')}
+            />
+          )
+        }
         value={text}
         onChangeText={setText}
         maxLength={60}

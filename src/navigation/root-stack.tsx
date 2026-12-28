@@ -4,6 +4,7 @@ import { useSession } from '~/entities/session';
 import { AccountEditorPage } from '~/pages/accounts';
 import { CategoriesPage, CategoryEditorPage } from '~/pages/categories';
 import { ComparePage } from '~/pages/compare';
+import { HelpPage } from '~/pages/help';
 import { PersonalizePage } from '~/pages/personalize';
 import { PocketEditorPage, PocketMovePage, PocketPage } from '~/pages/pockets';
 import {
@@ -83,6 +84,11 @@ export function RootStack() {
             name="Profile"
             getComponent={() => ProfilePage}
             options={{ title: 'Perfil' }}
+          />
+          <Stack.Screen
+            name="Help"
+            getComponent={() => HelpPage}
+            options={{ title: 'Cómo funciona' }}
           />
           <Stack.Screen
             name="Personalize"

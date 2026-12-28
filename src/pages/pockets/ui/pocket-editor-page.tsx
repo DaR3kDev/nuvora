@@ -40,7 +40,14 @@ export function PocketEditorPage({ route, navigation }: ScreenProps<'PocketEdito
     }
     return (
       <Loaded>
-        <PocketForm pocket={pocket.data} accounts={options} onDone={navigation.goBack} />
+        <PocketForm
+          pocket={pocket.data}
+          accounts={options}
+          // A new one is empty: the next thing to do is to put money in it.
+          onDone={(saved) =>
+            id ? navigation.goBack() : navigation.replace('Pocket', { id: saved })
+          }
+        />
       </Loaded>
     );
   }

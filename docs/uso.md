@@ -2,6 +2,13 @@
 
 [← Volver al README](../README.md)
 
+## Primeros pasos
+
+Con una cuenta nueva, Inicio muestra tres pasos: crear una cuenta, registrar un movimiento y crear una cajita.
+Cada uno se marca solo al hacerlo, y la guía se va al terminar o al tocar «Ocultar».
+
+«Cómo funciona», en Perfil, explica qué es lo libre para gastar y para qué sirve cada parte.
+
 ## Transferencias
 
 Pasan dinero de una cuenta a otra, como un retiro del cajero. No cuentan como gasto ni como ingreso, y no
@@ -17,6 +24,23 @@ se pone al día después.
 
 Apartan dinero dentro de una cuenta, sin sacarlo de ella. Cada una puede tener una meta, un aporte cada mes y
 un porcentaje de cada ingreso.
+
+Cada una se dibuja como una caja que se llena hacia su meta y se cierra al cumplirla. Si no tiene meta, solo
+muestra que guarda algo.
+
+Su color y su icono se eligen en «Aspecto», dentro de cada una, o en Personalizar › Cajitas.
+
+## Personalizar
+
+Está en Perfil › Personalizar, en tres partes:
+
+- **Colores:** el color, el tema claro u oscuro y el negro puro.
+- **Inicio:** el título, qué secciones muestra y en qué orden, la pantalla con la que abre la app en el teléfono
+  y si los valores se ocultan.
+- **Cajitas:** el color y el icono de cada una.
+
+Una vista previa del Inicio cambia al momento. Todo se guarda solo en ese dispositivo. «Restablecer el aspecto» lo
+deja como al principio, menos los valores ocultos, y el aviso permite deshacerlo.
 
 ## Reparto del salario
 

@@ -1,16 +1,26 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm, useFormState } from 'react-hook-form';
 
 import type { Account } from '~/entities/account';
 import { type Pocket, type PocketInput, pocketSchema, savePocket } from '~/entities/pocket';
 import { formatPercent, parsePercent, useRecordId } from '~/shared/lib';
-import { FormActions, FormChoices, FormMoneyField, FormTextField, Text } from '~/shared/ui';
+import {
+  Disclosure,
+  FormActions,
+  FormChoices,
+  FormMoneyField,
+  FormOptionalDateField,
+  FormTextField,
+  Text,
+} from '~/shared/ui';
 
 type Props = {
   pocket?: Pocket;
   /** Accounts that can hold pockets. */
   accounts: Account[];
-  onDone: () => void;
+  /** With the id, to go on to the new one. */
+  onDone: (id: string) => void;
 };
 
 type Values = {
@@ -54,6 +64,23 @@ export function PocketForm({ pocket, accounts, onDone }: Props) {
     },
   });
   const { control } = form;
+  const { errors } = useFormState({ control });
+  // Open when there is something to see: what was already chosen, or a mistake to correct.
+  const [more, setMore] = useState(
+    Boolean(
+      pocket &&
+        (pocket.deadline || pocket.description || pocket.autoAmount || pocket.incomePercent > 0),
+    ),
+  );
+  const open =
+    more ||
+    Boolean(
+      errors.deadline ||
+        errors.description ||
+        errors.autoAmount ||
+        errors.autoDay ||
+        errors.incomePercent,
+    );
 
   return (
     <>
@@ -65,54 +92,68 @@ export function PocketForm({ pocket, accounts, onDone }: Props) {
         maxLength={40}
         autoFocus={!pocket}
       />
-      <FormTextField
-        control={control}
-        name="description"
-        label="Descripción (opcional)"
-        placeholder="Para qué estás ahorrando"
-        maxLength={200}
-      />
       {!pocket && (
         <FormChoices
           control={control}
           name="accountId"
-          label="Cuenta donde está el dinero"
+          label="¿En qué cuenta está el dinero?"
           hint="El dinero sigue en la cuenta, apartado. Luego no se puede cambiar."
           options={accounts.map(({ id: value, name }) => ({ value, label: name }))}
         />
       )}
-      <FormMoneyField control={control} name="goalAmount" label="Meta (opcional)" />
-      <FormTextField
+      <FormMoneyField
         control={control}
-        name="deadline"
-        label="Fecha límite (opcional)"
-        placeholder="AAAA-MM-DD"
-        keyboardType="numbers-and-punctuation"
-        maxLength={10}
+        name="goalAmount"
+        label="Meta (opcional)"
+        hint="Cuánto quieres reunir"
       />
-      <Text variant="heading" accessibilityRole="header">
-        Aportes automáticos
-      </Text>
-      <FormTextField
-        control={control}
-        name="incomePercent"
-        label="Porcentaje de cada ingreso"
-        hint="De cada ingreso que registres en la cuenta, esta parte pasa a la cajita."
-        placeholder="Ej. 12,5"
-        keyboardType="decimal-pad"
-        maxLength={5}
+      <Disclosure
+        title="Más opciones"
+        detail="Fecha límite, descripción y aportes automáticos"
+        open={open}
+        onToggle={() => setMore(!open)}
+      >
+        <FormOptionalDateField control={control} name="deadline" label="Fecha límite (opcional)" />
+        <FormTextField
+          control={control}
+          name="description"
+          label="Descripción (opcional)"
+          placeholder="Para qué estás ahorrando"
+          maxLength={200}
+        />
+        <Text variant="heading" accessibilityRole="header">
+          Aportes automáticos
+        </Text>
+        <FormTextField
+          control={control}
+          name="incomePercent"
+          label="Porcentaje de cada ingreso"
+          hint="De cada ingreso que registres en la cuenta, esta parte pasa a la cajita."
+          placeholder="Ej. 12,5"
+          keyboardType="decimal-pad"
+          maxLength={5}
+        />
+        <FormMoneyField control={control} name="autoAmount" label="Aporte fijo cada mes" />
+        <FormTextField
+          control={control}
+          name="autoDay"
+          label="Día del aporte"
+          hint="Entre 1 y 28. Se hace al abrir Nuvora ese día o después, si la cuenta tiene saldo."
+          placeholder="Ej. 15"
+          keyboardType="number-pad"
+          maxLength={2}
+        />
+      </Disclosure>
+      <FormActions
+        form={form}
+        onSave={(input) => savePocket(id, !pocket, input)}
+        savedMessage={
+          pocket
+            ? 'Cajita actualizada'
+            : { title: 'Cajita creada', detail: 'Ya puedes hacer tu primer aporte' }
+        }
+        onDone={() => onDone(id)}
       />
-      <FormMoneyField control={control} name="autoAmount" label="Aporte fijo cada mes" />
-      <FormTextField
-        control={control}
-        name="autoDay"
-        label="Día del aporte"
-        hint="Entre 1 y 28. Se hace al abrir Nuvora ese día o después, si la cuenta tiene saldo."
-        placeholder="Ej. 15"
-        keyboardType="number-pad"
-        maxLength={2}
-      />
-      <FormActions form={form} onSave={(input) => savePocket(id, !pocket, input)} onDone={onDone} />
     </>
   );
 }

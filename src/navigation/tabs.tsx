@@ -5,6 +5,7 @@ import { DashboardPage } from '~/pages/dashboard';
 import { PocketsPage } from '~/pages/pockets';
 import { TransactionsPage } from '~/pages/transactions';
 import type { TabParams } from '~/shared/navigation';
+import { usePreferences } from '~/shared/preferences';
 import { AppTabBar } from '~/widgets/app-tabs';
 
 const Tab = createMaterialTopTabNavigator<TabParams>();
@@ -15,6 +16,8 @@ export function Tabs() {
     <Tab.Navigator
       tabBar={(props) => <AppTabBar {...props} />}
       tabBarPosition="bottom"
+      // Only read when the app opens. A link to another section still goes to it.
+      initialRouteName={usePreferences.getState().startTab}
       screenOptions={{ lazy: true }}
     >
       <Tab.Screen name="Dashboard" component={DashboardPage} options={{ title: 'Nuvora' }} />

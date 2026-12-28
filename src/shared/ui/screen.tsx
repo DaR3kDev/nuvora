@@ -1,5 +1,6 @@
 import { useHeaderHeight } from '@react-navigation/elements';
 import { useScrollToTop } from '@react-navigation/native';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   type ComponentRef,
   createContext,
@@ -7,15 +8,27 @@ import {
   type ReactNode,
   useContext,
   useRef,
+  useState,
 } from 'react';
-import { FlatList, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MaxContentWidth, Spacing, TabBar, useTheme } from '../theme';
+import { MaxContentWidth, Spacing, useTheme } from '../theme';
+import { type MainAction, MainActionBar, MainActionSlot } from './main-action';
 import { Appear } from './motion';
 import { Text } from './text';
 
-const TAB_GAP = 40;
+const TAB_GAP = 32;
+/** The title belongs to what comes right after it. */
+const HEADER_GAP = 20;
 const FORM_GAP = 28;
 
 /** Space between the parts of the screen around. */
@@ -34,7 +47,9 @@ type BodyProps = { gap: number; children: ReactNode };
 function Body({ gap, children }: BodyProps) {
   return (
     <Gap value={gap}>
-      <LayoutAnimationConfig skipEntering>{children}</LayoutAnimationConfig>
+      <LayoutAnimationConfig skipEntering skipExiting>
+        {children}
+      </LayoutAnimationConfig>
     </Gap>
   );
 }
@@ -58,19 +73,40 @@ function TabHeader({ title, leading, action }: Omit<TabProps, 'children'>) {
   );
 }
 
-/** The insets of a tab. The top one stays out of the scroll: content never goes under the clock. */
-function useTabStyles() {
+/** Pulling down asks again for everything on screen. A failure is told by `StaleNotice`. */
+function useRefresh() {
+  const theme = useTheme();
+  const client = useQueryClient();
+  const [refreshing, setRefreshing] = useState(false);
+  // A browser has its own way to load a page again.
+  if (Platform.OS === 'web') return undefined;
+  const refresh = async () => {
+    setRefreshing(true);
+    await client.refetchQueries({ type: 'active' });
+    setRefreshing(false);
+  };
+  return (
+    <RefreshControl
+      refreshing={refreshing}
+      onRefresh={refresh}
+      tintColor={theme.textSecondary}
+      colors={[theme.accent]}
+      progressBackgroundColor={theme.surface}
+    />
+  );
+}
+
+/** The top inset stays out of the scroll: content never goes under the clock. */
+function useTabStyle() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  return {
-    screen: [styles.fill, { backgroundColor: theme.background, paddingTop: insets.top }],
-    bottom: { paddingBottom: TabBar.bottom(insets.bottom) + TabBar.height + Spacing.four },
-  };
+  return [styles.fill, { backgroundColor: theme.background, paddingTop: insets.top }];
 }
 
 /** Scrollable tab screen with a title and an optional action next to it. */
 export function TabScreen({ children, ...header }: TabProps) {
-  const { screen, bottom } = useTabStyles();
+  const screen = useTabStyle();
+  const refreshControl = useRefresh();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // Pressing the tab that is already open goes back to the top.
   useScrollToTop(scroll);
@@ -78,8 +114,9 @@ export function TabScreen({ children, ...header }: TabProps) {
     <View style={screen}>
       <ScrollView
         ref={scroll}
+        refreshControl={refreshControl}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={[styles.content, styles.tabContent, bottom]}
+        contentContainerStyle={[styles.content, styles.tabContent, styles.end]}
       >
         <TabHeader {...header} />
         <Body gap={TAB_GAP}>{children}</Body>
@@ -97,17 +134,19 @@ export function TabListScreen<T extends { key: string }>({
   children,
   ...header
 }: TabListProps<T>) {
-  const { screen, bottom } = useTabStyles();
+  const screen = useTabStyle();
+  const refreshControl = useRefresh();
   const scroll = useRef<FlatList<T>>(null);
   useScrollToTop(scroll);
   return (
     <View style={screen}>
       <FlatList
         ref={scroll}
+        refreshControl={refreshControl}
         data={items}
         renderItem={({ item }) => renderItem(item)}
         ListHeaderComponent={
-          <View style={[styles.tabContent, styles.listHeader]}>
+          <View style={styles.tabContent}>
             <TabHeader {...header} />
             <Body gap={TAB_GAP}>{children}</Body>
           </View>
@@ -115,17 +154,18 @@ export function TabListScreen<T extends { key: string }>({
         initialNumToRender={6}
         windowSize={7}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={[styles.content, styles.list, bottom]}
+        contentContainerStyle={[styles.content, styles.list, styles.end]}
       />
     </View>
   );
 }
 
-/** Scrollable body for a form shown under a navigation header. */
+/** Scrollable body for a form shown under a navigation header, with its main action below. */
 export function FormScreen({ children }: { children: ReactNode }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
+  const [action, setAction] = useState<MainAction | null>(null);
   return (
     <KeyboardAvoidingView
       style={[styles.fill, { backgroundColor: theme.background }]}
@@ -138,11 +178,14 @@ export function FormScreen({ children }: { children: ReactNode }) {
         contentContainerStyle={[
           styles.content,
           styles.formContent,
-          { paddingBottom: insets.bottom + Spacing.four },
+          { paddingBottom: (action ? 0 : insets.bottom) + Spacing.four },
         ]}
       >
-        <Body gap={FORM_GAP}>{children}</Body>
+        <MainActionSlot value={setAction}>
+          <Body gap={FORM_GAP}>{children}</Body>
+        </MainActionSlot>
       </ScrollView>
+      {action && <MainActionBar {...action} />}
     </KeyboardAvoidingView>
   );
 }
@@ -156,10 +199,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: Spacing.three,
   },
-  tabContent: { gap: TAB_GAP },
+  tabContent: { gap: HEADER_GAP },
+  end: { paddingBottom: Spacing.five },
   list: { gap: Spacing.four },
-  // Together with the gap of the list, as far as the sections of the other tabs.
-  listHeader: { marginBottom: Spacing.three },
   formContent: { gap: FORM_GAP },
   // As tall as a button, so the title sits at the same height on every tab.
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },

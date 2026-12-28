@@ -144,7 +144,7 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
           const open = openId === id || Boolean(formState.errors.parts?.[index]);
           return (
             <Glide key={key}>
-              <View className="gap-4 border-b border-border py-4">
+              <View className="gap-4">
                 <List>
                   <ListRow
                     title={part.name.trim() || 'Parte nueva'}
@@ -199,7 +199,17 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
       <FormActions
         form={form}
         onSave={saveSalaryPlan}
-        onDelete={plan ? deleteSalaryPlan : undefined}
+        savedMessage="Reparto guardado"
+        deletion={
+          plan
+            ? {
+                title: '¿Eliminar el reparto?',
+                detail: 'Se borran sus partes. Tus movimientos y cajitas se quedan igual.',
+                deleted: 'Reparto eliminado',
+                run: deleteSalaryPlan,
+              }
+            : undefined
+        }
         onDone={onDone}
       />
     </>

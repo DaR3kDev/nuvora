@@ -51,7 +51,13 @@ export function SignUpForm() {
         returnKeyType="go"
         onSubmitEditing={save}
       />
-      <FormActions form={form} saveLabel="Crear cuenta" onSave={onSave} savedMessage={null} />
+      <FormActions
+        inline
+        form={form}
+        saveLabel="Crear cuenta"
+        onSave={onSave}
+        savedMessage={null}
+      />
     </>
   );
 }

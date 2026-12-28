@@ -34,6 +34,7 @@ export const linking: LinkingOptions<RootParams> = {
       PocketMove: 'pocket/move/:id',
       Salary: 'salary',
       SalaryEditor: 'salary/edit',
+      Help: 'help',
       Profile: 'profile',
       ProfileEditor: 'profile/edit',
       Password: 'profile/password',

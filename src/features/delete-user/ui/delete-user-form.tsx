@@ -13,7 +13,7 @@ export function DeleteUserForm() {
   const { isSubmitting } = useFormState({ control: form.control });
   const save = useSave({
     form,
-    savedMessage: 'Eliminamos tu cuenta y todo lo que registraste.',
+    savedMessage: { title: 'Cuenta eliminada', detail: 'También todo lo que registraste' },
     onSave: async (input: DeleteUserInput) => {
       await deleteUser(input);
       await removeLock();
@@ -30,6 +30,7 @@ export function DeleteUserForm() {
       />
       <DeleteButton
         label={isSubmitting ? 'Un momento…' : 'Eliminar mi cuenta'}
+        title="¿Eliminar tu cuenta de Nuvora?"
         detail="Se borrará todo lo que has registrado. No podrás recuperarlo después."
         disabled={isSubmitting}
         onDelete={save}

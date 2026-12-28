@@ -7,6 +7,7 @@ import {
   ListRow,
   Loaded,
   LoadStatus,
+  RowIcon,
   Section,
   StaleNotice,
   Text,
@@ -52,7 +53,11 @@ function CategoryList({ title, categories }: { title: string; categories: Catego
             <ListRow
               key={id}
               title={name}
-              leading={<CategorySymbol icon={icon} color="textSecondary" />}
+              leading={
+                <RowIcon>
+                  <CategorySymbol icon={icon} color="textSecondary" />
+                </RowIcon>
+              }
               onPress={() => navigation.navigate('Category', { id })}
             />
           ))}

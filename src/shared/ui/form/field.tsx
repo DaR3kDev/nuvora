@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { StyleSheet, type TextInput } from 'react-native';
+import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { useTheme } from '../../theme';
 import { Input, InputField } from '../gluestack/input';
@@ -35,19 +35,39 @@ type TextFieldProps = Omit<ComponentProps<typeof TextInput>, 'style'> & {
   hint?: string;
   /** For the one value a form is about. */
   large?: boolean;
+  /** Read only by screen readers, when the place already says what it is. */
+  labelHidden?: boolean;
+  /** Inside the box, before the text. */
+  leading?: ReactNode;
   /** Inside the box, after the text. */
   trailing?: ReactNode;
 };
 
-export function TextField({ label, error, hint, large, trailing, ...props }: TextFieldProps) {
+export function TextField({
+  label,
+  error,
+  hint,
+  large,
+  labelHidden,
+  leading,
+  trailing,
+  ...props
+}: TextFieldProps) {
   const theme = useTheme();
   return (
-    <Field label={label} error={error} hint={hint}>
+    <Field label={labelHidden ? undefined : label} error={error} hint={hint}>
       <Input variant={large ? 'underlined' : 'filled'} isInvalid={error !== undefined}>
+        {leading && <View className="pl-4">{leading}</View>}
         <InputField
           aria-label={label}
           placeholderTextColor={theme.textSecondary}
-          className={large ? 'min-h-16 px-0 text-[40px] font-medium tabular-nums' : undefined}
+          className={
+            large
+              ? 'min-h-16 px-0 text-[40px] font-medium tabular-nums'
+              : leading
+                ? 'pl-3'
+                : undefined
+          }
           {...props}
         />
         {trailing}

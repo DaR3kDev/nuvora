@@ -77,7 +77,17 @@ export function CategoryForm({ category, onDone }: Props) {
       <FormActions
         form={form}
         onSave={(input) => saveCategory(id, !category, input)}
-        onDelete={category && (() => deleteCategory(id))}
+        savedMessage={({ name }) => ({
+          title: category ? 'Categoría actualizada' : 'Categoría creada',
+          detail: name,
+        })}
+        deletion={
+          category && {
+            title: `¿Eliminar «${category.name}»?`,
+            deleted: 'Categoría eliminada',
+            run: () => deleteCategory(id),
+          }
+        }
         onDone={onDone}
       />
     </>

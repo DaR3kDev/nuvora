@@ -2,6 +2,38 @@
 
 Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale de aquí.
 
+## 1.4.0
+
+- Al empezar, Inicio te guía en tres pasos: crear una cuenta, registrar un movimiento y apartar dinero en una
+  cajita.
+- «Cómo funciona», en Perfil, explica Nuvora con un ejemplo y dice para qué sirve cada parte.
+- Crear una cuenta o una cajita pide menos: lo que pocos usan está en «Más opciones».
+- Al crear una cajita se abre, lista para el primer aporte.
+- Al registrar un movimiento ya viene elegida la cuenta que usaste la última vez.
+- Inicio, Movimientos, Cuentas y Perfil agrupan su contenido en tarjetas, y cada movimiento muestra el icono
+  de su categoría.
+- La barra de abajo dice el nombre de cada sección.
+- El botón Guardar está siempre a la vista en los formularios, y dice qué falta.
+- Las fechas se eligen en un calendario, sin escribirlas.
+- Desliza hacia abajo en Inicio, Movimientos, Cajitas o Cuentas para actualizar.
+- Los avisos dicen qué pasó y con cuánto, como «Gasto guardado, $ 45.000 en Mercado». Se quitan con un toque o
+  deslizándolos hacia arriba.
+- Antes de eliminar, Nuvora dice qué vas a borrar y qué se queda igual.
+- Todo se mueve más suave: el saldo cuenta hasta su nuevo valor, y los avisos, las preguntas y lo que se despliega
+  entran y salen poco a poco. Si tu teléfono reduce el movimiento, Nuvora también.
+- Personalizar se divide en Colores, Inicio y Cajitas, con una vista previa de tu Inicio que cambia al momento.
+  «Restablecer el aspecto» lo deja como al principio, y se puede deshacer.
+- Personalizar tiene mucho más: ocho colores, negro puro, el título de Inicio, el orden de sus secciones y la
+  pantalla con la que abre la app.
+- Cada cajita puede tener su propio color e icono.
+- Las cajitas se ven como cajas que se llenan hacia su meta. Al cumplirla, se cierra la tapa.
+- Cada cajita se ve igual en Inicio, en Cajitas y al abrirla.
+- Cajitas y Cuentas muestran el total arriba.
+- Al registrar un movimiento, las categorías están en columnas y se encuentran más rápido.
+- Los días se leen completos: «Viernes 25 de diciembre».
+- Cuando Nuvora falla, nos avisa sola para poder corregirlo. El aviso lleva el error y el modelo del teléfono,
+  nunca tu nombre, tu correo ni tus movimientos.
+
 ## 1.3.2
 
 - Adivinar una contraseña es más difícil: hay un límite de intentos que se cumple siempre.
