@@ -9,9 +9,10 @@ import { quickActionsLayout } from '../ui/quick-actions-layout';
 /** The names match the ones in app.json. */
 export const installedWidgets = {
   balance: createWidget('NuvoraBalance', contentLayout, signedOut('balance')),
-  salary: createWidget('NuvoraSalary', contentLayout, signedOut('salary')),
+  payments: createWidget('NuvoraPayments', contentLayout, signedOut('payments')),
   expenses: createWidget('NuvoraExpenses', contentLayout, signedOut('expenses')),
+  salary: createWidget('NuvoraSalary', contentLayout, signedOut('salary')),
   goals: createWidget('NuvoraGoals', contentLayout, signedOut('goals')),
   favorites: createWidget('NuvoraFavorites', contentLayout, signedOut('favorites')),
-  actions: createWidget('NuvoraActions', quickActionsLayout),
+  actions: createWidget('NuvoraActions', quickActionsLayout, {}),
 };

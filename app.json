@@ -58,14 +58,28 @@
           "widgets": [
             {
               "name": "NuvoraBalance",
-              "displayName": "Saldo disponible",
-              "description": "Lo disponible y lo que hay en cada cajita.",
+              "displayName": "Libre para gastar",
+              "description": "Lo libre para gastar y lo que hay en cada cajita.",
               "ios": null,
               "android": {
                 "minWidth": 180,
                 "minHeight": 110,
                 "targetCellWidth": 3,
                 "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/home-screen/api/installed-widgets.ts"
+              }
+            },
+            {
+              "name": "NuvoraPayments",
+              "displayName": "Próximos pagos",
+              "description": "Lo que se repite, tus deudas y tus tarjetas, por fecha.",
+              "ios": null,
+              "android": {
+                "minWidth": 180,
+                "minHeight": 180,
+                "targetCellWidth": 3,
+                "targetCellHeight": 3,
                 "resizeMode": "both",
                 "initialLayout": "./src/widgets/home-screen/api/installed-widgets.ts"
               }
@@ -87,7 +101,7 @@
             {
               "name": "NuvoraExpenses",
               "displayName": "Gastos del mes",
-              "description": "El total del mes y las categorías con más gasto.",
+              "description": "El total del mes y cuánto te queda en cada categoría.",
               "ios": null,
               "android": {
                 "minWidth": 180,
@@ -144,7 +158,6 @@
         }
       ],
       "expo-sharing",
-      ["@sentry/react-native", { "disableAutoUpload": true }],
       [
         "expo-notifications",
         {
@@ -157,7 +170,6 @@
       "reactCompiler": true
     },
     "extra": {
-      "sentryDsn": "",
       "eas": {
         "projectId": "37f42776-a28e-4050-9768-a05a7312c48c"
       }

@@ -2,6 +2,14 @@
 
 Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale de aquí.
 
+## Próxima versión
+
+- Los widgets de Android son más fáciles de leer: cada valor a la derecha de su nombre, letra más clara y el color que
+  elegiste en Personalizar.
+- El widget de lo libre para gastar muestra qué parte de tu dinero es, y tiene un botón para anotar un gasto.
+- El de gastos dice cuánto te queda en las categorías con presupuesto.
+- Nuevo widget de próximos pagos: lo que se repite, tus deudas y tus tarjetas, por fecha.
+
 ## 2.0.0
 
 - Crea tu usuario solo con un nombre y una contraseña, sin correo. Si ya tenías cuenta, entras con tu correo como

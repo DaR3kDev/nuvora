@@ -1,7 +1,14 @@
 import * as z from 'zod';
 
 /** What each home screen widget may show. */
-export const widgetTopics = ['balance', 'salary', 'expenses', 'goals', 'favorites'] as const;
+export const widgetTopics = [
+  'balance',
+  'payments',
+  'expenses',
+  'salary',
+  'goals',
+  'favorites',
+] as const;
 export type WidgetTopic = (typeof widgetTopics)[number];
 
 export const widgetSettingsSchema = z.object({
