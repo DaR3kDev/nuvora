@@ -10,6 +10,8 @@ clases de Kotlin y dibuja con Jetpack Glance. El diseño está en `src/widgets/h
 - Solo reciben los textos que muestran. Se vacían al cerrar sesión y no entran en las copias de
   seguridad del teléfono.
 - No se ofrecen para la pantalla bloqueada (`plugins/with-widgets-off-lock-screen.ts`).
+- Si los valores están ocultos en la app, los widgets tampoco los reciben. Las fechas, los porcentajes y las barras
+  se siguen viendo.
 - Se actualizan al usar la app, no en segundo plano. Cada uno dice de cuándo son sus datos.
 - Son siempre oscuros, porque Android no los vuelve a dibujar al cambiar de modo. El único color es el que el usuario
   elige en Personalizar.

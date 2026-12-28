@@ -72,6 +72,8 @@ function fit(lines: Line[], url: string): Line[] {
   return [...shown, { ...rest, percent: null, url }];
 }
 
+// `money` writes the amounts, so the widgets hide them when the app does.
+
 const updated = (time: number) => `Al ${formatMoment(time)}`;
 
 /** What is free, how much of the total it is, and then what each pocket holds. */
@@ -79,18 +81,19 @@ export function balanceContent(
   { balance, reserved }: Summary,
   pockets: Pocket[],
   time: number,
+  money = formatMoney,
 ): WidgetContent {
   const free = balance - reserved;
   return {
     title: titles.balance,
-    amount: formatMoney(free),
+    amount: money(free),
     note: updated(time),
     // Without pockets all of it is free, and there is nothing to compare.
     share:
       balance > 0 && reserved > 0
         ? {
             percent: Math.max(0, (free / balance) * 100),
-            text: `De ${formatMoney(balance)} en tus cuentas`,
+            text: `De ${money(balance)} en tus cuentas`,
           }
         : null,
     lines: fit(
@@ -99,7 +102,7 @@ export function balanceContent(
         .sort((a, b) => b.balance - a.balance)
         .map((pocket) => ({
           name: pocket.name,
-          detail: formatMoney(pocket.balance),
+          detail: money(pocket.balance),
           percent: null,
           url: pocketUrl(pocket),
         })),
@@ -120,12 +123,13 @@ export function paymentsContent(
   { recurring, debts, accounts }: Dues,
   today: string,
   time: number,
+  money = formatMoney,
 ): WidgetContent {
   const repeated = recurring
     .filter(({ type, active }) => type === 'expense' && active)
     .map(({ note, categoryName, amount, date }) => ({
       name: note || categoryName,
-      detail: formatMoney(amount),
+      detail: money(amount),
       day: date,
       url: 'nuvora://recurring',
     }));
@@ -133,7 +137,7 @@ export function paymentsContent(
     const left = leftOf(debt);
     if (debt.kind !== 'owe' || debt.dueDate === null || left <= 0) return [];
     const url = `nuvora://debt/${encodeURIComponent(debt.id)}`;
-    return [{ name: debt.person, detail: formatMoney(left), day: debt.dueDate, url }];
+    return [{ name: debt.person, detail: money(left), day: debt.dueDate, url }];
   });
   // Without a figure: how much to pay depends on every purchase, and its screen says it.
   const cards = accounts.flatMap(({ id, name, type, archived, balance, paymentDay }) => {
@@ -164,6 +168,7 @@ export function salaryContent(
   { plan, total, parts }: SalaryMonth,
   month: string,
   time: number,
+  money = formatMoney,
 ): WidgetContent {
   if (!plan) return message('salary', 'Toca para repartir tu salario', 'nuvora://salary/edit');
   if (total === 0) {
@@ -177,10 +182,10 @@ export function salaryContent(
     note: updated(time),
     lines: fit(
       parts.map((part) => {
-        const { percent, exceeded, text } = partProgress(part);
+        const { percent, exceeded, text } = partProgress(part, money);
         return {
           name: part.name,
-          detail: formatMoney(part.assigned),
+          detail: money(part.assigned),
           percent,
           hint: text,
           warns: exceeded,
@@ -199,18 +204,19 @@ export function expensesContent(
   budgets: Budget[],
   month: string,
   time: number,
+  money = formatMoney,
 ): WidgetContent {
   const url = 'nuvora://transactions';
   return {
     title: `Gastos de ${formatMonth(month).toLowerCase()}`,
-    amount: formatMoney(expense),
+    amount: money(expense),
     note: updated(time),
     lines: expensesByCategory.slice(0, TOP_CATEGORIES).map(({ id, name, total }) => {
       const budget = budgets.find((one) => one.id === id);
-      const progress = budget && budgetProgress(budget);
+      const progress = budget && budgetProgress(budget, money);
       return {
         name,
-        detail: formatMoney(total),
+        detail: money(total),
         percent: progress?.percent ?? null,
         hint: progress?.text,
         warns: progress?.exceeded,
@@ -222,12 +228,12 @@ export function expensesContent(
   };
 }
 
-export function goalsContent(pockets: Pocket[], time: number): WidgetContent {
+export function goalsContent(pockets: Pocket[], time: number, money = formatMoney): WidgetContent {
   const lines = pockets.flatMap((pocket) => {
     const { name, balance, goalAmount, status } = pocket;
     if (goalAmount === null || (status !== 'active' && status !== 'paused')) return [];
     const percent = goalPercent(balance, goalAmount);
-    const hint = `${formatMoney(balance)} de ${formatMoney(goalAmount)}`;
+    const hint = `${money(balance)} de ${money(goalAmount)}`;
     return [{ name, detail: `${percent} %`, percent, hint, url: pocketUrl(pocket) }];
   });
   if (lines.length === 0) return message('goals', 'Aún no tienes cajitas con meta', pocketsUrl);
@@ -244,12 +250,13 @@ export function favoritesContent(
   pockets: Pocket[],
   favoriteIds: string[],
   time: number,
+  money = formatMoney,
 ): WidgetContent {
   const lines = pockets
     .filter(({ id, status }) => favoriteIds.includes(id) && status !== 'archived')
     .map((pocket) => ({
       name: pocket.name,
-      detail: formatMoney(pocket.balance),
+      detail: money(pocket.balance),
       percent: null,
       url: pocketUrl(pocket),
     }));
