@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { toggled } from '~/shared/lib';
 
 import { readWidgetSettings, writeWidgetSettings } from '../api/storage';
 import type { WidgetSettings, WidgetTopic } from './settings';
@@ -20,9 +21,6 @@ const settingsOf = (userId: string, settings: WidgetSettings | null) =>
 export function useWidgetSettings(userId: string): WidgetSettings {
   return settingsOf(userId, useStore().settings);
 }
-
-const toggled = <T>(list: T[], item: T) =>
-  list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
 
 function update(userId: string, change: (current: WidgetSettings) => Partial<WidgetSettings>) {
   const current = settingsOf(userId, useStore.getState().settings);

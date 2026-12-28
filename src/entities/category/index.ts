@@ -2,9 +2,11 @@ export { deleteCategory, saveCategory, useCategories, useCategory } from './api/
 export {
   type Category,
   type CategoryIcon,
-  type CategoryInput,
   categoryIcons,
   categorySchema,
   type MovementType,
+  movementTypeOptions,
 } from './model/category';
-export { CategorySymbol, categoryIconLabels } from './ui/category-symbol';
+export { suggestIcon } from './model/suggest-icon';
+export { categoryOptions } from './ui/category-options';
+export { CategorySymbol, categoryIconLabel } from './ui/category-symbol';

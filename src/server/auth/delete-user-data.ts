@@ -4,8 +4,11 @@ import { getDb } from '../db/client';
 import {
   accounts,
   categories,
+  debtPayments,
+  debts,
   pocketMovements,
   pockets,
+  recoveryCodes,
   recurring,
   salaryParts,
   salaryPlans,
@@ -16,6 +19,8 @@ import {
 
 // Each one before the tables it points to.
 const tables = [
+  debtPayments,
+  debts,
   pocketMovements,
   salaryParts,
   salaryPlans,
@@ -25,6 +30,7 @@ const tables = [
   pockets,
   categories,
   accounts,
+  recoveryCodes,
 ];
 
 /**

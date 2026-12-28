@@ -1,16 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, useWatch } from 'react-hook-form';
+import { useRef } from 'react';
+import { useController, useForm, useWatch } from 'react-hook-form';
 
 import type { Account } from '~/entities/account';
-import { type Category, CategorySymbol } from '~/entities/category';
+import { type Category, categoryOptions, movementTypeOptions } from '~/entities/category';
 import {
+  createTransaction,
   deleteTransaction,
-  saveTransaction,
   type Transaction,
   transactionSchema,
+  updateTransaction,
 } from '~/entities/transaction';
 import { today, useMoney, useRecordId } from '~/shared/lib';
-import { setPreferences, usePreferences } from '~/shared/preferences';
+import { setPreferences } from '~/shared/preferences';
 import {
   Choices,
   FormActions,
@@ -18,8 +20,13 @@ import {
   FormDateField,
   FormMoneyField,
   FormTextField,
+  toOptions,
 } from '~/shared/ui';
 
+import { useMostUsed } from '../model/use-most-used';
+import { usualAccount } from '../model/usual-account';
+import { BudgetHint } from './budget-hint';
+import { InstallmentsField } from './installments-field';
 import { PartHint } from './part-hint';
 
 type Props = {
@@ -34,18 +41,7 @@ type Props = {
   onDone: () => void;
 };
 
-const typeOptions = [
-  { value: 'expense', label: 'Gasto' },
-  { value: 'income', label: 'Ingreso' },
-] as const;
 const transferOption = { value: 'transfer', label: 'Transferir' } as const;
-
-/** The only one, or the one of the last movement: most people pay from the same place. */
-function usualAccount(accounts: Account[]) {
-  if (accounts.length === 1) return accounts[0].id;
-  const { lastAccountId } = usePreferences.getState();
-  return accounts.some(({ id }) => id === lastAccountId) ? lastAccountId : '';
-}
 
 export function TransactionForm({
   transaction,
@@ -58,6 +54,9 @@ export function TransactionForm({
 }: Props) {
   const id = useRecordId(transaction?.id);
   const money = useMoney();
+  const usual = useMostUsed(categories);
+  /** The last one stayed on the phone. */
+  const waiting = useRef(false);
   /** "$ 45.000 en Mercado" */
   const describe = (movement: { amount: number; categoryId: string }) => {
     const category = categories.find((one) => one.id === movement.categoryId);
@@ -72,13 +71,17 @@ export function TransactionForm({
       categoryId: transaction?.categoryId ?? '',
       date: transaction?.date ?? today(),
       note: transaction?.note ?? '',
+      installments: transaction?.installments ?? 1,
     },
   });
   const { control, setValue } = form;
-  const [type, date, amount, categoryId] = useWatch({
+  const [type, date, amount, categoryId, accountId] = useWatch({
     control,
-    name: ['type', 'date', 'amount', 'categoryId'],
+    name: ['type', 'date', 'amount', 'categoryId', 'accountId'],
   });
+  const { field: installments } = useController({ control, name: 'installments' });
+  const withCard =
+    type === 'expense' && accounts.find(({ id: one }) => one === accountId)?.type === 'card';
 
   return (
     <>
@@ -91,7 +94,7 @@ export function TransactionForm({
       />
       <Choices
         label="Tipo"
-        options={onTransfer ? [...typeOptions, transferOption] : typeOptions}
+        options={onTransfer ? [...movementTypeOptions, transferOption] : movementTypeOptions}
         value={type}
         onChange={(next) => {
           if (next === 'transfer') return onTransfer?.(amount);
@@ -106,29 +109,33 @@ export function TransactionForm({
         name="categoryId"
         label="Categoría"
         grid
-        options={categories
-          .filter((category) => category.type === type)
-          .map(({ id: value, name, icon }) => ({
-            value,
-            label: name,
-            icon: <CategorySymbol icon={icon} />,
-          }))}
+        options={categoryOptions(usual.filter((category) => category.type === type))}
       />
       {type === 'expense' && (
-        <PartHint
-          saved={transaction}
-          categories={categories}
-          categoryId={categoryId}
-          amount={amount}
-          date={date}
-        />
+        <>
+          <PartHint
+            saved={transaction}
+            categories={categories}
+            categoryId={categoryId}
+            amount={amount}
+            date={date}
+          />
+          <BudgetHint saved={transaction} categoryId={categoryId} amount={amount} date={date} />
+        </>
       )}
       <FormChoices
         control={control}
         name="accountId"
         label="Cuenta"
-        options={accounts.map(({ id: value, name }) => ({ value, label: name }))}
+        options={toOptions(accounts)}
       />
+      {withCard && (
+        <InstallmentsField
+          count={installments.value ?? 1}
+          amount={amount}
+          onChange={installments.onChange}
+        />
+      )}
       <FormDateField control={control} name="date" />
       <FormTextField
         control={control}
@@ -140,12 +147,15 @@ export function TransactionForm({
       <FormActions
         form={form}
         onSave={async (input) => {
-          await saveTransaction(id, !transaction, input);
-          if (!transaction) setPreferences({ lastAccountId: input.accountId });
+          const saved = withCard ? input : { ...input, installments: 1 };
+          if (transaction) return updateTransaction(id, saved);
+          const category = categories.find((one) => one.id === input.categoryId);
+          waiting.current = await createTransaction(id, saved, category?.name ?? 'Movimiento');
+          setPreferences({ lastAccountId: input.accountId });
         }}
         savedMessage={(input) => ({
           title: input.type === 'income' ? 'Ingreso guardado' : 'Gasto guardado',
-          detail: describe(input),
+          detail: waiting.current ? 'Se enviará cuando haya conexión' : describe(input),
         })}
         deletion={
           transaction && {

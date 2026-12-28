@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 
-import { toast } from '../toast';
+import { toast } from '../feedback/toast';
 
 /** What was saved and, if it helps, which one or how much. */
 export type SavedMessage = string | { title: string; detail?: string };

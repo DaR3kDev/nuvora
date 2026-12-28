@@ -1,55 +1,65 @@
-import { Pressable, useWindowDimensions, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { useWindowDimensions, View } from 'react-native';
 
 import { type Pocket, PocketBox, pocketStatusLabels, toneOf, useGoalText } from '~/entities/pocket';
 import { useMoney } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
-import { Text, usePressScale } from '~/shared/ui';
+import { Arrive, Press, Text } from '~/shared/ui';
 
 /** From this width on there is room for three in a row. */
 const WIDE = 560;
 
 export function PocketGrid({ pockets }: { pockets: Pocket[] }) {
   const { width } = useWindowDimensions();
+  // The same one under all of them says nothing.
+  const sameAccount = new Set(pockets.map(({ accountName }) => accountName)).size === 1;
   return (
     <View className="-mx-2 flex-row flex-wrap gap-y-8">
-      {pockets.map((pocket) => (
-        <View key={pocket.id} className="px-2" style={{ width: width < WIDE ? '50%' : '33.33%' }}>
-          <PocketTile pocket={pocket} tone={toneOf(pocket.id, pockets)} />
-        </View>
+      {pockets.map((pocket, index) => (
+        <Arrive
+          key={pocket.id}
+          index={index}
+          className="px-2"
+          style={{ width: width < WIDE ? '50%' : '33.33%' }}
+        >
+          <PocketTile
+            pocket={pocket}
+            tone={toneOf(pocket.id, pockets)}
+            showsAccount={!sameAccount}
+          />
+        </Arrive>
       ))}
     </View>
   );
 }
 
-function PocketTile({ pocket, tone }: { pocket: Pocket; tone: number }) {
+type TileProps = { pocket: Pocket; tone: number; showsAccount: boolean };
+
+function PocketTile({ pocket, tone, showsAccount }: TileProps) {
   const money = useMoney();
   const navigation = useAppNavigation();
-  const { style, handlers } = usePressScale();
   const { id, name, accountName, status, balance, goalAmount } = pocket;
   const goal = useGoalText(pocket);
+  const notes = [
+    ...(showsAccount ? [accountName] : []),
+    ...(status === 'active' ? [] : [pocketStatusLabels[status]]),
+  ];
   return (
-    <Animated.View style={style}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => navigation.navigate('Pocket', { id })}
-        {...handlers}
-        className="gap-3"
-      >
-        <PocketBox id={id} balance={balance} goalAmount={goalAmount} tone={tone} height={124} />
-        <View>
-          <Text numberOfLines={1}>{name}</Text>
-          <Text variant="amount" numberOfLines={1} adjustsFontSizeToFit>
-            {money(balance)}
-          </Text>
+    <Press onPress={() => navigation.navigate('Pocket', { id })} className="gap-3">
+      <PocketBox id={id} balance={balance} goalAmount={goalAmount} tone={tone} height={124} />
+      <View>
+        <Text numberOfLines={1}>{name}</Text>
+        <Text variant="amount" numberOfLines={1} adjustsFontSizeToFit>
+          {money(balance)}
+        </Text>
+        <Text variant="small" color="textSecondary">
+          {goal ?? 'Sin meta'}
+        </Text>
+        {notes.length > 0 && (
           <Text variant="small" color="textSecondary" numberOfLines={1}>
-            {goal ?? 'Sin meta'}
+            {notes.join(', ')}
           </Text>
-          <Text variant="small" color="textSecondary" numberOfLines={1}>
-            {status === 'active' ? accountName : `${accountName}, ${pocketStatusLabels[status]}`}
-          </Text>
-        </View>
-      </Pressable>
-    </Animated.View>
+        )}
+      </View>
+    </Press>
   );
 }

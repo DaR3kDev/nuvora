@@ -1,27 +1,13 @@
-import IconAppWindow from '@tabler/icons-react-native/IconAppWindow';
-import IconBell from '@tabler/icons-react-native/IconBell';
-import IconChartBar from '@tabler/icons-react-native/IconChartBar';
-import IconChartPie from '@tabler/icons-react-native/IconChartPie';
 import IconChevronRight from '@tabler/icons-react-native/IconChevronRight';
-import IconDownload from '@tabler/icons-react-native/IconDownload';
-import IconHelpCircle from '@tabler/icons-react-native/IconHelpCircle';
-import IconKey from '@tabler/icons-react-native/IconKey';
-import IconLock from '@tabler/icons-react-native/IconLock';
-import IconPalette from '@tabler/icons-react-native/IconPalette';
 import IconPencil from '@tabler/icons-react-native/IconPencil';
-import IconRepeat from '@tabler/icons-react-native/IconRepeat';
-import IconTags from '@tabler/icons-react-native/IconTags';
-import IconTrash from '@tabler/icons-react-native/IconTrash';
 import Constants from 'expo-constants';
 import { View } from 'react-native';
 
-import { canLock, useLock } from '~/entities/app-lock';
-import { hasHomeWidgets } from '~/entities/home-widgets';
-import { canRemind } from '~/entities/reminders';
+import { useLock } from '~/entities/app-lock';
 import { Avatar, useSession } from '~/entities/session';
 import { SignOutButton } from '~/features/sign-out';
 import { formatMonth, monthOf } from '~/shared/lib';
-import { useAppNavigation } from '~/shared/navigation';
+import { type RootParams, useAppNavigation } from '~/shared/navigation';
 import {
   FormScreen,
   Icon,
@@ -33,6 +19,8 @@ import {
   Text,
 } from '~/shared/ui';
 
+import { optionGroups } from './options';
+
 export function ProfilePage() {
   const navigation = useAppNavigation();
   const { user } = useSession();
@@ -40,6 +28,11 @@ export function ProfilePage() {
   if (!user) return null;
   const since = monthOf(new Date(user.createdAt));
 
+  /** How some of them are now. */
+  const states: { [Name in keyof RootParams]?: string } = {
+    MonthStart: `Día ${user.monthStart ?? 1}`,
+    Security: settings ? 'Activado' : 'Desactivado',
+  };
   return (
     <FormScreen>
       <View className="flex-row items-center gap-4">
@@ -49,7 +42,7 @@ export function ProfilePage() {
             {user.name}
           </Text>
           <Text color="textSecondary" numberOfLines={1}>
-            {user.email}
+            {user.username ?? user.email}
           </Text>
           <Text variant="small" color="textSecondary">
             Desde {formatMonth(since).toLowerCase()}
@@ -61,96 +54,22 @@ export function ProfilePage() {
           onPress={() => navigation.navigate('ProfileEditor')}
         />
       </View>
-      <Section title="Tu Nuvora">
-        <List>
-          <Item
-            icon={IconHelpCircle}
-            title="Cómo funciona"
-            detail="Cuentas, cajitas y lo que queda libre"
-            onPress={() => navigation.navigate('Help')}
-          />
-          <Item
-            icon={IconPalette}
-            title="Personalizar"
-            detail="Tema, colores, Inicio y cajitas"
-            onPress={() => navigation.navigate('Personalize')}
-          />
-          {canRemind && (
-            <Item
-              icon={IconBell}
-              title="Recordatorios"
-              detail="Pagos próximos y gastos del día"
-              onPress={() => navigation.navigate('Reminders')}
-            />
-          )}
-          {hasHomeWidgets && (
-            <Item
-              icon={IconAppWindow}
-              title="Widgets"
-              detail="Qué se ve en la pantalla de inicio"
-              onPress={() => navigation.navigate('Widgets')}
-            />
-          )}
-        </List>
-      </Section>
-      <Section title="Tu dinero">
-        <List>
-          <Item
-            icon={IconChartPie}
-            title="Reparto del salario"
-            detail="Cuánto va a cada parte"
-            onPress={() => navigation.navigate('Salary')}
-          />
-          <Item
-            icon={IconRepeat}
-            title="Movimientos que se repiten"
-            detail="Arriendo, servicios, salario"
-            onPress={() => navigation.navigate('RecurringList')}
-          />
-          <Item
-            icon={IconTags}
-            title="Categorías"
-            detail="Grupos de ingresos y gastos"
-            onPress={() => navigation.navigate('Categories')}
-          />
-          <Item
-            icon={IconChartBar}
-            title="Comparar meses"
-            detail="Tus últimos seis meses"
-            onPress={() => navigation.navigate('Compare')}
-          />
-        </List>
-      </Section>
-      <Section title="Seguridad y datos">
-        <List>
-          {canLock && (
-            <Item
-              icon={IconLock}
-              title="Bloqueo de la app"
-              detail={settings ? 'Activado' : 'Desactivado'}
-              onPress={() => navigation.navigate('Security')}
-            />
-          )}
-          <Item
-            icon={IconKey}
-            title="Contraseña"
-            detail="Con la que entras a tu cuenta"
-            onPress={() => navigation.navigate('Password')}
-          />
-          <Item
-            icon={IconDownload}
-            title="Descargar datos"
-            detail="Un archivo para Excel"
-            onPress={() => navigation.navigate('ExportData')}
-          />
-          <Item
-            icon={IconTrash}
-            title="Eliminar cuenta"
-            detail="Borra tu usuario y tus datos"
-            onPress={() => navigation.navigate('DeleteAccount')}
-          />
-        </List>
-      </Section>
+      {optionGroups.map(({ title, items }) => (
+        <Section key={title} title={title}>
+          <List>
+            {items
+              .filter(({ shown = true }) => shown)
+              .map(({ screen, ...item }) => (
+                <Item
+                  key={screen}
+                  {...item}
+                  state={states[screen]}
+                  onPress={() => navigation.navigate(screen)}
+                />
+              ))}
+          </List>
+        </Section>
+      ))}
       <SignOutButton />
       <Text variant="small" color="textSecondary" className="text-center">
         Nuvora {Constants.expoConfig?.version}
@@ -159,14 +78,29 @@ export function ProfilePage() {
   );
 }
 
-type ItemProps = { icon: IconComponent; title: string; detail: string; onPress: () => void };
+type ItemProps = {
+  icon: IconComponent;
+  title: string;
+  /** How it is now. */
+  state?: string;
+  onPress: () => void;
+};
 
-function Item({ icon, ...row }: ItemProps) {
+function Item({ icon, state, ...row }: ItemProps) {
   return (
     <ListRow
       {...row}
       leading={<Icon icon={icon} size={22} color="textSecondary" />}
-      trailing={<Icon icon={IconChevronRight} size={18} color="textSecondary" />}
+      trailing={
+        <View className="flex-row items-center gap-2">
+          {state && (
+            <Text variant="small" color="textSecondary">
+              {state}
+            </Text>
+          )}
+          <Icon icon={IconChevronRight} size={18} color="textSecondary" />
+        </View>
+      }
     />
   );
 }

@@ -130,7 +130,7 @@ export function PartFields({
           />
         </Field>
       )}
-      <Button label="Quitar esta parte" variant="danger" onPress={onRemove} />
+      <Button label="Quitar esta parte" variant="quiet" onPress={onRemove} />
     </Appear>
   );
 }

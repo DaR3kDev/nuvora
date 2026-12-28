@@ -1,7 +1,8 @@
 import type { Category } from '~/entities/category';
 import { useSalaryMonth } from '~/entities/salary-plan';
+import { useMonthStart } from '~/entities/session';
 import type { Transaction } from '~/entities/transaction';
-import { formatMoney, isDay } from '~/shared/lib';
+import { formatMoney, isDay, monthAt } from '~/shared/lib';
 import { Appear, Text } from '~/shared/ui';
 
 type Props = {
@@ -15,7 +16,8 @@ type Props = {
 
 /** What this expense leaves in its part of the salary, before saving it. */
 export function PartHint({ saved, categories, categoryId, amount, date }: Props) {
-  const month = isDay(date) ? date.slice(0, 7) : null;
+  const start = useMonthStart();
+  const month = isDay(date) ? monthAt(date, start) : null;
   const { data } = useSalaryMonth(month);
   const partOf = (id: string) => categories.find((category) => category.id === id)?.salaryPartId;
   const part = data?.parts.find(({ id }) => id === partOf(categoryId));
@@ -25,7 +27,7 @@ export function PartHint({ saved, categories, categoryId, amount, date }: Props)
   // The saved amount is already counted in `used`. It is being replaced, not added.
   const counted =
     saved?.type === 'expense' &&
-    saved.date.slice(0, 7) === month &&
+    monthAt(saved.date, start) === month &&
     partOf(saved.categoryId) === part.id
       ? saved.amount
       : 0;

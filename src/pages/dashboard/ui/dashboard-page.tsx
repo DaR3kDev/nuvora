@@ -1,40 +1,33 @@
-import { Fragment, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
 
 import { usePockets } from '~/entities/pocket';
-import { Avatar, useSession } from '~/entities/session';
 import { useChosenSummary } from '~/entities/summary';
 import { useTransactions } from '~/entities/transaction';
 import { useMonth } from '~/features/select-month';
-import { useAppNavigation } from '~/shared/navigation';
 import { type HomeSection, usePreferences } from '~/shared/preferences';
 import {
-  Card,
   EmptyState,
   Loaded,
-  LoadStatus,
+  LoadQueries,
   Logo,
   MonthPicker,
-  Section,
   Settling,
   StaleNotice,
   TabScreen,
-  Text,
-  usePressScale,
 } from '~/shared/ui';
-import { RecentTransactions } from '~/widgets/transaction-list';
+import { WaitingList } from '~/widgets/outbox';
 
 import { Balance } from './balance';
-import { CategoryBreakdown } from './category-breakdown';
+import { DashboardSection } from './dashboard-section';
 import { FirstSteps } from './first-steps';
 import { MonthTotals } from './month-totals';
-import { SalarySection } from './salary-section';
+import { Presentation } from './presentation';
+import { ProfileButton } from './profile-button';
 
-const RECENT_COUNT = 5;
+/** Useful also in a month without movements. */
+const always: HomeSection[] = ['shortcuts', 'salary', 'budgets'];
 
 export function DashboardPage() {
-  const navigation = useAppNavigation();
   const { month, setMonth } = useMonth();
   const summary = useChosenSummary(month);
   const transactions = useTransactions(month);
@@ -50,30 +43,18 @@ export function DashboardPage() {
     return (
       <TabScreen {...header}>
         {error && <MonthPicker month={month} onChange={setMonth} />}
-        <LoadStatus
-          error={error?.message}
-          onRetry={() => {
-            summary.refetch();
-            transactions.refetch();
-          }}
-        />
+        <LoadQueries queries={[summary, transactions]} />
       </TabScreen>
     );
   }
 
   const pending = summary.isPlaceholderData || transactions.isPlaceholderData;
-  const { balance, reserved, accountCount, income, expense, expensesByCategory } = summary.data;
+  const { balance, reserved, accountCount, income, expense } = summary.data;
   if (accountCount === 0) {
     return (
       <TabScreen {...header}>
         <Loaded>
-          <View style={styles.welcome}>
-            <Text variant="title">Mira cuánto puedes gastar de verdad</Text>
-            <Text color="textSecondary">
-              Anotas lo que entra y lo que sale, apartas para tus metas y Nuvora te dice cuánto
-              queda libre.
-            </Text>
-          </View>
+          <Presentation />
           <FirstSteps />
         </Loaded>
       </TabScreen>
@@ -82,58 +63,30 @@ export function DashboardPage() {
 
   const list = transactions.data;
   const empty = list.length === 0;
-  const sections: Record<HomeSection, () => ReactNode> = {
-    salary: () => <SalarySection month={month} />,
-    categories: () =>
-      expensesByCategory.length > 0 && (
-        <Settling pending={pending}>
-          <Section
-            title="En qué gastaste"
-            action={{ label: 'Comparar', onPress: () => navigation.navigate('Compare') }}
-          >
-            <Card>
-              <CategoryBreakdown categories={expensesByCategory} total={expense} />
-            </Card>
-          </Section>
-        </Settling>
-      ),
-    recent: () => (
-      <Settling pending={pending}>
-        <Section
-          title="Últimos movimientos"
-          action={
-            list.length > RECENT_COUNT
-              ? {
-                  label: 'Ver todos',
-                  onPress: () => navigation.navigate('Tabs', { screen: 'Transactions' }),
-                }
-              : undefined
-          }
-        >
-          <RecentTransactions transactions={list.slice(0, RECENT_COUNT)} />
-        </Section>
-      </Settling>
-    ),
-  };
-
   return (
     <TabScreen {...header}>
       <StaleNotice queries={[summary, transactions, pockets]} />
+      <WaitingList />
       <Loaded>
         <Balance balance={balance} reserved={reserved} pockets={pockets.data} />
         {!guideHidden && <FirstSteps />}
         <View style={styles.month}>
           <MonthPicker month={month} onChange={setMonth} />
           <Settling pending={pending}>
-            <Card>
-              <MonthTotals income={income} expense={expense} />
-            </Card>
+            <MonthTotals income={income} expense={expense} />
           </Settling>
         </View>
         {order
-          .filter((section) => !hidden.includes(section) && (section === 'salary' || !empty))
+          .filter((section) => !hidden.includes(section) && (always.includes(section) || !empty))
           .map((section) => (
-            <Fragment key={section}>{sections[section]()}</Fragment>
+            <DashboardSection
+              key={section}
+              section={section}
+              month={month}
+              summary={summary.data}
+              transactions={list}
+              pending={pending}
+            />
           ))}
         {empty && guideHidden && (
           <EmptyState
@@ -146,29 +99,6 @@ export function DashboardPage() {
   );
 }
 
-function ProfileButton() {
-  const navigation = useAppNavigation();
-  const { user } = useSession();
-  const { style, handlers } = usePressScale();
-  if (!user) return null;
-  return (
-    <Animated.View style={[styles.profile, style]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Perfil"
-        onPress={() => navigation.navigate('Profile')}
-        {...handlers}
-        className="size-12 items-center justify-center"
-      >
-        <Avatar name={user.name} image={user.image} size={34} />
-      </Pressable>
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
-  // The picture, and not the space to press it, lines up with the edge.
-  profile: { marginRight: -7 },
   month: { gap: 4 },
-  welcome: { gap: 8 },
 });

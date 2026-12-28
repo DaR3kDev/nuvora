@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { accounts } from './accounts';
-import { users } from './auth';
+import { createdAt, ownerId } from './columns';
 
 /**
  * Money moved between two accounts of the user. It is neither an income nor an expense, and a single
@@ -11,9 +11,7 @@ export const transfers = sqliteTable(
   'transfers',
   {
     id: text().primaryKey(),
-    userId: text('user_id')
-      .notNull()
-      .references(() => users.id),
+    userId: ownerId(),
     amount: integer().notNull(),
     fromAccountId: text('from_account_id')
       .notNull()
@@ -24,7 +22,7 @@ export const transfers = sqliteTable(
     note: text().notNull().default(''),
     /** YYYY-MM-DD */
     date: text().notNull(),
-    createdAt: text('created_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+    createdAt: createdAt(),
   },
   (table) => [
     check('transfers_amount', sql`${table.amount} > 0`),

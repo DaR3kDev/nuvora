@@ -1,8 +1,12 @@
 import { useEffect } from 'react';
 
+import { useAccounts } from '~/entities/account';
+import { useDebts } from '~/entities/debt';
 import { useRecurringList } from '~/entities/recurring';
 import { canRemind, scheduleReminders, useReminderSettings } from '~/entities/reminders';
 import { useSession } from '~/entities/session';
+
+import { useToday } from '~/shared/lib';
 
 import { toReminders } from '../model/reminders';
 
@@ -23,10 +27,15 @@ function NoReminders() {
 function UserReminders({ userId }: { userId: string }) {
   const settings = useReminderSettings(userId);
   const { payments, daily } = settings;
-  const { data } = useRecurringList(payments);
-  const ready = !payments || data !== undefined;
+  const recurring = useRecurringList(payments).data;
+  const debts = useDebts(payments).data;
+  const accounts = useAccounts().data;
+  const today = useToday();
+  const ready = !payments || (recurring && debts && accounts);
   useEffect(() => {
-    if (ready) scheduleReminders(toReminders({ userId, payments, daily }, data ?? [], new Date()));
-  }, [ready, userId, payments, daily, data]);
+    if (!ready) return;
+    const data = { recurring: recurring ?? [], debts: debts ?? [], accounts: accounts ?? [] };
+    scheduleReminders(toReminders({ userId, payments, daily }, data, today, new Date()));
+  }, [ready, userId, payments, daily, recurring, debts, accounts, today]);
   return null;
 }
