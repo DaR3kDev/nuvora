@@ -2,7 +2,7 @@
 
 Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale de aquí.
 
-## Próxima versión
+## 2.1.0
 
 - Los widgets de Android son más fáciles de leer: cada valor a la derecha de su nombre, letra más clara y el color que
   elegiste en Personalizar.
