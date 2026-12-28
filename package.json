@@ -72,6 +72,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "biome check",
+    "test": "node tests/run.mjs",
     "format": "biome check --write",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"

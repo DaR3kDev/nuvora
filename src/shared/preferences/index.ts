@@ -1,20 +1,21 @@
+export { resetPersonalization, useIsPersonalized } from './personalization';
+export { setPocketLook, usePocketLook } from './pocket-looks';
+export {
+  raiseHomeSection,
+  setPreferences,
+  toggleHomeSection,
+  toggleShortcut,
+  usePreferences,
+} from './preferences';
 export {
   type Accent,
   accents,
   type HomeSection,
-  homeSections,
   MAX_HOME_TITLE,
-  type PocketLook,
-  raiseHomeSection,
-  resetPersonalization,
+  type Shortcut,
   type StartTab,
-  setPocketLook,
-  setPreferences,
+  shortcuts,
   startTabs,
   type ThemeMode,
   themeModes,
-  toggleHomeSection,
-  useIsPersonalized,
-  usePocketLook,
-  usePreferences,
-} from './preferences';
+} from './schema';

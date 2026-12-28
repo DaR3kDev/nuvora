@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-
 import { type History, useHistory } from '~/entities/history';
-import { formatMonth, useMoney, useToday } from '~/shared/lib';
+import { useCurrentMonth } from '~/entities/session';
+import { formatMonth, useMoney } from '~/shared/lib';
 import {
   Appear,
   Card,
@@ -25,7 +25,7 @@ const kinds = [
 type Kind = (typeof kinds)[number]['value'];
 
 export function ComparePage() {
-  const history = useHistory(useToday().slice(0, 7));
+  const history = useHistory(useCurrentMonth());
   const { data, error, refetch } = history;
   return (
     <FormScreen>

@@ -1,4 +1,4 @@
-import type { CategoryIcon } from '~/entities/category';
+import type { CategoryIcon } from '~/entities/category/@x/summary';
 
 export type CategoryTotal = { id: string; name: string; icon: CategoryIcon; total: number };
 

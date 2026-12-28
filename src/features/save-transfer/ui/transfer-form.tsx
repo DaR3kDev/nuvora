@@ -1,8 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-
 import type { Account } from '~/entities/account';
-import { deleteTransfer, saveTransfer, type Transfer, transferSchema } from '~/entities/transfer';
+import { type MovementType, movementTypeOptions } from '~/entities/category';
+import {
+  createTransfer,
+  deleteTransfer,
+  type Transfer,
+  transferSchema,
+  updateTransfer,
+} from '~/entities/transfer';
 import { formatMoney, today, useMoney, useRecordId } from '~/shared/lib';
 import {
   Choices,
@@ -11,42 +18,49 @@ import {
   FormDateField,
   FormMoneyField,
   FormTextField,
+  toOptions,
 } from '~/shared/ui';
 
 type Side = 'fromAccountId' | 'toAccountId';
-type OtherType = 'expense' | 'income';
 
 type Props = {
   transfer?: Transfer;
   initialAmount?: number;
+  /** The account that receives a new one. */
+  initialTo?: string;
   accounts: Account[];
   /** Changes to the form of an income or expense, with what was already written. */
-  onOtherType?: (type: OtherType, amount: number) => void;
+  onOtherType?: (type: MovementType, amount: number) => void;
   onDone: () => void;
 };
 
-const typeOptions = [
-  { value: 'expense', label: 'Gasto' },
-  { value: 'income', label: 'Ingreso' },
-  { value: 'transfer', label: 'Transferir' },
-] as const;
+const typeOptions = [...movementTypeOptions, { value: 'transfer', label: 'Transferir' }] as const;
+
+/** With two accounts, the one that is not the chosen one. */
+function onlyOther(accounts: Account[], chosen: string) {
+  const others = accounts.filter(({ id }) => id !== chosen);
+  return chosen && others.length === 1 ? others[0].id : '';
+}
 
 export function TransferForm({
   transfer,
   initialAmount = 0,
+  initialTo = '',
   accounts,
   onOtherType,
   onDone,
 }: Props) {
   const id = useRecordId(transfer?.id);
   const money = useMoney();
+  /** The last one stayed on the phone. */
+  const waiting = useRef(false);
   const nameOf = (accountId: string) => accounts.find((one) => one.id === accountId)?.name ?? '';
   const form = useForm({
     resolver: zodResolver(transferSchema),
     defaultValues: {
       amount: transfer?.amount ?? initialAmount,
-      fromAccountId: transfer?.fromAccountId ?? '',
-      toAccountId: transfer?.toAccountId ?? '',
+      fromAccountId: transfer?.fromAccountId ?? onlyOther(accounts, initialTo),
+      toAccountId: transfer?.toAccountId ?? initialTo,
       date: transfer?.date ?? today(),
       note: transfer?.note ?? '',
     },
@@ -54,14 +68,14 @@ export function TransferForm({
   const { control, getValues, setValue } = form;
   const [amount, fromId] = useWatch({ control, name: ['amount', 'fromAccountId'] });
   const from = accounts.find((account) => account.id === fromId);
-  const options = accounts.map(({ id: value, name }) => ({ value, label: name }));
+  const options = toOptions(accounts);
   const targets = options.filter(({ value }) => value !== fromId);
 
   /** With only two accounts, choosing one decides the other. */
   function fixOther(chosen: Side, other: Side) {
     const id = getValues(chosen);
-    const others = accounts.filter((account) => account.id !== id);
-    if (others.length === 1) setValue(other, others[0].id);
+    const rest = onlyOther(accounts, id);
+    if (rest) setValue(other, rest);
     else if (getValues(other) === id) setValue(other, '');
   }
 
@@ -109,10 +123,16 @@ export function TransferForm({
       <FormActions
         form={form}
         saveLabel={transfer ? 'Guardar' : 'Transferir'}
-        onSave={(input) => saveTransfer(id, !transfer, input)}
+        onSave={async (input) => {
+          if (transfer) return updateTransfer(id, input);
+          const names = `${nameOf(input.fromAccountId)} a ${nameOf(input.toAccountId)}`;
+          waiting.current = await createTransfer(id, input, `De ${names}`);
+        }}
         savedMessage={(input) => ({
           title: 'Transferencia guardada',
-          detail: `${money(input.amount)} de ${nameOf(input.fromAccountId)} a ${nameOf(input.toAccountId)}`,
+          detail: waiting.current
+            ? 'Se enviará cuando haya conexión'
+            : `${money(input.amount)} de ${nameOf(input.fromAccountId)} a ${nameOf(input.toAccountId)}`,
         })}
         deletion={
           transfer && {

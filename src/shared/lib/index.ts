@@ -1,15 +1,21 @@
 export {
-  currentMonth,
+  daysLeftIn,
   formatDate,
   formatDay,
   formatDayOfMonth,
   formatMoment,
   formatMonth,
+  formatRange,
   isDay,
+  monthAt,
   monthOf,
+  monthStartSchema,
+  rangeOf,
   shiftMonth,
   today,
+  withStart,
 } from './date';
+export { countOf, newestFirst, toggled } from './lists';
 export { formatMoney } from './money';
 export { formatPercent, parsePercent, sumPercents } from './percent';
 export { useMoney } from './use-money';

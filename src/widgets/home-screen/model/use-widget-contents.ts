@@ -1,8 +1,8 @@
 import { useWidgetSettings, type WidgetTopic } from '~/entities/home-widgets';
 import { usePockets } from '~/entities/pocket';
 import { useSalaryMonth } from '~/entities/salary-plan';
+import { useCurrentMonth } from '~/entities/session';
 import { useSummary } from '~/entities/summary';
-import { useToday } from '~/shared/lib';
 
 import {
   balanceContent,
@@ -17,7 +17,7 @@ import {
 /** What each widget shows now. `null` while there is no answer from the server. */
 export function useWidgetContents(userId: string): Record<WidgetTopic, WidgetContent | null> {
   const { shown, favoritePocketIds } = useWidgetSettings(userId);
-  const month = useToday().slice(0, 7);
+  const month = useCurrentMonth();
   const { data: summary, dataUpdatedAt: summaryTime } = useSummary(
     month,
     shown.includes('balance') || shown.includes('expenses'),

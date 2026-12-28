@@ -1,3 +1,5 @@
+import { type Account, nextDay } from '~/entities/account';
+import { type Debt, leftOf } from '~/entities/debt';
 import { nextDate, type Recurring } from '~/entities/recurring';
 import type { Reminder, ReminderSettings } from '~/entities/reminders';
 
@@ -15,7 +17,8 @@ function dayBefore(day: string) {
 
 export function toReminders(
   { payments, daily }: ReminderSettings,
-  recurring: Recurring[],
+  { recurring, debts, accounts }: { recurring: Recurring[]; debts: Debt[]; accounts: Account[] },
+  today: string,
   now: Date,
 ): Reminder[] {
   const reminders: Reminder[] = [];
@@ -27,7 +30,24 @@ export function toReminders(
     });
   }
   if (!payments) return reminders;
-  const upcoming = recurring
+  const dues = debts
+    .filter((debt) => debt.dueDate !== null && leftOf(debt) > 0)
+    .map(({ kind, person, dueDate }) => ({
+      title: kind === 'owe' ? `Mañana vence tu deuda con ${person}` : `Mañana te paga ${person}`,
+      body: 'Registra el abono en Deudas y préstamos.',
+      date: dayBefore(dueDate as string),
+    }));
+  const cards = accounts.flatMap(({ name, type, archived, paymentDay }) => {
+    if (type !== 'card' || archived || paymentDay === null) return [];
+    const dates = [nextDay(paymentDay, today)];
+    while (dates.length < AHEAD) dates.push(nextDay(paymentDay, dates[dates.length - 1]));
+    return dates.map((day) => ({
+      title: `Mañana es el día de pago de ${name}`,
+      body: 'Mira en Nuvora si te falta algo por pagar.',
+      date: dayBefore(day),
+    }));
+  });
+  const repeated = recurring
     .filter(({ type, active }) => type === 'expense' && active)
     .flatMap(({ note, categoryName, frequency, startDate, date }) => {
       const dates = [date];
@@ -39,7 +59,8 @@ export function toReminders(
         body: 'Se anotará solo cuando abras Nuvora.',
         date: dayBefore(day),
       }));
-    })
+    });
+  const upcoming = [...repeated, ...dues, ...cards]
     .filter((reminder) => reminder.date > now)
     .sort((a, b) => a.date.getTime() - b.date.getTime());
   return [...reminders, ...upcoming].slice(0, LIMIT);

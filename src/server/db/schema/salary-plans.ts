@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { users } from './auth';
+import { ownerId } from './columns';
 import { pockets } from './pockets';
 
 /** Exists once a user chooses how to share out their salary. Its parts are in `salaryParts`. */
@@ -21,9 +22,7 @@ export const salaryParts = sqliteTable(
   'salary_parts',
   {
     id: text().primaryKey(),
-    userId: text('user_id')
-      .notNull()
-      .references(() => users.id),
+    userId: ownerId(),
     name: text().notNull(),
     /** Up to two decimals: SQLite keeps them in an integer column. */
     percent: integer().notNull(),

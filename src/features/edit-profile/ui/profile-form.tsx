@@ -6,6 +6,8 @@ import {
   Avatar,
   avatarOptions,
   avatarSymbols,
+  MAX_USERNAME,
+  namedProfileSchema,
   profileSchema,
   toImage,
   toSymbol,
@@ -13,7 +15,10 @@ import {
 } from '~/entities/session';
 import { Appear, Choices, Field, FormActions, FormTextField, Icon, Text } from '~/shared/ui';
 
-type Props = { user: { name: string; image?: string | null }; onDone: () => void };
+type Props = {
+  user: { name: string; username?: string | null; image?: string | null };
+  onDone: () => void;
+};
 
 /** Stands for `null`, which cannot be an option. */
 const INITIAL = '';
@@ -26,8 +31,8 @@ const symbolOptions = avatarSymbols.map((value) => ({
 
 export function ProfileForm({ user, onDone }: Props) {
   const form = useForm({
-    resolver: zodResolver(profileSchema),
-    defaultValues: { name: user.name, symbol: toSymbol(user.image) },
+    resolver: zodResolver(user.username ? namedProfileSchema : profileSchema),
+    defaultValues: { name: user.name, username: user.username ?? '', symbol: toSymbol(user.image) },
   });
   const { control } = form;
   const name = useWatch({ control, name: 'name' });
@@ -63,6 +68,16 @@ export function ProfileForm({ user, onDone }: Props) {
         label="Nombre"
         autoComplete="name"
         maxLength={60}
+      />
+      <FormTextField
+        control={control}
+        name="username"
+        label={user.username ? 'Usuario' : 'Usuario (opcional)'}
+        hint={user.username ? 'Con él entras a Nuvora' : 'Para entrar sin escribir el correo'}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username"
+        maxLength={MAX_USERNAME}
       />
       <FormActions
         form={form}

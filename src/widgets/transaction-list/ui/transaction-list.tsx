@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { type Transaction, TransactionRow } from '~/entities/transaction';
 import { type Transfer, TransferRow } from '~/entities/transfer';
-import { formatDay, useToday } from '~/shared/lib';
+import { formatDay, newestFirst, useMoney, useToday } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
 import { List, Settling, TabListScreen, Text } from '~/shared/ui';
 
@@ -13,9 +13,7 @@ type Day = { key: string; items: Movement[] };
 /** Both lists come sorted by date, and so does the result. */
 export function withTransfers(transactions: Transaction[], transfers: Transfer[]): Movement[] {
   if (transfers.length === 0) return transactions;
-  return [...transactions, ...transfers].sort((a, b) =>
-    a.date < b.date ? 1 : a.date > b.date ? -1 : 0,
-  );
+  return [...transactions, ...transfers].sort(newestFirst);
 }
 
 /** Expects them sorted by date. */
@@ -31,12 +29,24 @@ function byDay(transactions: Movement[]) {
 
 function DaySection({ day, today }: { day: Day; today: string }) {
   const navigation = useAppNavigation();
+  const money = useMoney();
+  const spent = day.items.flatMap((item) =>
+    'type' in item && item.type === 'expense' ? [item.amount] : [],
+  );
   return (
-    <View className="gap-2">
-      <Text variant="small" color="textSecondary">
-        {formatDay(day.key, today)}
-      </Text>
-      <List>
+    <View className="gap-1">
+      <View className="flex-row items-center justify-between gap-3">
+        <Text variant="small" color="textSecondary">
+          {formatDay(day.key, today)}
+        </Text>
+        {/* With only one, its row already says it. */}
+        {spent.length > 1 && (
+          <Text variant="small" color="textSecondary" className="tabular-nums">
+            Gastaste {money(spent.reduce((sum, amount) => sum + amount, 0))}
+          </Text>
+        )}
+      </View>
+      <List flat still>
         {day.items.map((item) =>
           'fromAccountId' in item ? (
             <TransferRow
@@ -58,7 +68,7 @@ function DaySection({ day, today }: { day: Day; today: string }) {
 }
 
 /** A few movements grouped by day, inside another screen. */
-export function TransactionList({ transactions }: { transactions: Transaction[] }) {
+export function TransactionList({ transactions }: { transactions: Movement[] }) {
   const today = useToday();
   return (
     <View className="gap-6">
@@ -74,7 +84,7 @@ export function RecentTransactions({ transactions }: { transactions: Transaction
   const today = useToday();
   const navigation = useAppNavigation();
   return (
-    <List>
+    <List flat>
       {transactions.map((transaction) => (
         <TransactionRow
           key={transaction.id}

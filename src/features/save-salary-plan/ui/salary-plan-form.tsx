@@ -1,8 +1,5 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import IconChevronDown from '@tabler/icons-react-native/IconChevronDown';
-import IconChevronUp from '@tabler/icons-react-native/IconChevronUp';
 import { useState } from 'react';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 
 import type { Category } from '~/entities/category';
@@ -16,24 +13,22 @@ import {
   saveSalaryPlan,
   splitSalary,
 } from '~/entities/salary-plan';
-import { formatMoney, formatPercent, parsePercent, sumPercents } from '~/shared/lib';
-import { Spacing } from '~/shared/theme';
+import { parsePercent, sumPercents } from '~/shared/lib';
 import {
   Button,
   Choices,
+  convertedResolver,
   Field,
   FormActions,
   FormError,
   FormMoneyField,
   Glide,
-  Icon,
-  List,
-  ListRow,
   Text,
 } from '~/shared/ui';
-
-import { fromPlan, fromTemplate, newPart, type PlanValues, toPlan } from '../model/values';
+import { useParts } from '../model/use-parts';
+import { fromPlan, fromTemplate, type PlanValues, toPlan } from '../model/values';
 import { PartFields } from './part-fields';
+import { PartSummary, SharedSoFar } from './part-summary';
 
 type Props = {
   plan: SalaryPlan | null;
@@ -45,30 +40,22 @@ type Props = {
   onDone: () => void;
 };
 
-const resolver = zodResolver(salaryPlanSchema);
+const resolver = convertedResolver(salaryPlanSchema, toPlan);
 
 const templateOptions = salaryTemplates.map(({ name }) => ({ value: name, label: name }));
 
 export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Props) {
   const [template, setTemplate] = useState(salaryTemplates[0].name);
-  /** Id of the part being edited. The rest show only their summary. */
-  const [openId, setOpenId] = useState<string | null>(null);
   // Kept in state because the parts of a template get new ids each time.
   const [initial] = useState<PlanValues>(() =>
     plan ? fromPlan(plan) : { salary: 0, parts: fromTemplate(salaryTemplates[0], categories) },
   );
   const form = useForm<PlanValues, unknown, SalaryPlan>({
-    resolver: async (values, context, options) =>
-      // biome-ignore lint/suspicious/noExplicitAny: the schema reads the converted values
-      resolver(toPlan(values), context, options as any) as any,
+    resolver,
     defaultValues: initial,
   });
-  const { control, setValue, getValues, formState } = form;
-  const { fields, append, remove, replace } = useFieldArray({
-    control,
-    name: 'parts',
-    keyName: 'key',
-  });
+  const { control, formState } = form;
+  const { fields, openId, setOpenId, add, remove, replaceAll, toggleCategory } = useParts(form);
   const [salary, parts] = useWatch({ control, name: ['salary', 'parts'] });
 
   const percents = parts.map(({ percent }) => {
@@ -85,33 +72,11 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
       .safeParse(toPlan({ salary, parts }))
       .error?.issues.find(({ path }) => path.length === 1 && path[0] === 'parts')?.message;
 
-  function add() {
-    const part = newPart();
-    append(part, { shouldFocus: false });
-    setOpenId(part.id);
-  }
-
   function choose(name: string) {
     const chosen = salaryTemplates.find((option) => option.name === name);
     if (!chosen) return;
     setTemplate(name);
-    setOpenId(null);
-    replace(fromTemplate(chosen, categories));
-    if (chosen.parts.length === 0) add();
-  }
-
-  function toggleCategory(index: number, id: string) {
-    getValues('parts').forEach(({ categoryIds }, position) => {
-      const has = categoryIds.includes(id);
-      if (has) {
-        setValue(
-          `parts.${position}.categoryIds`,
-          categoryIds.filter((other) => other !== id),
-        );
-      } else if (position === index) {
-        setValue(`parts.${position}.categoryIds`, [...categoryIds, id]);
-      }
-    });
+    replaceAll(fromTemplate(chosen, categories));
   }
 
   return (
@@ -145,23 +110,13 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
           return (
             <Glide key={key}>
               <View className="gap-4">
-                <List>
-                  <ListRow
-                    title={part.name.trim() || 'Parte nueva'}
-                    detail={`${formatPercent(percents[index])} % · ${part.kind === 'save' ? 'Para ahorrar' : 'Para gastar'}`}
-                    trailing={
-                      <View style={styles.trailing}>
-                        {total > 0 && <Text variant="amount">{formatMoney(amounts[index])}</Text>}
-                        <Icon
-                          icon={open ? IconChevronUp : IconChevronDown}
-                          size={20}
-                          color="textSecondary"
-                        />
-                      </View>
-                    }
-                    onPress={() => setOpenId(open ? null : id)}
-                  />
-                </List>
+                <PartSummary
+                  part={part}
+                  percent={percents[index]}
+                  amount={total > 0 ? amounts[index] : null}
+                  open={open}
+                  onPress={() => setOpenId(open ? null : id)}
+                />
                 {open && (
                   <PartFields
                     control={control}
@@ -185,15 +140,10 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
         {partsError ? (
           <FormError message={partsError} />
         ) : (
-          <Glide>
-            <Text color={shared > 100 ? 'expense' : 'textSecondary'}>
-              {shared > 100
-                ? `Las partes suman ${formatPercent(shared)} %. Baja ${formatPercent(shared - 100)} % para poder guardar.`
-                : shared === 100
-                  ? 'Repartiste el 100 %'
-                  : `Repartiste el ${formatPercent(shared)} %. Queda ${formatPercent(100 - shared)} % libre${total > 0 ? `: ${formatMoney(total - amounts.reduce((sum, amount) => sum + amount, 0))}` : ''}.`}
-            </Text>
-          </Glide>
+          <SharedSoFar
+            percent={shared}
+            left={total > 0 ? total - amounts.reduce((sum, amount) => sum + amount, 0) : null}
+          />
         )}
       </View>
       <FormActions
@@ -218,5 +168,4 @@ export function SalaryPlanForm({ plan, income, categories, pockets, onDone }: Pr
 
 const styles = StyleSheet.create({
   parts: { gap: 12 },
-  trailing: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
 });
