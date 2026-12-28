@@ -1,18 +1,9 @@
-import { focusManager, QueryCache, QueryClient } from '@tanstack/react-query';
+import { focusManager, QueryClient } from '@tanstack/react-query';
 import { AppState, Platform } from 'react-native';
 
-import { authClient } from './auth-client';
 import { RequestError } from './request';
 
 export const queryClient = new QueryClient({
-  queryCache: new QueryCache({
-    // The session ended on the server: reading it again sends the user to sign in.
-    onError: (error) => {
-      if (error instanceof RequestError && error.status === 401) {
-        authClient.$store.notify('$sessionSignal');
-      }
-    },
-  }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,

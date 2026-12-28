@@ -3,7 +3,7 @@ import { expo } from '@better-auth/expo';
 import { betterAuth } from 'better-auth';
 
 import { getDb } from '../db/client';
-import { credentials, sessions, users, verifications } from '../db/schema';
+import { credentials, rateLimits, sessions, users, verifications } from '../db/schema';
 import { deleteUserData } from './delete-user-data';
 import { setUpUser } from './set-up-user';
 
@@ -11,6 +11,9 @@ const development = process.env.NODE_ENV !== 'production';
 
 // Hosts a phone or browser uses to reach the dev server on the local network.
 const localHosts = ['localhost:*', '127.0.0.1:*', '192.168.*.*:*', '10.*.*.*:*', '172.*.*.*:*'];
+
+/** Guessing a password takes many attempts; whoever forgot theirs needs a few. */
+const passwordAttempts = { window: 5 * 60, max: 10 };
 
 function createAuth() {
   const baseURL = process.env.BETTER_AUTH_URL;
@@ -23,11 +26,29 @@ function createAuth() {
     trustedOrigins: development ? ['nuvora://', 'exp://', 'exp://**'] : ['nuvora://'],
     database: drizzleAdapter(getDb(), {
       provider: 'sqlite',
-      schema: { user: users, session: sessions, account: credentials, verification: verifications },
+      schema: {
+        user: users,
+        session: sessions,
+        account: credentials,
+        verification: verifications,
+        rateLimit: rateLimits,
+      },
     }),
     // Expo Hosting writes this header itself. Password attempts are limited by address.
     advanced: { ipAddress: { ipAddressHeaders: ['x-real-ip'] } },
-    // For five minutes the signed cookie is enough: requests do not look the session up each time.
+    // Only in production, by default.
+    rateLimit: {
+      storage: 'database',
+      customRules: {
+        '/sign-in/email': passwordAttempts,
+        '/change-password': passwordAttempts,
+        '/delete-user': passwordAttempts,
+        '/sign-up/email': { window: 60 * 60, max: 10 },
+        // Asked for all the time and with nothing to guess: it would only write to the database.
+        '/get-session': false,
+      },
+    },
+    // For five minutes the signed cookie is enough to read: see `route.ts`.
     session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     user: {

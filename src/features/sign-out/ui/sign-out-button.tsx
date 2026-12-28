@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { removeLock } from '~/entities/app-lock';
 import { signOut } from '~/entities/session';
-import { deleteExport } from '~/shared/export-file';
 import { Button, toast } from '~/shared/ui';
 
 export function SignOutButton() {
@@ -11,7 +10,6 @@ export function SignOutButton() {
     setPending(true);
     try {
       await signOut();
-      deleteExport();
       // Without a session there is nothing to protect, and it lets a forgotten PIN be replaced.
       await removeLock();
     } catch (reason) {

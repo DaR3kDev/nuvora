@@ -2,7 +2,14 @@ import IconFingerprint from '@tabler/icons-react-native/IconFingerprint';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
-import { askBiometrics, checkPin, PIN_LENGTH, unlock, useLockStore } from '~/entities/app-lock';
+import {
+  askBiometrics,
+  checkPin,
+  isExhausted,
+  PIN_LENGTH,
+  unlock,
+  useLockStore,
+} from '~/entities/app-lock';
 import { Spacing } from '~/shared/theme';
 import { FormError, Icon, PinPad, Text } from '~/shared/ui';
 
@@ -34,6 +41,7 @@ export function UnlockPad({ biometrics }: { biometrics: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const asking = useRef(false);
   const blockedUntil = useLockStore(({ attempts }) => attempts.blockedUntil);
+  const exhausted = useLockStore(({ attempts }) => isExhausted(attempts));
   const wait = useWait(blockedUntil);
 
   async function ask() {
@@ -80,7 +88,9 @@ export function UnlockPad({ biometrics }: { biometrics: boolean }) {
   return (
     <View style={styles.box}>
       <View style={styles.message}>
-        {wait > 0 ? (
+        {exhausted ? (
+          <FormError message="Demasiados intentos. Tu PIN ya no sirve para entrar." />
+        ) : wait > 0 ? (
           <FormError message={`Demasiados intentos. Espera ${formatWait(wait)}.`} />
         ) : error ? (
           <FormError message={error} />
@@ -93,7 +103,7 @@ export function UnlockPad({ biometrics }: { biometrics: boolean }) {
         length={PIN_LENGTH}
         onChange={change}
         mistakes={mistakes}
-        disabled={checking || wait > 0}
+        disabled={checking || exhausted || wait > 0}
         extraKey={
           biometrics
             ? {

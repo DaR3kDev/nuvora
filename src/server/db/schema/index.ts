@@ -1,5 +1,5 @@
 export { accounts } from './accounts';
-export { credentials, sessions, users, verifications } from './auth';
+export { credentials, rateLimits, sessions, users, verifications } from './auth';
 export { categories } from './categories';
 export { pocketMovements, pockets } from './pockets';
 export { recurring } from './recurring';
