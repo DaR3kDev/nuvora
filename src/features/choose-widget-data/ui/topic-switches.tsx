@@ -9,12 +9,19 @@ import {
 import { Card, SwitchRow } from '~/shared/ui';
 
 const topics: Record<WidgetTopic, { label: string; detail: string }> = {
-  balance: { label: 'Saldo', detail: 'Lo disponible y lo que hay en cada cajita.' },
+  balance: {
+    label: 'Libre para gastar',
+    detail: 'Lo que no está en cajitas, y lo que hay en cada cajita.',
+  },
+  payments: { label: 'Próximos pagos', detail: 'Lo que se repite, tus deudas y tus tarjetas.' },
   salary: {
     label: 'Reparto del salario',
     detail: 'Cuánto aportar o gastar en cada parte y cómo vas.',
   },
-  expenses: { label: 'Gastos del mes', detail: 'El total y las categorías con más gasto.' },
+  expenses: {
+    label: 'Gastos del mes',
+    detail: 'El total y cuánto te queda en las categorías con más gasto.',
+  },
   goals: { label: 'Metas de ahorro', detail: 'El avance de cada cajita con meta.' },
   favorites: { label: 'Cajitas favoritas', detail: 'El saldo de las cajitas que elijas.' },
 };

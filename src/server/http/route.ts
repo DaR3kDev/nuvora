@@ -54,7 +54,7 @@ export function route(
       if (error instanceof HttpError) {
         return Response.json({ error: error.message }, { status: error.status, headers });
       }
-      await logFailure(error);
+      logFailure(error);
       return Response.json({ error: 'No se pudo acceder a tus datos.' }, { status: 500, headers });
     }
   };

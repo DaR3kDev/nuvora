@@ -74,9 +74,8 @@ los datos de ese usuario.
   producción.
 - **Código de recuperación:** `server/auth/recovery-code.ts` es un complemento de Better Auth. Solo se guarda la
   huella del código, y usarlo lo reemplaza y cierra todas las sesiones. Tiene el mismo límite de intentos.
-- **Avisos de fallos:** `shared/error-reports` los envía a Sentry, solo en producción y si `sentryDsn` de
-  `app.json` no está vacío. Sin usuario, dirección ni datos: de una consulta que falla se envía la causa, no
-  sus valores.
+- **Fallos del servidor:** `server/http/log-failure.ts` los deja en el registro de Expo Hosting. De una consulta que
+  falla se anota la causa, no sus valores. La app no envía avisos a ningún otro servicio.
 - **Cabeceras de la web:** están en `app.config.js` y solo se aplican al publicar. Si la web necesita cargar algo
   de otro sitio, agrégalo a la política de contenido.
 - **Permisos de Android:** `blockedPermissions` en `app.json` quita los que agregan las plantillas y no se usan.

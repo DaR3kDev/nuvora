@@ -17,14 +17,6 @@ Si cambias la base de datos de sitio o su clave, vuelve a publicar el servidor: 
 Solo la primera vez: crea un token en [expo.dev](https://expo.dev/settings/access-tokens) y guárdalo en GitHub con
 `gh secret set EXPO_TOKEN`. Los secretos de la base de datos siguen solo en Expo.
 
-## Avisos de fallos
-
-Solo la primera vez. Sin esto la app funciona, pero no te enteras cuando falla.
-
-1. Crea en [Sentry](https://sentry.io) una cuenta gratis y un proyecto de React Native, y copia su DSN en `sentryDsn`
-   de `app.json`. No es secreto. En el proyecto, activa _Prevent Storing of IP Addresses_.
-2. Publica una versión: el DSN va dentro de la app y del servidor.
-
 ## Tiendas
 
 `.eas/workflows/create-production-builds.yml` crea los paquetes para las tiendas en Expo. Se ejecuta a mano:
