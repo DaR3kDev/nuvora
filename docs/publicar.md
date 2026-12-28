@@ -8,8 +8,11 @@
 3. En `main`, crea la etiqueta con ese mismo número y súbela: `git tag v1.3.0` y `git push origin v1.3.0`.
 
 `release.yml` comprueba que la etiqueta coincida y salga de `main`, repite esas comprobaciones, aplica las migraciones,
-publica el servidor, crea el APK en Expo y lo deja en la página de la versión, con la bienvenida de
-`.github/release.sh` y lo que dice `CHANGELOG.md`. La cola gratuita de Expo puede tardar.
+publica el servidor, compila el APK, comprueba su firma y lo deja en la página de la versión, con la bienvenida de
+`.github/release.sh` y lo que dice `CHANGELOG.md`. Tarda una media hora. El APK se compila en GitHub, así que no gasta las
+compilaciones gratis de Expo.
+
+Si cambias la base de datos de sitio o su clave, vuelve a publicar el servidor: guarda esos datos al publicarse.
 
 Solo la primera vez: crea un token en [expo.dev](https://expo.dev/settings/access-tokens) y guárdalo en GitHub con
 `gh secret set EXPO_TOKEN`. Los secretos de la base de datos siguen solo en Expo.
@@ -39,7 +42,8 @@ viven en el entorno `production` de Expo, nunca en la app.
 3. `bunx expo export --platform web`
 4. `bunx eas-cli deploy --prod --environment production --no-source-maps`. Con los mapas de depuración del
    servidor se pasa del máximo de Expo (60 MB).
-5. `bunx eas-cli build --profile preview --platform android` crea un APK para instalar. Con
+5. `bunx eas-cli build --profile preview --platform android` crea un APK en Expo para instalar, y gasta
+   una de sus compilaciones gratis del mes. Con
    `--profile production` crea el paquete para Google Play.
 6. `bunx eas-cli submit --profile production --platform android` lo sube a Google Play como borrador de
    prueba interna. Hace falta una cuenta de desarrollador, la app creada en Play Console y su clave de
