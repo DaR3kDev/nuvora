@@ -1,6 +1,6 @@
 {
   "name": "nuvora",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "main": "index.ts",
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.32",
