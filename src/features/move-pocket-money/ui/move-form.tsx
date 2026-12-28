@@ -1,4 +1,3 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import {
@@ -9,7 +8,14 @@ import {
   pocketMovementSchema,
 } from '~/entities/pocket';
 import { formatMoney, useMoney, useRecordId } from '~/shared/lib';
-import { FormActions, FormChoices, FormMoneyField, FormTextField } from '~/shared/ui';
+import {
+  convertedResolver,
+  FormActions,
+  FormChoices,
+  FormMoneyField,
+  FormTextField,
+  toOptions,
+} from '~/shared/ui';
 
 type Props = {
   type: PocketMovementType;
@@ -35,25 +41,23 @@ const savedTitles: Record<PocketMovementType, string> = {
 
 type Values = { amount: number; note: string; toPocketId: string };
 
-const resolver = zodResolver(pocketMovementSchema);
-
 export function MoveForm({ type, pocket, available, targets, onDone }: Props) {
   const id = useRecordId();
   const money = useMoney();
   const form = useForm<Values, unknown, PocketMovementInput>({
-    resolver: async (values, context, options) => {
-      const input = {
-        type,
-        amount: values.amount,
-        note: values.note,
-        ...(type !== 'deposit' && { fromPocketId: pocket.id }),
-        ...(type !== 'withdrawal' && {
-          toPocketId: type === 'deposit' ? pocket.id : values.toPocketId,
-        }),
-      } as PocketMovementInput;
-      // biome-ignore lint/suspicious/noExplicitAny: the schema reads the converted values
-      return resolver(input, context, options as any) as any;
-    },
+    resolver: convertedResolver(
+      pocketMovementSchema,
+      (values: Values) =>
+        ({
+          type,
+          amount: values.amount,
+          note: values.note,
+          ...(type !== 'deposit' && { fromPocketId: pocket.id }),
+          ...(type !== 'withdrawal' && {
+            toPocketId: type === 'deposit' ? pocket.id : values.toPocketId,
+          }),
+        }) as PocketMovementInput,
+    ),
     defaultValues: {
       amount: 0,
       note: '',
@@ -74,7 +78,7 @@ export function MoveForm({ type, pocket, available, targets, onDone }: Props) {
           control={control}
           name="toPocketId"
           label="Hacia"
-          options={targets.map(({ id: value, name }) => ({ value, label: name }))}
+          options={toOptions(targets)}
         />
       )}
       <FormTextField

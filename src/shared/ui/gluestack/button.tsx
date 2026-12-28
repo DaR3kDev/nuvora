@@ -25,6 +25,7 @@ const buttonStyle = tva({
       default: 'bg-foreground',
       secondary: 'bg-secondary',
       destructive: 'bg-destructive-soft',
+      quiet: 'active:bg-secondary',
     },
   },
 });
@@ -36,6 +37,7 @@ const buttonTextStyle = tva({
       default: 'text-background',
       secondary: 'text-foreground',
       destructive: 'text-destructive',
+      quiet: 'text-destructive',
     },
   },
 });

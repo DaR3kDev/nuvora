@@ -1,12 +1,22 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { expo } from '@better-auth/expo';
 import { betterAuth } from 'better-auth';
-import { isAPIError } from 'better-auth/api';
+import { APIError, isAPIError } from 'better-auth/api';
+import { username } from 'better-auth/plugins/username';
+import { storedUserSchema } from '~/entities/session/model/credentials';
+import {
+  foldUsername,
+  isUsername,
+  MAX_USERNAME,
+  MIN_USERNAME,
+} from '~/entities/session/model/username';
+import { monthStartSchema } from '~/shared/lib/date';
 
 import { getDb } from '../db/client';
 import { credentials, rateLimits, sessions, users, verifications } from '../db/schema';
 import { logFailure } from '../http/log-failure';
 import { deleteUserData } from './delete-user-data';
+import { recoveryCode } from './recovery-code';
 import { setUpUser } from './set-up-user';
 
 const development = process.env.NODE_ENV !== 'production';
@@ -16,6 +26,13 @@ const localHosts = ['localhost:*', '127.0.0.1:*', '192.168.*.*:*', '10.*.*.*:*',
 
 /** Guessing a password takes many attempts; whoever forgot theirs needs a few. */
 const passwordAttempts = { window: 5 * 60, max: 10 };
+
+/** The app checks them in its forms. This is for who writes to the server without the app. */
+async function checkUser(user: { name?: string; image?: string | null }) {
+  if (!storedUserSchema.safeParse(user).success) {
+    throw new APIError('BAD_REQUEST', { code: 'INVALID_USER', message: 'Invalid name or image' });
+  }
+}
 
 function createAuth() {
   const baseURL = process.env.BETTER_AUTH_URL;
@@ -44,6 +61,9 @@ function createAuth() {
       storage: 'database',
       customRules: {
         '/sign-in/email': passwordAttempts,
+        '/sign-in/username': passwordAttempts,
+        '/sign-in/recovery': passwordAttempts,
+        '/recovery-code': passwordAttempts,
         '/change-password': passwordAttempts,
         '/delete-user': passwordAttempts,
         '/sign-up/email': { window: 60 * 60, max: 10 },
@@ -61,10 +81,35 @@ function createAuth() {
       },
     },
     user: {
+      additionalFields: {
+        monthStart: {
+          type: 'number',
+          required: false,
+          defaultValue: 1,
+          validator: { input: monthStartSchema },
+        },
+      },
       deleteUser: { enabled: true, beforeDelete: (user) => deleteUserData(user.id) },
     },
-    plugins: [expo()],
-    databaseHooks: { user: { create: { after: (user) => setUpUser(user.id) } } },
+    // The app does not use it, and it would tell anyone who has an account.
+    disabledPaths: ['/is-username-available'],
+    plugins: [
+      expo(),
+      recoveryCode(),
+      username({
+        displayUsername: false,
+        minUsernameLength: MIN_USERNAME,
+        maxUsernameLength: MAX_USERNAME,
+        usernameValidator: isUsername,
+        usernameNormalization: foldUsername,
+      }),
+    ],
+    databaseHooks: {
+      user: {
+        create: { before: checkUser, after: (user) => setUpUser(user.id) },
+        update: { before: checkUser },
+      },
+    },
   });
 }
 

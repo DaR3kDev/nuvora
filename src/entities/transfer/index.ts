@@ -1,9 +1,10 @@
 export {
+  createTransfer,
   deleteTransfer,
-  saveTransfer,
   transfersQuery,
+  updateTransfer,
   useTransfer,
   useTransfers,
 } from './api/requests';
-export { type Transfer, type TransferInput, transferSchema } from './model/transfer';
+export { type Transfer, transferSchema } from './model/transfer';
 export { TransferRow } from './ui/transfer-row';

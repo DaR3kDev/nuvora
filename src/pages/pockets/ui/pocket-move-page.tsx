@@ -2,7 +2,7 @@ import { useAccounts } from '~/entities/account';
 import { usePockets } from '~/entities/pocket';
 import { MoveForm } from '~/features/move-pocket-money';
 import type { ScreenProps } from '~/shared/navigation';
-import { EmptyState, FormScreen, Loaded, LoadStatus } from '~/shared/ui';
+import { EmptyState, FormScreen, Loaded, LoadQueries } from '~/shared/ui';
 
 export function PocketMovePage({ route, navigation }: ScreenProps<'PocketMove'>) {
   const { params } = route;
@@ -12,15 +12,7 @@ export function PocketMovePage({ route, navigation }: ScreenProps<'PocketMove'>)
 
   function content() {
     if (!pockets.data || !accounts.data) {
-      return (
-        <LoadStatus
-          error={(pockets.error ?? accounts.error)?.message}
-          onRetry={() => {
-            pockets.refetch();
-            accounts.refetch();
-          }}
-        />
-      );
+      return <LoadQueries shape="form" queries={[pockets, accounts]} />;
     }
     const pocket = pockets.data.find(({ id }) => id === params.id);
     const account = accounts.data.find(({ id }) => id === pocket?.accountId);

@@ -3,6 +3,7 @@ import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-cor
 import { accounts } from './accounts';
 import { users } from './auth';
 import { categories } from './categories';
+import { createdAt } from './columns';
 
 export const transactions = sqliteTable(
   'transactions',
@@ -19,9 +20,11 @@ export const transactions = sqliteTable(
       .notNull()
       .references(() => categories.id),
     note: text().notNull().default(''),
+    /** Monthly payments of a purchase with a credit card. */
+    installments: integer().notNull().default(1),
     /** Local calendar day, YYYY-MM-DD. */
     date: text().notNull(),
-    createdAt: text('created_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+    createdAt: createdAt(),
   },
   (table) => [
     check('transactions_type', sql`${table.type} IN ('income', 'expense')`),

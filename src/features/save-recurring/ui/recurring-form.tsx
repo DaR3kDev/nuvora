@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm, useWatch } from 'react-hook-form';
 
 import type { Account } from '~/entities/account';
-import { type Category, CategorySymbol } from '~/entities/category';
+import { type Category, categoryOptions, movementTypeOptions } from '~/entities/category';
 import {
   deleteRecurring,
   frequencies,
@@ -20,6 +20,7 @@ import {
   FormMoneyField,
   FormTextField,
   SwitchRow,
+  toOptions,
 } from '~/shared/ui';
 
 type Props = {
@@ -29,10 +30,6 @@ type Props = {
   onDone: () => void;
 };
 
-const typeOptions = [
-  { value: 'expense', label: 'Gasto' },
-  { value: 'income', label: 'Ingreso' },
-] as const;
 const frequencyOptions = frequencies.map((value) => ({ value, label: frequencyLabels[value] }));
 
 export function RecurringForm({ recurring, accounts, categories, onDone }: Props) {
@@ -61,7 +58,7 @@ export function RecurringForm({ recurring, accounts, categories, onDone }: Props
         control={control}
         name="type"
         label="Tipo"
-        options={typeOptions}
+        options={movementTypeOptions}
         segmented
         onChanged={() => setValue('categoryId', '')}
       />
@@ -77,19 +74,13 @@ export function RecurringForm({ recurring, accounts, categories, onDone }: Props
         name="categoryId"
         label="Categoría"
         grid
-        options={categories
-          .filter((category) => category.type === type)
-          .map(({ id: value, name, icon }) => ({
-            value,
-            label: name,
-            icon: <CategorySymbol icon={icon} />,
-          }))}
+        options={categoryOptions(categories.filter((category) => category.type === type))}
       />
       <FormChoices
         control={control}
         name="accountId"
         label="Cuenta"
-        options={accounts.map(({ id: value, name }) => ({ value, label: name }))}
+        options={toOptions(accounts)}
       />
       <FormChoices
         control={control}

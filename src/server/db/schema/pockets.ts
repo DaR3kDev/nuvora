@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { accounts } from './accounts';
-import { users } from './auth';
+import { createdAt, ownerId } from './columns';
 
 /**
  * Money set aside inside an account. Its balance is never stored: it is the sum of its movements.
@@ -10,9 +10,7 @@ export const pockets = sqliteTable(
   'pockets',
   {
     id: text().primaryKey(),
-    userId: text('user_id')
-      .notNull()
-      .references(() => users.id),
+    userId: ownerId(),
     accountId: text('account_id')
       .notNull()
       .references(() => accounts.id),
@@ -34,7 +32,7 @@ export const pockets = sqliteTable(
      * them in an integer column.
      */
     incomePercent: integer('income_percent').notNull().default(0),
-    createdAt: text('created_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+    createdAt: createdAt(),
   },
   (table) => [
     check('pockets_status', sql`${table.status} IN ('active', 'paused', 'completed', 'archived')`),
@@ -59,9 +57,7 @@ export const pocketMovements = sqliteTable(
   {
     /** Chosen by the client, or derived from what caused it, so a retry cannot repeat it. */
     id: text().primaryKey(),
-    userId: text('user_id')
-      .notNull()
-      .references(() => users.id),
+    userId: ownerId(),
     type: text({ enum: ['deposit', 'withdrawal', 'transfer'] }).notNull(),
     origin: text({ enum: ['manual', 'schedule', 'income', 'reversal'] }).notNull(),
     amount: integer().notNull(),
@@ -72,7 +68,7 @@ export const pocketMovements = sqliteTable(
     note: text().notNull().default(''),
     /** YYYY-MM-DD */
     date: text().notNull(),
-    createdAt: text('created_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+    createdAt: createdAt(),
   },
   (table) => [
     check('pocket_movements_amount', sql`${table.amount} > 0`),

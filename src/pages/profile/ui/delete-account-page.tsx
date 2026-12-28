@@ -6,8 +6,8 @@ export function DeleteAccountPage({ navigation }: ScreenProps<'DeleteAccount'>) 
   return (
     <FormScreen>
       <Text>
-        Se borran para siempre tu usuario, tus cuentas, movimientos, cajitas y el reparto del
-        salario, en todos tus dispositivos.
+        Se borran para siempre tu usuario, tus cuentas, movimientos, deudas, cajitas y el reparto
+        del salario, en todos tus dispositivos.
       </Text>
       <Button
         label="Descargar mis datos antes"

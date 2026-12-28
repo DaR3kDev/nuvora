@@ -1,7 +1,8 @@
 import { getAuth } from '../auth/auth';
 import { logFailure } from './log-failure';
+import { readBody } from './read-body';
 
-/** In characters. The largest request, a whole salary plan, takes far less. */
+/** In bytes. The largest request, a whole salary plan, takes far less. */
 const MAX_BODY = 64 * 1024;
 
 export class HttpError extends Error {
@@ -59,16 +60,13 @@ export function route(
   };
 }
 
-const tooLarge = () => new HttpError(413, 'Eso es demasiado grande para guardarlo.');
-
 async function readJson(request: Request) {
   // Requiring JSON makes browsers preflight cross-site writes.
   if (!request.headers.get('content-type')?.startsWith('application/json')) {
     throw new HttpError(415, 'Se esperaba JSON.');
   }
-  if (Number(request.headers.get('content-length')) > MAX_BODY) throw tooLarge();
-  const text = await request.text();
-  if (text.length > MAX_BODY) throw tooLarge();
+  const text = await readBody(request, MAX_BODY);
+  if (text === null) throw new HttpError(413, 'Eso es demasiado grande para guardarlo.');
   try {
     return JSON.parse(text) as unknown;
   } catch {

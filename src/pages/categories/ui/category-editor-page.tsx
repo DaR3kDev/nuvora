@@ -1,17 +1,17 @@
 import { useCategory } from '~/entities/category';
 import { CategoryForm } from '~/features/save-category';
-import type { ScreenProps } from '~/shared/navigation';
+import { type ScreenProps, savedId } from '~/shared/navigation';
 import { FormScreen, Loaded, LoadStatus } from '~/shared/ui';
 
 export function CategoryEditorPage({ route, navigation }: ScreenProps<'Category'>) {
   const { params } = route;
-  const id = params.id === 'new' ? null : params.id;
+  const id = savedId(params.id);
   const { data, error, refetch } = useCategory(id);
 
   return (
     <FormScreen>
       {id && !data ? (
-        <LoadStatus error={error?.message} onRetry={refetch} />
+        <LoadStatus shape="form" error={error?.message} onRetry={refetch} />
       ) : (
         <Loaded>
           <CategoryForm category={data} onDone={navigation.goBack} />

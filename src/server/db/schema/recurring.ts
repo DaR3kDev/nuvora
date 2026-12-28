@@ -1,17 +1,15 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { accounts } from './accounts';
-import { users } from './auth';
 import { categories } from './categories';
+import { createdAt, ownerId } from './columns';
 
 /** An income or expense that repeats. On each of its dates it becomes a row of `transactions`. */
 export const recurring = sqliteTable(
   'recurring_transactions',
   {
     id: text().primaryKey(),
-    userId: text('user_id')
-      .notNull()
-      .references(() => users.id),
+    userId: ownerId(),
     type: text({ enum: ['income', 'expense'] }).notNull(),
     amount: integer().notNull(),
     accountId: text('account_id')
@@ -27,7 +25,7 @@ export const recurring = sqliteTable(
     /** The first date that is not recorded yet. YYYY-MM-DD */
     nextDate: text('next_date').notNull(),
     active: integer({ mode: 'boolean' }).notNull().default(true),
-    createdAt: text('created_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+    createdAt: createdAt(),
   },
   (table) => [
     check('recurring_type', sql`${table.type} IN ('income', 'expense')`),

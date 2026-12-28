@@ -7,13 +7,13 @@ export function ResetButton() {
   if (!personalized) return null;
   const reset = () => {
     const undo = resetPersonalization();
-    toast.success('Aspecto restablecido', {
+    toast.success('Todo quedó como al principio', {
       action: { label: 'Deshacer', onPress: undo },
     });
   };
   return (
     <Glide>
-      <Button label="Restablecer el aspecto" variant="secondary" onPress={reset} />
+      <Button label="Restablecer todo" variant="secondary" onPress={reset} />
     </Glide>
   );
 }

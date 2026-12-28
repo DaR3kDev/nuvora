@@ -1,11 +1,10 @@
 import { requireOptionalNativeModule } from 'expo';
-import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import { savedValue } from '~/shared/secure-storage';
 
 import { type WidgetSettings, widgetSettingsSchema } from '../model/settings';
 
-const KEY = 'nuvora.widgets';
-const options = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+const saved = savedValue('nuvora.widgets', widgetSettingsSchema);
 
 /** Only on Android, and only in Nuvora's own build: Expo Go does not include the widgets. */
 export const hasHomeWidgets =
@@ -14,13 +13,10 @@ export const hasHomeWidgets =
 export function readWidgetSettings(): WidgetSettings | null {
   if (!hasHomeWidgets) return null;
   try {
-    const saved = SecureStore.getItem(KEY, options);
-    return saved === null ? null : widgetSettingsSchema.parse(JSON.parse(saved));
+    return saved.read();
   } catch {
     return null;
   }
 }
 
-export function writeWidgetSettings(settings: WidgetSettings) {
-  SecureStore.setItem(KEY, JSON.stringify(settings), options);
-}
+export const writeWidgetSettings = saved.write;

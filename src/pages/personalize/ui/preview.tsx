@@ -1,17 +1,17 @@
 import { View } from 'react-native';
 
 import { byBalance, type Pocket, toneAt, usePocketPaint, usePockets } from '~/entities/pocket';
-import { Avatar, useSession } from '~/entities/session';
+import { Avatar, useCurrentMonth, useSession } from '~/entities/session';
 import { useSummary } from '~/entities/summary';
 import { homeSectionLabels } from '~/features/personalize';
-import { currentMonth, useMoney } from '~/shared/lib';
+import { useMoney } from '~/shared/lib';
 import { usePreferences } from '~/shared/preferences';
 import { Appear, Glide, Logo, Text } from '~/shared/ui';
 
 /** The user's own first screen, smaller, with what is being chosen. */
 export function Preview() {
   const { user } = useSession();
-  const { data } = useSummary(currentMonth());
+  const { data } = useSummary(useCurrentMonth());
   const { data: pockets = [] } = usePockets();
   const money = useMoney();
   const title = usePreferences(({ homeTitle }) => homeTitle.trim()) || 'Nuvora';
