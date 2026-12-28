@@ -1,5 +1,6 @@
 # Publica una versión al subir su etiqueta: vX.Y.Z, con el mismo número que app.json.
-# Actualiza la base de datos y el servidor, crea el APK en Expo y lo deja en la página de versiones.
+# Actualiza la base de datos y el servidor, compila el APK y lo deja en la página de versiones.
+# El APK se compila aquí y no en Expo, que da pocas compilaciones gratis al mes. Expo solo presta la firma.
 # Necesita el secreto EXPO_TOKEN. Los de la base de datos siguen solo en Expo.
 name: Publicar versión
 
@@ -63,30 +64,46 @@ jobs:
       - run: bunx expo export --platform web
       - run: bunx eas-cli@28.5.0 env:exec production "bun run db:migrate" --non-interactive
       - run: bunx eas-cli@28.5.0 deploy --prod --environment production --no-source-maps --non-interactive
+      # La versión nueva puede tardar en llegar a todas partes.
       - name: El servidor responde
-        run: curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors https://nuvora.expo.app/api/auth/ok
+        run: curl --fail --silent --show-error --max-time 20 --retry 18 --retry-delay 10 --retry-all-errors https://nuvora.expo.app/api/auth/ok
 
   publish:
     name: APK y página de la versión
     needs: server
     runs-on: ubuntu-latest
-    # La cola gratuita de Expo puede tardar horas.
-    timeout-minutes: 350
+    # Compilar tarda unos 25 minutos.
+    timeout-minutes: 90
     permissions:
       contents: write # crear la release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # lo que se ejecuta al compilar no puede escribir en el repositorio
       - uses: ./.github/actions/prepare
-      - name: Crear el APK en Expo
+      - name: Compilar el APK
+        run: bunx eas-cli@28.5.0 build --local --profile preview --platform android --non-interactive --output "$RUNNER_TEMP/Nuvora.apk"
+      # Con otra firma, Android no deja actualizar: habría que desinstalar la app.
+      - name: Comprobar la versión y la firma
         run: |
-          bunx eas-cli@28.5.0 build --profile preview --platform android --non-interactive --wait --json > build.json
-          url=$(jq -er '.[0].artifacts | .applicationArchiveUrl // .buildUrl' build.json)
-          curl --fail --silent --show-error --location --retry 3 --output Nuvora.apk "$url"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/aapt2" dump badging "$RUNNER_TEMP/Nuvora.apk" > app.txt
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/Nuvora.apk" > firma.txt
+          if ! grep -qF "versionName='${GITHUB_REF_NAME#v}'" app.txt; then
+            echo "::error::El APK no tiene la versión $GITHUB_REF_NAME"
+            exit 1
+          fi
+          if ! grep -qF "certificate SHA-256 digest: $CERTIFICATE" firma.txt; then
+            echo "::error::El APK no tiene la firma de las versiones anteriores"
+            exit 1
+          fi
+        env:
+          CERTIFICATE: 6f5eb1febd32bfce13f30dc1f522dde1580d67a752f0d11055062b550cbff492
       - name: Publicar
         run: |
           version="${GITHUB_REF_NAME#v}"
           sh .github/release.sh "$version" > notas.md
-          gh release create "$GITHUB_REF_NAME" Nuvora.apk --title "Nuvora $version" --notes-file notas.md --verify-tag
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/Nuvora.apk" --title "Nuvora $version" --notes-file notas.md --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
