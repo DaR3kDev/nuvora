@@ -2,6 +2,17 @@
 
 Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale de aquí.
 
+## 1.3.2
+
+- Adivinar una contraseña es más difícil: hay un límite de intentos que se cumple siempre.
+- Una sesión que cierras desde otro dispositivo ya no puede cambiar ni descargar nada, y vuelve a la
+  pantalla de entrar.
+- Con diez PIN incorrectos, el PIN deja de servir y hay que entrar con la huella, el rostro o la contraseña.
+- El archivo que descargas con tus movimientos se borra del teléfono siempre que termina la sesión, también
+  si la cierras desde otro dispositivo.
+- La web no se puede abrir dentro de otra página ni ejecuta código de otros sitios.
+- En Android, Nuvora ya no pide permiso para ver tus archivos ni para mostrarse sobre otras apps.
+
 ## 1.3.1
 
 - Cambiar o eliminar una transferencia ya no saca dinero apartado en las cajitas de la otra cuenta.

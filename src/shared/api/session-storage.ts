@@ -1,5 +1,8 @@
 import * as SecureStore from 'expo-secure-store';
 
+// Never copied to a backup or another phone.
+const options = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+
 const known = new Map<string, string | null>();
 
 /**
@@ -20,11 +23,11 @@ export const sessionStorage = {
     return value;
   },
   setItem(key: string, value: string) {
-    SecureStore.setItem(key, value);
+    SecureStore.setItem(key, value, options);
     known.set(key, value);
   },
   async setItemAsync(key: string, value: string) {
-    await SecureStore.setItemAsync(key, value);
+    await SecureStore.setItemAsync(key, value, options);
     known.set(key, value);
   },
 };

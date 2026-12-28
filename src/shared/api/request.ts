@@ -14,6 +14,12 @@ export class RequestError extends Error {
   }
 }
 
+/**
+ * The session ended on the server. Signing out also drops its signed cookie, which would keep the
+ * app open for some minutes with everything failing, and takes the user to sign in.
+ */
+export const endSession = () => authClient.signOut().catch(() => {});
+
 /** Calls the app's own API routes. Rejects with a message that can be shown to the user. */
 export async function request<T>(path: string, { method, body, signal }: Options = {}): Promise<T> {
   const headers: Record<string, string> = {};
@@ -33,6 +39,7 @@ export async function request<T>(path: string, { method, body, signal }: Options
     throw new RequestError('No hay conexión con el servidor. Revisa tu red e inténtalo de nuevo.');
   }
   const payload = await response.json().catch(() => null);
+  if (response.status === 401) await endSession();
   if (!response.ok || payload === null) {
     throw new RequestError(
       payload?.error ?? 'El servidor no respondió bien. Inténtalo de nuevo.',

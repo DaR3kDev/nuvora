@@ -56,6 +56,14 @@ export const credentials = sqliteTable(
   (table) => [index('auth_credentials_user').on(table.userId)],
 );
 
+/** Attempts of each address, counted here because every copy of the server has its own memory. */
+export const rateLimits = sqliteTable('auth_rate_limits', {
+  id: text().primaryKey(),
+  key: text().notNull().unique(),
+  count: integer().notNull(),
+  lastRequest: integer('last_request').notNull(),
+});
+
 export const verifications = sqliteTable(
   'auth_verifications',
   {

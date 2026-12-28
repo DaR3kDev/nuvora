@@ -62,6 +62,17 @@ los datos de ese usuario.
 - **Eliminar la cuenta:** borra al usuario y todo lo que registró. Una tabla nueva con datos del usuario
   debe agregarse a `server/auth/delete-user-data.ts`.
 
+## Seguridad
+
+- **Datos de cada persona:** toda ruta de `app/api` pasa por `server/http/route.ts`, que exige sesión y entrega
+  el `userId` con el que filtra cada consulta. Leer acepta la cookie firmada (dura cinco minutos); cambiar algo
+  o descargar los datos busca la sesión en la base de datos.
+- **Intentos de contraseña:** diez cada cinco minutos por dirección, contados en `auth_rate_limits`. Solo en
+  producción.
+- **Cabeceras de la web:** están en `app.config.js` y solo se aplican al publicar. Si la web necesita cargar algo
+  de otro sitio, agrégalo a la política de contenido.
+- **Permisos de Android:** `blockedPermissions` en `app.json` quita los que agregan las plantillas y no se usan.
+
 ## Navegación y velocidad
 
 Las pantallas usan [React Navigation](https://reactnavigation.org). Expo Router queda solo como servidor

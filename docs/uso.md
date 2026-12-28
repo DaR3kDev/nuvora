@@ -47,7 +47,8 @@ huella o el rostro, o un PIN propio de Nuvora, pero no el PIN del teléfono.
 
 - Android o iOS comprueban la huella o el rostro. Nuvora solo recibe si coincidió.
 - El PIN se guarda como hash en el almacenamiento seguro del teléfono y no se envía al servidor.
-- Desde el quinto PIN incorrecto hay que esperar, cada vez más, hasta una hora.
+- Desde el quinto PIN incorrecto hay que esperar, cada vez más. Con diez, el PIN deja de servir: se entra con
+  la huella o el rostro, o cerrando la sesión y usando la contraseña.
 - Quien olvida el PIN cierra la sesión y entra con su contraseña.
 - Con el bloqueo activo, Android no permite capturas de pantalla: es la forma de ocultar el contenido
   en la lista de apps recientes.

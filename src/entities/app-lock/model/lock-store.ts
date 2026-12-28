@@ -8,7 +8,7 @@ import {
   writeAttempts,
   writeSettings,
 } from '../api/storage';
-import { type Attempts, addFailure, noAttempts } from './attempts';
+import { type Attempts, addFailure, isExhausted, noAttempts } from './attempts';
 import type { LockSettings } from './settings';
 
 type LockStore = {
@@ -44,7 +44,7 @@ export function unlock() {
 /** Whether the PIN is right. Wrong ones count towards the wait, wherever they are typed. */
 export async function checkPin(pin: string) {
   const { settings, attempts } = useLockStore.getState();
-  if (!settings || Date.now() < attempts.blockedUntil) return false;
+  if (!settings || isExhausted(attempts) || Date.now() < attempts.blockedUntil) return false;
   // Counted before checking, so closing the app halfway does not give free attempts.
   setAttempts(addFailure(attempts, Date.now()));
   const right = (await digest(pin, settings.salt)) === settings.hash;
