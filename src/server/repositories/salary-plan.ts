@@ -1,4 +1,4 @@
-import { and, asc, between, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, between, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import {
   type PartStatus,
   type SalaryMonth,
@@ -70,35 +70,44 @@ async function getPocketed(userId: string, first: string, last: string) {
 }
 
 /** Rows of other users are reported as missing. */
-async function checkOwned(tx: Tx, userId: string, { parts }: SalaryPlan) {
+async function checkOwned(userId: string, { parts }: SalaryPlan) {
   const categoryIds = parts.flatMap((part) => part.categoryIds);
-  const ownCategories = await tx
-    .select({ id: categories.id })
-    .from(categories)
-    .where(
-      and(
-        eq(categories.userId, userId),
-        eq(categories.type, 'expense'),
-        inArray(categories.id, categoryIds),
+  const pocketIds = parts.flatMap(({ pocketId }) => pocketId ?? []);
+  const partIds = parts.map(({ id }) => id);
+  const [ownCategories, ownPockets, taken] = await getDb().batch([
+    getDb()
+      .select({ id: categories.id })
+      .from(categories)
+      .where(
+        and(
+          eq(categories.userId, userId),
+          eq(categories.type, 'expense'),
+          inArray(categories.id, categoryIds),
+        ),
       ),
-    );
+    getDb()
+      .select({ id: pockets.id })
+      .from(pockets)
+      .where(and(eq(pockets.userId, userId), inArray(pockets.id, pocketIds))),
+    getDb()
+      .select({ id: salaryParts.id })
+      .from(salaryParts)
+      .where(and(ne(salaryParts.userId, userId), inArray(salaryParts.id, partIds))),
+  ]);
   if (ownCategories.length < categoryIds.length) {
     throw new HttpError(400, 'Una de las categorías ya no existe.');
   }
-  const pocketIds = parts.flatMap(({ pocketId }) => pocketId ?? []);
-  const ownPockets = await tx
-    .select({ id: pockets.id })
-    .from(pockets)
-    .where(and(eq(pockets.userId, userId), inArray(pockets.id, pocketIds)));
   if (ownPockets.length < pocketIds.length) {
     throw new HttpError(400, 'Una de las cajitas ya no existe.');
   }
+  if (taken.length > 0) throw new HttpError(409, 'No se pudo guardar esa parte.');
 }
 
-async function clearParts(tx: Tx, userId: string) {
-  await tx.update(categories).set({ salaryPartId: null }).where(eq(categories.userId, userId));
-  await tx.delete(salaryParts).where(eq(salaryParts.userId, userId));
-}
+const clearParts = (userId: string) =>
+  [
+    getDb().update(categories).set({ salaryPartId: null }).where(eq(categories.userId, userId)),
+    getDb().delete(salaryParts).where(eq(salaryParts.userId, userId)),
+  ] as const;
 
 export const salaryPlanRepository = {
   /** The plan of the user and how each part is doing in a month. */
@@ -161,43 +170,42 @@ export const salaryPlanRepository = {
     };
   },
 
-  /** Replaces the whole plan: its parts and which categories count in each. */
+  /**
+   * Replaces the whole plan: its parts and which categories count in each. Sent together, all or
+   * nothing: one by one, each part adds a trip to the database, and Turso gives up on a transaction
+   * that takes too long.
+   */
   async save(userId: string, body: unknown) {
     const input = parse(salaryPlanSchema, body);
-    await getDb().transaction(async (tx) => {
-      await checkOwned(tx, userId, input);
-      const { salary } = input;
-      await tx
+    await checkOwned(userId, input);
+    const { salary } = input;
+    await getDb().batch([
+      getDb()
         .insert(salaryPlans)
         .values({ userId, salary })
-        .onConflictDoUpdate({ target: salaryPlans.userId, set: { salary } });
-      await clearParts(tx, userId);
-      const inserted = await tx
+        .onConflictDoUpdate({ target: salaryPlans.userId, set: { salary } }),
+      ...clearParts(userId),
+      getDb()
         .insert(salaryParts)
         .values(
           input.parts.map(({ categoryIds, ...part }, position) => ({ ...part, userId, position })),
-        )
-        .onConflictDoNothing()
-        .returning({ id: salaryParts.id });
-      // The user's own parts were just removed, so the id belongs to someone else.
-      if (inserted.length < input.parts.length) {
-        throw new HttpError(409, 'No se pudo guardar esa parte.');
-      }
-      for (const { id, categoryIds } of input.parts) {
-        if (categoryIds.length === 0) continue;
-        await tx
-          .update(categories)
-          .set({ salaryPartId: id })
-          .where(and(eq(categories.userId, userId), inArray(categories.id, categoryIds)));
-      }
-    });
+        ),
+      ...input.parts
+        .filter(({ categoryIds }) => categoryIds.length > 0)
+        .map(({ id, categoryIds }) =>
+          getDb()
+            .update(categories)
+            .set({ salaryPartId: id })
+            .where(and(eq(categories.userId, userId), inArray(categories.id, categoryIds))),
+        ),
+    ]);
   },
 
   async remove(userId: string) {
-    await getDb().transaction(async (tx) => {
-      await clearParts(tx, userId);
-      await tx.delete(salaryPlans).where(eq(salaryPlans.userId, userId));
-    });
+    await getDb().batch([
+      ...clearParts(userId),
+      getDb().delete(salaryPlans).where(eq(salaryPlans.userId, userId)),
+    ]);
   },
 };
 

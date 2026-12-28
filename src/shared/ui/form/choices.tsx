@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { Pop, SlidingSegment, usePressScale } from '../motion';
@@ -8,6 +8,9 @@ import { Text } from '../text';
 const group = 'flex-row flex-wrap gap-2';
 const segments = 'flex-row rounded-xl bg-secondary p-1';
 const table = '-mx-1 flex-row flex-wrap gap-y-2';
+
+/** Below this width, measured in letters of normal size, a long word does not fit in a third. */
+const THREE_COLUMNS = 330;
 
 type Option<T extends string> = { value: T; label: string; icon?: ReactNode };
 
@@ -114,6 +117,8 @@ function OptionButton({
   segmented,
 }: OptionButtonProps) {
   const { style, handlers } = usePressScale();
+  const { width, fontScale } = useWindowDimensions();
+  const wide = width / fontScale >= THREE_COLUMNS;
   const box = segmented
     ? 'min-h-11 flex-row rounded-lg px-2'
     : `rounded-xl border bg-popover ${grid ? 'min-h-20 flex-col px-1 py-2' : 'min-h-12 min-w-12 flex-row px-3.5'} ${selected ? 'border-foreground' : 'border-popover'}`;
@@ -121,7 +126,7 @@ function OptionButton({
     <Animated.View
       style={[
         segmented && styles.segment,
-        grid && styles.cell,
+        grid && (wide ? styles.third : styles.half),
         iconsOnly && styles.iconCell,
         style,
       ]}
@@ -158,5 +163,6 @@ const styles = StyleSheet.create({
   track: { position: 'absolute', top: 4, right: 4, bottom: 4, left: 4 },
   segment: { flex: 1 },
   iconCell: { width: '20%', paddingHorizontal: 4 },
-  cell: { width: '33.33%', paddingHorizontal: 4 },
+  third: { width: '33.33%', paddingHorizontal: 4 },
+  half: { width: '50%', paddingHorizontal: 4 },
 });
