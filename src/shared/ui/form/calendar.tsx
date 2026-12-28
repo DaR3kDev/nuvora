@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatDate, monthGrid, today } from '../../lib/date';
-import { MonthPicker } from '../month-picker';
+import { MonthPicker } from '../actions/month-picker';
 import { Pop, SlideOnChange } from '../motion';
-import { Text } from '../text';
+import { Text } from '../text/text';
 
 const weekdays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 

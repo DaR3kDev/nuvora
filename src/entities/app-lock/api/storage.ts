@@ -1,13 +1,11 @@
-import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import { savedValue } from '~/shared/secure-storage';
 
 import { type Attempts, attemptsSchema, noAttempts } from '../model/attempts';
 import { type LockSettings, lockSettingsSchema } from '../model/settings';
 
-const SETTINGS = 'nuvora.lock';
-const ATTEMPTS = 'nuvora.lock-attempts';
-// Never copied to a backup or another phone.
-const options = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+const savedSettings = savedValue('nuvora.lock', lockSettingsSchema);
+const savedAttempts = savedValue('nuvora.lock-attempts', attemptsSchema);
 
 /** Browsers have neither secure storage nor a system prompt, so there is no lock on web. */
 export const canLock = Platform.OS !== 'web';
@@ -18,34 +16,28 @@ const unreadable: LockSettings = { userId: null, salt: '', hash: '', biometrics:
 export function readSettings(): LockSettings | null {
   if (!canLock) return null;
   try {
-    const saved = SecureStore.getItem(SETTINGS, options);
-    return saved === null ? null : lockSettingsSchema.parse(JSON.parse(saved));
+    return savedSettings.read();
   } catch {
     // Damaged settings must not open the app.
     return unreadable;
   }
 }
 
-export function writeSettings(settings: LockSettings) {
-  SecureStore.setItem(SETTINGS, JSON.stringify(settings), options);
-}
+export const writeSettings = savedSettings.write;
 
 export function readAttempts(): Attempts {
   if (!canLock) return noAttempts;
   try {
-    const saved = SecureStore.getItem(ATTEMPTS, options);
-    return saved === null ? noAttempts : attemptsSchema.parse(JSON.parse(saved));
+    return savedAttempts.read() ?? noAttempts;
   } catch {
     return noAttempts;
   }
 }
 
-export function writeAttempts(attempts: Attempts) {
-  SecureStore.setItem(ATTEMPTS, JSON.stringify(attempts), options);
-}
+export const writeAttempts = savedAttempts.write;
 
 export async function deleteLock() {
   if (!canLock) return;
-  await SecureStore.deleteItemAsync(SETTINGS, options);
-  await SecureStore.deleteItemAsync(ATTEMPTS, options);
+  await savedSettings.remove();
+  await savedAttempts.remove();
 }

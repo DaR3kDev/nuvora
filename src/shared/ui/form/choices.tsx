@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { Pop, SlidingSegment, usePressScale } from '../motion';
-import { Text } from '../text';
+import { Text } from '../text/text';
 
 const group = 'flex-row flex-wrap gap-2';
 const segments = 'flex-row rounded-xl bg-secondary p-1';
@@ -12,7 +12,7 @@ const table = '-mx-1 flex-row flex-wrap gap-y-2';
 /** Below this width, measured in letters of normal size, a long word does not fit in a third. */
 const THREE_COLUMNS = 330;
 
-type Option<T extends string> = { value: T; label: string; icon?: ReactNode };
+export type Option<T extends string> = { value: T; label: string; icon?: ReactNode };
 
 type Props<T extends string> = {
   label: string;

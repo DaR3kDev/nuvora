@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { users } from './auth';
 
 export const categories = sqliteTable(
@@ -16,6 +16,8 @@ export const categories = sqliteTable(
      * expenses. Not a foreign key: saving the plan replaces its parts and sets this again.
      */
     salaryPartId: text('salary_part'),
+    /** The most to spend in it each month. Empty without a budget and for incomes. */
+    monthlyLimit: integer('monthly_limit'),
   },
   (table) => [
     check('categories_type', sql`${table.type} IN ('income', 'expense')`),

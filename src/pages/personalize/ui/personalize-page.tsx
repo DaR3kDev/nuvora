@@ -5,12 +5,16 @@ import {
   AccentSetting,
   AmountsSetting,
   BlackSetting,
+  CategoryOrderSetting,
   canChooseStart,
   HomeSectionsSetting,
   HomeTitleSetting,
+  KeepAddingSetting,
   ModeSetting,
   ResetButton,
+  ShortcutsSetting,
   StartTabSetting,
+  UsualAccountSetting,
 } from '~/features/personalize';
 import { usePreferences } from '~/shared/preferences';
 import { Appear, Card, Choices, FormScreen, Glide, Section, Text } from '~/shared/ui';
@@ -22,6 +26,7 @@ const panels = [
   { value: 'colors', label: 'Colores' },
   { value: 'home', label: 'Inicio' },
   { value: 'pockets', label: 'Cajitas' },
+  { value: 'adding', label: 'Anotar' },
 ] as const;
 
 /** In parts, so that what is chosen and what it changes fit on the screen together. */
@@ -30,11 +35,12 @@ export function PersonalizePage() {
   return (
     <FormScreen>
       <Choices label="Qué cambiar" options={panels} value={panel} onChange={setPanel} segmented />
-      {panel !== 'pockets' && <Preview />}
+      {(panel === 'colors' || panel === 'home') && <Preview />}
       <Appear key={panel} style={{ gap: 28 }}>
         {panel === 'colors' && <ColorsPanel />}
         {panel === 'home' && <HomePanel />}
         {panel === 'pockets' && <PocketsPanel />}
+        {panel === 'adding' && <AddingPanel />}
       </Appear>
       <View className="gap-3">
         <ResetButton />
@@ -70,6 +76,9 @@ function ColorsPanel() {
 }
 
 function HomePanel() {
+  const withShortcuts = usePreferences(
+    ({ hiddenSections }) => !hiddenSections.includes('shortcuts'),
+  );
   return (
     <>
       <HomeTitleSetting />
@@ -78,6 +87,13 @@ function HomePanel() {
           <HomeSectionsSetting />
         </Card>
       </Section>
+      {withShortcuts && (
+        <Glide>
+          <Section title="Accesos directos">
+            <ShortcutsSetting />
+          </Section>
+        </Glide>
+      )}
       {canChooseStart && (
         <Section title="Al abrir Nuvora">
           <StartTabSetting />
@@ -86,6 +102,25 @@ function HomePanel() {
       <Section title="Privacidad">
         <Card>
           <AmountsSetting />
+        </Card>
+      </Section>
+    </>
+  );
+}
+
+/** How a new movement starts and ends. */
+function AddingPanel() {
+  return (
+    <>
+      <Section title="Cuenta al empezar">
+        <UsualAccountSetting />
+      </Section>
+      <Section title="Orden de las categorías">
+        <CategoryOrderSetting />
+      </Section>
+      <Section title="Al guardar">
+        <Card>
+          <KeepAddingSetting />
         </Card>
       </Section>
     </>

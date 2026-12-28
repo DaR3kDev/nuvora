@@ -1,18 +1,16 @@
-import { and, between, desc, eq } from 'drizzle-orm';
+import { and, between, desc, eq, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
-import {
-  type Transfer,
-  type TransferInput,
-  transferSchema,
-} from '~/entities/transfer/model/transfer';
-import { monthSchema } from '~/shared/lib/date';
+import { type Transfer, transferSchema } from '~/entities/transfer/model/transfer';
+import { monthSchema, rangeOf } from '~/shared/lib/date';
 import { formatMoney } from '~/shared/lib/money';
 
 import { getDb, type Tx } from '../db/client';
 import { accounts, transfers } from '../db/schema';
 import { HttpError } from '../http/route';
-import { checkSameRecord, parse, parseNewId } from '../http/validate';
-import { accountReserved, getAvailable } from './balances';
+import { parse, parseNewId, wasSaved } from '../http/validate';
+import { accountReserved, getAvailable } from '../rules/balances';
+import { checkOpenAccounts } from '../rules/open-accounts';
+import { matches, type Search } from '../rules/text-search';
 
 const notFound = () => new HttpError(404, 'Esa transferencia ya no existe.');
 
@@ -37,17 +35,6 @@ const select = () =>
     .from(transfers)
     .innerJoin(from, eq(from.id, transfers.fromAccountId))
     .innerJoin(to, eq(to.id, transfers.toAccountId));
-
-async function checkAccounts(tx: Tx, userId: string, input: TransferInput) {
-  const own = await tx
-    .select({ id: accounts.id })
-    .from(accounts)
-    .where(eq(accounts.userId, userId));
-  const ids = new Set(own.map(({ id }) => id));
-  if (!ids.has(input.fromAccountId) || !ids.has(input.toAccountId)) {
-    throw new HttpError(400, 'Elige dos cuentas tuyas.');
-  }
-}
 
 /**
  * Runs `write` and undoes it when it takes money that a pocket of the accounts holds. An account
@@ -84,10 +71,20 @@ export const transferRepository = {
   list(userId: string, month: string): Promise<Transfer[]> {
     parse(monthSchema, month);
     return select()
-      .where(
-        and(eq(transfers.userId, userId), between(transfers.date, `${month}-01`, `${month}-31`)),
-      )
+      .where(and(eq(transfers.userId, userId), between(transfers.date, ...rangeOf(month))))
       .orderBy(desc(transfers.date), desc(transfers.createdAt));
+  },
+
+  search(userId: string, search: Search, limit: number): Promise<Transfer[]> {
+    const columns = {
+      text: sql`${transfers.note} || ' ' || ${from.name} || ' ' || ${to.name}`,
+      amount: transfers.amount,
+      date: transfers.date,
+    };
+    return select()
+      .where(and(eq(transfers.userId, userId), matches(search, columns)))
+      .orderBy(desc(transfers.date), desc(transfers.createdAt))
+      .limit(limit);
   },
 
   async get(userId: string, id: string): Promise<Transfer> {
@@ -101,12 +98,8 @@ export const transferRepository = {
     const input = parse(transferSchema, body);
     await getDb().transaction(async (tx) => {
       const [existing] = await tx.select().from(transfers).where(eq(transfers.id, id));
-      if (existing) {
-        if (existing.userId !== userId) throw notFound();
-        checkSameRecord(existing, input);
-        return;
-      }
-      await checkAccounts(tx, userId, input);
+      if (wasSaved(existing, userId, input, notFound)) return;
+      await checkOpenAccounts(tx, userId, [input.fromAccountId, input.toAccountId]);
       await keepingPockets(tx, userId, [input.fromAccountId], () =>
         tx.insert(transfers).values({ ...input, id, userId }),
       );
@@ -119,7 +112,12 @@ export const transferRepository = {
     await getDb().transaction(async (tx) => {
       const [current] = await tx.select().from(transfers).where(owned(userId, id));
       if (!current) throw notFound();
-      await checkAccounts(tx, userId, input);
+      await checkOpenAccounts(
+        tx,
+        userId,
+        [input.fromAccountId, input.toAccountId],
+        [current.fromAccountId, current.toAccountId],
+      );
       // The account that had received the money can lose it too.
       await keepingPockets(tx, userId, [input.fromAccountId, current.toAccountId], () =>
         tx.update(transfers).set(input).where(owned(userId, id)),

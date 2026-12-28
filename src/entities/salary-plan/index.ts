@@ -7,7 +7,6 @@ export {
 } from './api/requests';
 export {
   MAX_PARTS,
-  type PartKind,
   type PartStatus,
   partProgress,
   type SalaryMonth,

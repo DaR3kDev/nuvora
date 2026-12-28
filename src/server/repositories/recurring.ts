@@ -6,9 +6,9 @@ import { type Recurring, recurringSchema } from '~/entities/recurring/model/recu
 import { type Db, getDb, type Tx } from '../db/client';
 import { accounts, categories, recurring, transactions } from '../db/schema';
 import { HttpError } from '../http/route';
-import { checkSameRecord, parse, parseNewId } from '../http/validate';
-import { distributeIncome } from './income-distribution';
-import { bogotaToday } from './today';
+import { parse, parseNewId, wasSaved } from '../http/validate';
+import { distributeIncome } from '../rules/income-distribution';
+import { bogotaToday } from '../rules/today';
 import { checkReferences } from './transactions';
 
 const notFound = () => new HttpError(404, 'Ese movimiento ya no existe.');
@@ -135,12 +135,8 @@ export const recurringRepository = {
     const { date, ...input } = parse(recurringSchema, body);
     await getDb().transaction(async (tx) => {
       const [existing] = await tx.select().from(recurring).where(eq(recurring.id, id));
-      if (existing) {
-        if (existing.userId !== userId) throw notFound();
-        // Its date may have moved on already.
-        checkSameRecord(existing, input);
-        return;
-      }
+      // Its date may have moved on already.
+      if (wasSaved(existing, userId, input, notFound)) return;
       checkFuture(date);
       await checkReferences(tx, userId, { ...input, date });
       await tx.insert(recurring).values({ ...input, id, userId, startDate: date, nextDate: date });
@@ -154,7 +150,9 @@ export const recurringRepository = {
     await getDb().transaction(async (tx) => {
       const [current] = await tx.select().from(recurring).where(owned(userId, id));
       if (!current) throw notFound();
-      await checkReferences(tx, userId, { ...input, date });
+      // In an archived account it can only stay paused.
+      const kept = input.active ? undefined : current.accountId;
+      await checkReferences(tx, userId, { ...input, date }, kept);
       const dates = { startDate: current.startDate, nextDate: current.nextDate };
       if (date !== current.nextDate) {
         checkFuture(date);

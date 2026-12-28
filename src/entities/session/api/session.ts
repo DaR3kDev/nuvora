@@ -1,30 +1,37 @@
-import { authClient, endSession, queryClient } from '~/shared/api';
+import { randomUUID } from 'expo-crypto';
+import { authClient, endSession, outbox, queryClient } from '~/shared/api';
 
 import { toImage } from '../model/avatar';
 import type {
-  DeleteUserInput,
+  OwnPasswordInput,
   PasswordInput,
   ProfileInput,
+  RecoverInput,
   SignInInput,
   SignUpInput,
 } from '../model/credentials';
+import { forgetCode, showCode, waitForCode } from '../model/recovery-store';
 
 const messages: Record<string, string> = {
   INVALID_PASSWORD: 'La contraseña no es correcta.',
   INVALID_EMAIL_OR_PASSWORD: 'El correo o la contraseña no coinciden.',
-  USER_ALREADY_EXISTS: 'Ya hay una cuenta con ese correo. Entra con tu contraseña.',
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
-    'Ya hay una cuenta con ese correo. Entra con tu contraseña.',
+  INVALID_USERNAME_OR_PASSWORD: 'El usuario o la contraseña no coinciden.',
+  // It could never be a username: a name with spaces, for example.
+  INVALID_USERNAME: 'El usuario o la contraseña no coinciden.',
+  USERNAME_TOO_SHORT: 'El usuario o la contraseña no coinciden.',
+  USERNAME_TOO_LONG: 'El usuario o la contraseña no coinciden.',
+  INVALID_RECOVERY_CODE: 'El usuario o el código no coinciden.',
+  USERNAME_IS_ALREADY_TAKEN: 'Ese usuario ya está en uso. Prueba con otro.',
 };
 
-type Result = { error: { code?: string; status: number } | null };
+type Result<Data> = { data: Data; error: { code?: string; status: number } | null };
 
 /** Waits for an answer of Better Auth and rejects with a message that can be shown to the user. */
-async function check(answer: Promise<Result>) {
-  const { error } = await answer.catch(() => {
+async function check<Data>(answer: Promise<Result<Data>>) {
+  const { data, error } = await answer.catch(() => {
     throw new Error('No hay conexión con el servidor. Revisa tu red e inténtalo de nuevo.');
   });
-  if (!error) return;
+  if (!error) return data as NonNullable<Data>;
   const { code = '', status } = error;
   if (messages[code]) throw new Error(messages[code]);
   if (status === 429) throw new Error('Demasiados intentos. Espera un momento.');
@@ -49,18 +56,75 @@ export function useSession() {
 }
 
 // Signing in also starts clean: a session that expired by itself leaves its data behind.
-export async function signIn(input: SignInInput) {
+export async function signIn({ user, password }: SignInInput) {
   queryClient.clear();
-  await check(authClient.signIn.email(input));
+  await check(
+    user.includes('@')
+      ? authClient.signIn.email({ email: user, password })
+      : authClient.signIn.username({ username: user, password }),
+  );
 }
 
-export async function signUp(input: SignUpInput) {
+export async function signUp({ username, password }: SignUpInput) {
   queryClient.clear();
-  await check(authClient.signUp.email(input));
+  // Before there is a session, or the app would open for a moment.
+  waitForCode();
+  try {
+    await check(
+      authClient.signUp.email({
+        name: username,
+        username,
+        password,
+        // Better Auth needs one. ".invalid" never exists, so nobody can receive anything there.
+        email: `${randomUUID()}@nuvora.invalid`,
+      }),
+    );
+  } catch (reason) {
+    forgetCode();
+    throw reason;
+  }
 }
 
-export async function updateProfile({ name, symbol }: ProfileInput) {
-  await check(authClient.updateUser({ name, image: toImage(symbol) }));
+/** Replaces the previous code, which stops working. */
+export async function createRecoveryCode({ password }: OwnPasswordInput) {
+  const { code } = await check(
+    authClient.$fetch<{ code: string }>('/recovery-code', { method: 'POST', body: { password } }),
+  );
+  return code;
+}
+
+/** The first code of who has just registered. Without it the app opens anyway. */
+export async function prepareCode(input: OwnPasswordInput) {
+  try {
+    showCode(await createRecoveryCode(input));
+  } catch {
+    forgetCode();
+    throw new Error(
+      'Tu cuenta está lista, pero falta tu código de recuperación. Créalo en Perfil.',
+    );
+  }
+}
+
+/** Changes a forgotten password. The code is used up, and another one takes its place. */
+export async function recoverAccess(input: RecoverInput) {
+  queryClient.clear();
+  const { code } = await check(
+    authClient.$fetch<{ code: string }>('/sign-in/recovery', { method: 'POST', body: input }),
+  );
+  showCode(code);
+  // Better Auth only looks for the new session by itself after its own requests.
+  authClient.$store.notify('$sessionSignal');
+}
+
+export async function updateProfile({ name, username, symbol }: ProfileInput) {
+  await check(
+    authClient.updateUser({ name, image: toImage(symbol), ...(username && { username }) }),
+  );
+}
+
+/** In the account and not on the device: the totals have to be the same on all of them. */
+export async function saveMonthStart({ monthStart }: { monthStart: number }) {
+  await check(authClient.updateUser({ monthStart }));
 }
 
 /** Whoever was signed in somewhere else with the old one has to sign in again. */
@@ -75,8 +139,11 @@ export async function changePassword({ current, next }: PasswordInput) {
 }
 
 /** Deletes the user and everything they recorded. There is no way back. */
-export async function deleteUser({ password }: DeleteUserInput) {
+export async function deleteUser({ password }: OwnPasswordInput) {
+  // Asked before: the screens change user as soon as this one is gone.
+  const { userId } = outbox.store.getState();
   await check(authClient.deleteUser({ password }));
+  if (userId) outbox.forget(userId);
   queryClient.clear();
 }
 

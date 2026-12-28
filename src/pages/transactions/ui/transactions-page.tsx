@@ -7,7 +7,16 @@ import { useTransactions } from '~/entities/transaction';
 import { useTransfers } from '~/entities/transfer';
 import { useMonth } from '~/features/select-month';
 import { useAppNavigation } from '~/shared/navigation';
-import { Choices, EmptyState, IconButton, LoadStatus, MonthPicker, StaleNotice } from '~/shared/ui';
+import {
+  Choices,
+  EmptyState,
+  IconButton,
+  Landscape,
+  LoadQueries,
+  MonthPicker,
+  StaleNotice,
+} from '~/shared/ui';
+import { WaitingList } from '~/widgets/outbox';
 import { TransactionListScreen, withTransfers } from '~/widgets/transaction-list';
 
 const filters = [
@@ -41,21 +50,17 @@ export function TransactionsPage() {
       pending={transactions.isPlaceholderData || transfers.isPlaceholderData}
     >
       <StaleNotice queries={[transactions, transfers]} />
+      <WaitingList />
       <View className="gap-2">
         <MonthPicker month={month} onChange={setMonth} />
         <Choices label="Mostrar" options={filters} value={filter} onChange={setFilter} segmented />
       </View>
       {!loaded ? (
-        <LoadStatus
-          error={(transactions.error ?? transfers.error)?.message}
-          onRetry={() => {
-            transactions.refetch();
-            transfers.refetch();
-          }}
-        />
+        <LoadQueries queries={[transactions, transfers]} />
       ) : (
         visible.length === 0 && (
           <EmptyState
+            picture={<Landscape place="trail" />}
             title={empty[filter]}
             detail="Toca el botón + para registrar uno, o mira otro mes con las flechas."
           />

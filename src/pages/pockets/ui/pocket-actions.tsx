@@ -1,11 +1,10 @@
 import IconArrowsExchange from '@tabler/icons-react-native/IconArrowsExchange';
 import IconMinus from '@tabler/icons-react-native/IconMinus';
 import IconPlus from '@tabler/icons-react-native/IconPlus';
-import { Pressable, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { View } from 'react-native';
 
 import type { PocketMovementType } from '~/entities/pocket';
-import { Icon, type IconComponent, Text, usePressScale } from '~/shared/ui';
+import { Icon, type IconComponent, Press, Text } from '~/shared/ui';
 
 type Props = { receives: boolean; hasMoney: boolean; onMove: (type: PocketMovementType) => void };
 
@@ -30,20 +29,16 @@ export function PocketActions({ receives, hasMoney, onMove }: Props) {
 type ActionProps = { icon: IconComponent; label: string; main?: boolean; onPress: () => void };
 
 function Action({ icon, label, main, onPress }: ActionProps) {
-  const { style, handlers } = usePressScale();
   return (
-    <Animated.View style={[{ flex: 1 }, style]}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onPress}
-        {...handlers}
-        className={`min-h-16 items-center justify-center gap-1 rounded-2xl py-3 active:opacity-80 ${main ? 'bg-foreground' : 'bg-popover'}`}
-      >
-        <Icon icon={icon} size={22} color={main ? 'background' : 'text'} />
-        <Text variant="small" color={main ? 'onInk' : 'text'}>
-          {label}
-        </Text>
-      </Pressable>
-    </Animated.View>
+    <Press
+      boxStyle={{ flex: 1 }}
+      onPress={onPress}
+      className={`min-h-16 items-center justify-center gap-1 rounded-2xl py-3 active:opacity-80 ${main ? 'bg-foreground' : 'bg-popover'}`}
+    >
+      <Icon icon={icon} size={22} color={main ? 'background' : 'text'} />
+      <Text variant="small" color={main ? 'onInk' : 'text'}>
+        {label}
+      </Text>
+    </Press>
   );
 }

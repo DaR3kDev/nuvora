@@ -1,11 +1,23 @@
-import { and, eq, notExists, or, sql } from 'drizzle-orm';
-import { type Account, accountSchema } from '~/entities/account/model/account';
+import { and, eq, inArray, notExists, or } from 'drizzle-orm';
+import { type Account, accountSchema, accountStatusSchema } from '~/entities/account/model/account';
+import { type CardStatus, cardStatus } from '~/entities/account/model/card';
+import { formatMoney } from '~/shared/lib/money';
 
+import { byName } from '../db/by-name';
 import { type Db, getDb, type Tx } from '../db/client';
-import { accounts, pockets, recurring, transactions, transfers } from '../db/schema';
+import {
+  accounts,
+  debtPayments,
+  debts,
+  pockets,
+  recurring,
+  transactions,
+  transfers,
+} from '../db/schema';
 import { HttpError } from '../http/route';
 import { checkSameRecord, parse, parseNewId } from '../http/validate';
-import { accountBalance, accountReserved } from './balances';
+import { accountBalance, accountReserved } from '../rules/balances';
+import { bogotaToday } from '../rules/today';
 
 const notFound = () => new HttpError(404, 'Esa cuenta ya no existe.');
 
@@ -18,6 +30,10 @@ const select = (db: Db | Tx) =>
       name: accounts.name,
       type: accounts.type,
       initialBalance: accounts.initialBalance,
+      archived: accounts.archived,
+      creditLimit: accounts.creditLimit,
+      cutoffDay: accounts.cutoffDay,
+      paymentDay: accounts.paymentDay,
       balance: accountBalance,
       reserved: accountReserved,
     })
@@ -25,9 +41,7 @@ const select = (db: Db | Tx) =>
 
 export const accountRepository = {
   list(userId: string): Promise<Account[]> {
-    return select(getDb())
-      .where(eq(accounts.userId, userId))
-      .orderBy(sql`${accounts.name} COLLATE NOCASE`);
+    return select(getDb()).where(eq(accounts.userId, userId)).orderBy(byName(accounts.name));
   },
 
   async get(userId: string, id: string): Promise<Account> {
@@ -68,6 +82,52 @@ export const accountRepository = {
     return { id };
   },
 
+  /** An archived account must have nothing pending: nobody would see it. */
+  async setArchived(userId: string, id: string, body: unknown) {
+    const { archived } = parse(accountStatusSchema, body);
+    await getDb().transaction(async (tx) => {
+      const [account] = await select(tx).where(owned(userId, id));
+      if (!account) throw notFound();
+      if (archived) {
+        if (account.balance !== 0) {
+          throw new HttpError(
+            409,
+            `Para archivarla debe quedar en ${formatMoney(0)}. Pasa el saldo a otra cuenta.`,
+          );
+        }
+        const [pocket] = await tx
+          .select({ id: pockets.id })
+          .from(pockets)
+          .where(and(eq(pockets.accountId, id), inArray(pockets.status, ['active', 'paused'])))
+          .limit(1);
+        const [rule] = await tx
+          .select({ id: recurring.id })
+          .from(recurring)
+          .where(and(eq(recurring.accountId, id), eq(recurring.active, true)))
+          .limit(1);
+        if (pocket) throw new HttpError(409, 'Primero archiva o completa sus cajitas.');
+        if (rule) throw new HttpError(409, 'Primero pausa los movimientos que se repiten en ella.');
+      }
+      await tx.update(accounts).set({ archived }).where(owned(userId, id));
+    });
+    return { id };
+  },
+
+  /** What to pay of a credit card, and when. */
+  async cardStatus(userId: string, id: string): Promise<{ status: CardStatus | null }> {
+    const { type, balance, cutoffDay, paymentDay } = await this.get(userId, id);
+    if (type !== 'card' || cutoffDay === null || paymentDay === null) return { status: null };
+    const purchases = await getDb()
+      .select({
+        date: transactions.date,
+        amount: transactions.amount,
+        installments: transactions.installments,
+      })
+      .from(transactions)
+      .where(and(eq(transactions.accountId, id), eq(transactions.type, 'expense')));
+    return { status: cardStatus({ cutoffDay, paymentDay, balance }, purchases, bogotaToday()) };
+  },
+
   async remove(userId: string, id: string) {
     const db = getDb();
     const deleted = await db
@@ -77,6 +137,8 @@ export const accountRepository = {
           owned(userId, id),
           notExists(db.select().from(transactions).where(eq(transactions.accountId, id))),
           notExists(db.select().from(pockets).where(eq(pockets.accountId, id))),
+          notExists(db.select().from(debts).where(eq(debts.accountId, id))),
+          notExists(db.select().from(debtPayments).where(eq(debtPayments.accountId, id))),
           notExists(db.select().from(recurring).where(eq(recurring.accountId, id))),
           notExists(
             db
@@ -91,7 +153,7 @@ export const accountRepository = {
       await this.get(userId, id);
       throw new HttpError(
         409,
-        'No se puede eliminar: la cuenta tiene movimientos, cajitas o movimientos que se repiten.',
+        'No se puede eliminar: la cuenta tiene movimientos, cajitas, deudas o movimientos que se repiten. Puedes archivarla.',
       );
     }
   },

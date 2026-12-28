@@ -1,13 +1,26 @@
-import { AccountSymbol, accountTypeLabels, useAccounts } from '~/entities/account';
-import { useMoney } from '~/shared/lib';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import {
+  type Account,
+  AccountSymbol,
+  accountTypeLabels,
+  BankCard,
+  useAccounts,
+} from '~/entities/account';
+import { countOf, useMoney } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
 import {
+  Arrive,
   Button,
+  Disclosure,
   EmptyState,
+  Landscape,
   List,
   ListRow,
   Loaded,
   LoadStatus,
+  Press,
   RowIcon,
   StaleNotice,
   TabScreen,
@@ -16,11 +29,15 @@ import {
 } from '~/shared/ui';
 
 export function AccountsPage() {
-  const money = useMoney();
   const navigation = useAppNavigation();
   const open = (id: string) => navigation.navigate('Account', { id });
   const accounts = useAccounts();
-  const { data, error, refetch } = accounts;
+  const { data: all, error, refetch } = accounts;
+  const data = all?.filter(({ archived }) => !archived);
+  const archived = all?.filter((account) => account.archived) ?? [];
+  const cards = data?.filter(({ type }) => type === 'card') ?? [];
+  const others = data?.filter(({ type }) => type !== 'card') ?? [];
+  const [showing, setShowing] = useState(false);
 
   return (
     <TabScreen
@@ -44,38 +61,20 @@ export function AccountsPage() {
           )}
           {data.length === 0 ? (
             <EmptyState
+              picture={<Landscape place="valley" />}
               title="Aún no tienes cuentas"
               detail="Crea una por cada lugar donde guardas dinero: efectivo, banco o tarjeta."
               action={{ label: 'Crear cuenta', onPress: () => open('new') }}
             />
           ) : (
-            <List>
-              {data.map(({ id, name, type, balance, reserved }) => (
-                <ListRow
-                  key={id}
-                  title={name}
-                  leading={
-                    <RowIcon>
-                      <AccountSymbol type={type} />
-                    </RowIcon>
-                  }
-                  detail={
-                    reserved > 0
-                      ? `Disponible ${money(balance - reserved)}`
-                      : // Many people name an account after its type: once is enough.
-                        accountTypeLabels[type] === name
-                        ? undefined
-                        : accountTypeLabels[type]
-                  }
-                  trailing={
-                    <Text variant="amount" color={balance < 0 ? 'expense' : 'text'}>
-                      {money(balance)}
-                    </Text>
-                  }
-                  onPress={() => open(id)}
-                />
+            <View className="gap-4">
+              {others.length > 0 && <AccountList accounts={others} />}
+              {cards.map((account, index) => (
+                <Arrive key={account.id} index={others.length + index}>
+                  <CardButton account={account} />
+                </Arrive>
               ))}
-            </List>
+            </View>
           )}
           {data.length > 1 && (
             <Button
@@ -84,8 +83,60 @@ export function AccountsPage() {
               onPress={() => navigation.navigate('Transaction', { id: 'new', type: 'transfer' })}
             />
           )}
+          {archived.length > 0 && (
+            <Disclosure
+              title="Archivadas"
+              detail={countOf(archived.length, 'cuenta', 'cuentas')}
+              open={showing}
+              onToggle={() => setShowing(!showing)}
+            >
+              <AccountList accounts={archived} />
+            </Disclosure>
+          )}
         </Loaded>
       )}
     </TabScreen>
+  );
+}
+
+function CardButton({ account }: { account: Account }) {
+  const navigation = useAppNavigation();
+  return (
+    <Press onPress={() => navigation.navigate('AccountDetail', { id: account.id })}>
+      <BankCard account={account} />
+    </Press>
+  );
+}
+
+function AccountList({ accounts }: { accounts: Account[] }) {
+  const money = useMoney();
+  const navigation = useAppNavigation();
+  const detailOf = ({ name, type, balance, reserved, creditLimit }: Account) => {
+    if (reserved > 0) return `Disponible ${money(balance - reserved)}`;
+    if (creditLimit !== null) return `Te quedan ${money(creditLimit + balance)}`;
+    // Many people name an account after its type: once is enough.
+    return accountTypeLabels[type] === name ? undefined : accountTypeLabels[type];
+  };
+  return (
+    <List>
+      {accounts.map((account) => (
+        <ListRow
+          key={account.id}
+          title={account.name}
+          leading={
+            <RowIcon>
+              <AccountSymbol type={account.type} />
+            </RowIcon>
+          }
+          detail={detailOf(account)}
+          trailing={
+            <Text variant="amount" color={account.balance < 0 ? 'expense' : 'text'}>
+              {money(account.balance)}
+            </Text>
+          }
+          onPress={() => navigation.navigate('AccountDetail', { id: account.id })}
+        />
+      ))}
+    </List>
   );
 }
