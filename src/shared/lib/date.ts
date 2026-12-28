@@ -16,9 +16,32 @@ const months = [
 ];
 const weekdays = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
+/**
+ * A month is YYYY-MM, and YYYY-MM~DD for who starts it on another day, such as payday. The day goes
+ * inside so that nothing can add up the same month with different days.
+ */
 export const monthSchema = z
   .string()
-  .regex(/^20\d{2}-(0[1-9]|1[0-2])$/, 'Usa el formato AAAA-MM para el mes.');
+  .regex(
+    /^20\d{2}-(0[1-9]|1[0-2])(~(0[2-9]|[12]\d|3[01]))?$/,
+    'Usa el formato AAAA-MM para el mes.',
+  );
+
+/** Day of the month on which it starts. A short month uses its last one. */
+export const monthStartSchema = z
+  .int('Elige un día del 1 al 31.')
+  .min(1, 'Elige un día del 1 al 31.')
+  .max(31, 'Elige un día del 1 al 31.');
+
+function readMonth(month: string) {
+  const [name, start = '1'] = month.split('~');
+  const [year, number] = name.split('-').map(Number);
+  return { year, number, start: Number(start) };
+}
+
+/** Another month name with the same start, or the same name with another start. */
+export const withStart = (month: string, start: number) =>
+  start === 1 ? month.slice(0, 7) : `${month.slice(0, 7)}~${String(start).padStart(2, '0')}`;
 
 function toDay(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -47,20 +70,52 @@ export function isDay(value: string) {
 /** The month of a moment, in the device's time zone. */
 export const monthOf = (moment: Date) => toDay(moment).slice(0, 7);
 
-export function currentMonth() {
-  return today().slice(0, 7);
+export function shiftMonth(month: string, delta: number) {
+  const { year, number, start } = readMonth(month);
+  return withStart(toDay(new Date(year, number - 1 + delta, 1)), start);
 }
 
-export function shiftMonth(month: string, delta: number) {
-  const [year, number] = month.split('-').map(Number);
-  return toDay(new Date(year, number - 1 + delta, 1)).slice(0, 7);
+/** Paid from the 16 on, the money is for the month that comes: it takes the name of that one. */
+function firstDay(month: string) {
+  const { year, number, start } = readMonth(month);
+  const from = start > 15 ? number - 1 : number;
+  const last = new Date(year, from, 0).getDate();
+  return toDay(new Date(year, from - 1, Math.min(start, last)));
+}
+
+/** First and last day of a month. */
+export const rangeOf = (month: string): [string, string] => [
+  firstDay(month),
+  dayBefore(firstDay(shiftMonth(month, 1))),
+];
+
+/** The month a day belongs to, when they start on `start`. */
+export function monthAt(day: string, start: number) {
+  const month = withStart(day, start);
+  if (day < firstDay(month)) return shiftMonth(month, -1);
+  const next = shiftMonth(month, 1);
+  return day < firstDay(next) ? month : next;
+}
+
+/** Of a month, counting today. 0 for the ones that are not the current one. */
+export function daysLeftIn(month: string, now: string) {
+  const [first, last] = rangeOf(month);
+  if (now < first || now > last) return 0;
+  return (Date.parse(last) - Date.parse(now)) / 86_400_000 + 1;
 }
 
 /** "2026-12" → "Diciembre 2026" */
 export function formatMonth(month: string) {
-  const [year, number] = month.split('-').map(Number);
+  const { year, number } = readMonth(month);
   const name = months[number - 1];
   return `${name[0].toUpperCase()}${name.slice(1)} ${year}`;
+}
+
+/** "Del 25 de noviembre al 24 de diciembre", or nothing when it is a month of the calendar. */
+export function formatRange(month: string) {
+  if (readMonth(month).start === 1) return null;
+  const [first, last] = rangeOf(month).map((day) => formatDayOfMonth(day, day));
+  return `Del ${first} al ${last}`;
 }
 
 /** "2026-12-26" → "26 de diciembre de 2026" */

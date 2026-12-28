@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import {
+  createOrKeep,
   deleteRecord,
-  fromList,
+  detailQuery,
   keepLastMonth,
   monthQuery,
-  request,
   saveRecord,
 } from '~/shared/api';
 
@@ -18,14 +18,13 @@ export const transfersQuery = (month: string) =>
 export const useTransfers = (month: string) =>
   useQuery({ ...transfersQuery(month), ...keepLastMonth });
 
-export const useTransfer = (id: string) =>
-  useQuery({
-    queryKey: ['transfers', 'detail', id],
-    queryFn: ({ signal }) => request<Transfer>(`${path}/${encodeURIComponent(id)}`, { signal }),
-    ...fromList<Transfer>(['transfers', 'list'], id),
-  });
+export const useTransfer = (id: string) => useQuery(detailQuery<Transfer>('transfers', path, id));
 
-export const saveTransfer = (id: string, isNew: boolean, input: TransferInput) =>
-  saveRecord(path, id, isNew, input);
+/** Returns whether it is waiting for a connection. `title` names it in the meantime. */
+export const createTransfer = (id: string, input: TransferInput, title: string) =>
+  createOrKeep(path, id, input, { title, date: input.date, amount: input.amount });
+
+export const updateTransfer = (id: string, input: TransferInput) =>
+  saveRecord(path, id, false, input);
 
 export const deleteTransfer = (id: string) => deleteRecord(path, id);

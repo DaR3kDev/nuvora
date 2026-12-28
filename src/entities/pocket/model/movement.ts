@@ -1,14 +1,11 @@
 import * as z from 'zod';
-import { MAX_AMOUNT } from '~/shared/lib/money';
+import { amountSchema, chosenSchema, noteSchema } from '~/shared/lib/fields';
 
 const common = {
-  amount: z
-    .int('El valor debe ser un número entero.')
-    .min(1, 'Escribe un valor mayor que cero.')
-    .max(MAX_AMOUNT, 'El valor es demasiado grande.'),
-  note: z.string().trim().max(120, 'La nota admite máximo 120 caracteres.'),
+  amount: amountSchema,
+  note: noteSchema,
 };
-const pocketId = z.string('Elige una cajita.').min(1, 'Elige una cajita.');
+const pocketId = chosenSchema('Elige una cajita.');
 
 /** Checked by the form before sending and by the API before saving. */
 export const pocketMovementSchema = z.discriminatedUnion(

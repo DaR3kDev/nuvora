@@ -3,7 +3,7 @@ import IconEyeOff from '@tabler/icons-react-native/IconEyeOff';
 import { type ComponentProps, useState } from 'react';
 import type { FieldValues } from 'react-hook-form';
 
-import { IconButton } from '../icon-button';
+import { IconButton } from '../actions/icon-button';
 import { FormTextField } from './controlled';
 
 type Props<T extends FieldValues> = Omit<

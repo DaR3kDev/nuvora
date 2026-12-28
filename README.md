@@ -32,7 +32,7 @@ cajitas para tus metas y repartes tu salario como quieras. Es gratis y no se con
 Todavía no está en Google Play, así que Android pide permiso para instalarla. El código también sirve para iOS, pero
 aún no hay una versión para descargar.
 
-1. Crea tu usuario con un correo y una contraseña.
+1. Crea tu usuario con un nombre y una contraseña. No hace falta un correo.
 2. Agrega tus cuentas, como el banco o el efectivo, con lo que tienen hoy.
 3. Pulsa **+** para anotar un gasto, un ingreso o una transferencia.
 
@@ -43,9 +43,12 @@ La misma cuenta funciona en el teléfono y en el navegador.
 | Dónde                          | Qué puedes hacer                                                                                                       |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | **Inicio**                     | Ver cuánto tienes disponible, lo que entró y salió en el mes y en qué gastaste.                                        |
-| **Movimientos**                | Revisar cada mes y buscar por nota, categoría, cuenta o valor.                                                         |
+| **Movimientos**                | Revisar cada mes y buscar por texto, tipo, fechas o valor.                                                             |
 | **Cajitas**                    | Apartar dinero para una meta, con un aporte cada mes o un porcentaje de cada ingreso. [Cajitas](docs/uso.md#cajitas)   |
 | **Cuentas**                    | Llevar el saldo de cada una y pasar dinero entre ellas. [Transferencias](docs/uso.md#transferencias)                   |
+| **Tarjetas de crédito**        | Saber cuánto pagar, cuándo y cuánto cupo queda. [Tarjetas](docs/uso.md#tarjetas-de-crédito)                            |
+| **Presupuestos**               | Poner un tope al mes a cada categoría. [Presupuestos](docs/uso.md#presupuestos)                                        |
+| **Deudas y préstamos**         | Llevar lo que debes y lo que te deben, con cada abono. [Deudas](docs/uso.md#deudas-y-préstamos)                        |
 | **Reparto del salario**        | Dividirlo en las partes que quieras y ver cuánto queda en cada una. [Cómo se calcula](docs/uso.md#reparto-del-salario) |
 | **Movimientos que se repiten** | Anotar una sola vez el arriendo, los servicios o tu salario. [Cómo funcionan](docs/uso.md#movimientos-que-se-repiten)  |
 | **Comparar meses**             | Ver tus últimos seis meses y qué categorías cambiaron.                                                                 |

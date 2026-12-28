@@ -6,6 +6,7 @@ import {
   Button,
   EmptyState,
   FormScreen,
+  Landscape,
   List,
   ListRow,
   Loaded,
@@ -32,6 +33,7 @@ export function RecurringListPage() {
         <Loaded>
           {data.length === 0 ? (
             <EmptyState
+              picture={<Landscape place="trail" />}
               title="Anótalo una sola vez"
               detail="Arriendo, servicios, suscripciones o tu salario: Nuvora los registra en su fecha."
             />

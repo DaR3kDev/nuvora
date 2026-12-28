@@ -8,7 +8,7 @@ import IconPigFilled from '@tabler/icons-react-native/IconPigFilled';
 import IconPlus from '@tabler/icons-react-native/IconPlus';
 import IconReceipt from '@tabler/icons-react-native/IconReceipt';
 import IconReceiptFilled from '@tabler/icons-react-native/IconReceiptFilled';
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import {
   Pressable,
   Animated as RNAnimated,
@@ -21,11 +21,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAccounts } from '~/entities/account';
 import { useCategories } from '~/entities/category';
+import { useDebts } from '~/entities/debt';
 import { useScheduledContributions } from '~/entities/pocket';
+import { useRecurringList } from '~/entities/recurring';
 import { usePreparedMonths } from '~/features/select-month';
 import { type TabParams, useAppNavigation } from '~/shared/navigation';
 import { useTheme } from '~/shared/theme';
-import { Icon, type IconComponent, Pop, Text, usePressScale } from '~/shared/ui';
+import { Icon, type IconComponent, Pop, Press, Text, usePressScale } from '~/shared/ui';
 
 const HEIGHT = 64;
 /** On a wide window the sections stay near each other. */
@@ -55,6 +57,7 @@ export function AppTabBar({ state, navigation, position }: MaterialTopTabBarProp
   useAccounts();
   useCategories();
   usePreparedMonths();
+  usePreparedLists();
   usePreparedTabs(navigation);
   return (
     <View
@@ -96,6 +99,17 @@ export function AppTabBar({ state, navigation, position }: MaterialTopTabBarProp
       </View>
     </View>
   );
+}
+
+/** Keeps at hand what is one touch away, once what is on screen has had time to load. */
+function usePreparedLists() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+  useDebts(ready);
+  useRecurringList(ready);
 }
 
 /** Draws the other tabs once the one that opened has been on screen for a moment, one at a time. */
@@ -168,19 +182,15 @@ function TabButton({ label, icon, isFocused, onPress }: TabButtonProps) {
 function AddButton() {
   const navigation = useAppNavigation();
   const theme = useTheme();
-  const { style, handlers } = usePressScale();
   return (
-    <Animated.View style={[styles.tab, style]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Registrar movimiento"
-        onPress={() => navigation.navigate('Transaction', { id: 'new' })}
-        {...handlers}
-        style={[styles.add, { backgroundColor: theme.accent }]}
-      >
-        <Icon icon={IconPlus} color="onAccent" />
-      </Pressable>
-    </Animated.View>
+    <Press
+      boxStyle={styles.tab}
+      accessibilityLabel="Registrar movimiento"
+      onPress={() => navigation.navigate('Transaction', { id: 'new' })}
+      style={[styles.add, { backgroundColor: theme.accent }]}
+    >
+      <Icon icon={IconPlus} color="onAccent" />
+    </Press>
   );
 }
 

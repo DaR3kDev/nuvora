@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import { authClient } from './auth-client';
+import { authClient } from './session/auth-client';
 
 type Options = { method?: 'POST' | 'PUT' | 'DELETE'; body?: unknown; signal?: AbortSignal };
 
@@ -64,3 +64,6 @@ export async function request<T>(path: string, { method, body, signal }: Options
   }
   return payload;
 }
+
+/** The address of one record of `path`. */
+export const recordPath = (path: string, id: string) => `${path}/${encodeURIComponent(id)}`;

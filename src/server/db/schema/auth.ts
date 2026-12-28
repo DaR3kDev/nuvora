@@ -9,9 +9,14 @@ const updatedAt = () => integer('updated_at', { mode: 'timestamp_ms' }).notNull(
 export const users = sqliteTable('auth_users', {
   id: text().primaryKey(),
   name: text().notNull(),
+  /** Without capitals or accents. Empty in who registered with an email and has not chosen one. */
+  username: text().unique(),
+  /** Better Auth needs one. Who registers with a username gets one that does not exist. */
   email: text().notNull().unique(),
   emailVerified: integer('email_verified', { mode: 'boolean' }).notNull().default(false),
   image: text(),
+  /** Day of the month on which it starts for them, such as payday. */
+  monthStart: integer('month_start').notNull().default(1),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -55,6 +60,16 @@ export const credentials = sqliteTable(
   },
   (table) => [index('auth_credentials_user').on(table.userId)],
 );
+
+/** What changes a forgotten password, one for each user. */
+export const recoveryCodes = sqliteTable('auth_recovery_codes', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  /** The code itself is not saved: only its user has it. */
+  hash: text().notNull(),
+  createdAt: createdAt(),
+});
 
 /** Attempts of each address, counted here because every copy of the server has its own memory. */
 export const rateLimits = sqliteTable('auth_rate_limits', {

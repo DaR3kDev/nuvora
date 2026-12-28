@@ -1,12 +1,12 @@
-import { useState } from 'react';
 import { type FieldErrors, type FieldValues, useFormState } from 'react-hook-form';
 import { StyleSheet } from 'react-native';
 import { Spacing } from '../../theme';
-import { Button } from '../button';
-import { DeleteButton } from '../delete-button';
-import { useMainAction } from '../main-action';
+import { Button } from '../actions/button';
+import { DeleteButton } from '../actions/delete-button';
+import { useMainAction } from '../actions/main-action';
+import { toast } from '../feedback/toast';
+import { usePending } from '../feedback/use-pending';
 import { Glide } from '../motion';
-import { toast } from '../toast';
 import { type SaveOptions, useSave } from './use-save';
 
 type Deletion = {
@@ -16,6 +16,8 @@ type Deletion = {
   /** What the notice says afterwards. */
   deleted: string;
   run: () => Promise<unknown>;
+  /** Where to go instead of `onDone`, when the screen before showed what no longer exists. */
+  onDeleted?: () => void;
 };
 
 type Props<Values extends FieldValues, Input> = SaveOptions<Values, Input> & {
@@ -48,7 +50,7 @@ export function FormActions<Values extends FieldValues, Input>({
   inline = false,
 }: Props<Values, Input>) {
   const { isSubmitting, errors } = useFormState({ control: form.control });
-  const [deleting, setDeleting] = useState(false);
+  const [deleting, runDeletion] = usePending();
   const save = useSave({ form, onSave, onDone, savedMessage });
   const pending = isSubmitting || deleting;
   const label = pending ? 'Un momento…' : saveLabel;
@@ -58,17 +60,12 @@ export function FormActions<Values extends FieldValues, Input>({
     !inline,
   );
 
-  async function remove({ run, deleted }: Deletion) {
-    setDeleting(true);
-    try {
+  const remove = ({ run, deleted, onDeleted = onDone }: Deletion) =>
+    runDeletion(async () => {
       await run();
       toast.success(deleted);
-      onDone?.();
-    } catch (reason) {
-      toast.error((reason as Error).message);
-    }
-    setDeleting(false);
-  }
+      onDeleted?.();
+    });
 
   if (!inline && !deletion) return null;
   return (

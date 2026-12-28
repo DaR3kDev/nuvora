@@ -1,11 +1,13 @@
 import { type QueryObserverOptions, useQueries } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
+import { budgetsQuery } from '~/entities/budget';
 import { salaryMonthQuery } from '~/entities/salary-plan';
+import { useCurrentMonth } from '~/entities/session';
 import { summaryQuery } from '~/entities/summary';
 import { transactionsQuery } from '~/entities/transaction';
 import { transfersQuery } from '~/entities/transfer';
-import { shiftMonth, useToday } from '~/shared/lib';
+import { shiftMonth } from '~/shared/lib';
 
 import { useMonth } from './use-month';
 
@@ -15,7 +17,7 @@ const WAIT = 1000;
 /** Asks for the months next to the chosen one before they are wanted, so they open at once. */
 export function usePreparedMonths() {
   const { month } = useMonth();
-  const current = useToday().slice(0, 7);
+  const current = useCurrentMonth();
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setReady(true), WAIT);
@@ -32,6 +34,7 @@ export function usePreparedMonths() {
           transactionsQuery(other),
           transfersQuery(other),
           salaryMonthQuery(other),
+          budgetsQuery(other),
         ] as QueryObserverOptions[]
       ).map((query) => ({
         ...query,
