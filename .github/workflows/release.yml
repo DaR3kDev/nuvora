@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: La etiqueta dice la versión de la app
@@ -57,12 +57,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/prepare
       # Se compila primero: si falla, producción queda como estaba.
       - run: bunx expo export --platform web
-      - run: bunx eas-cli@^28.5.0 env:exec production "bun run db:migrate" --non-interactive
-      - run: bunx eas-cli@^28.5.0 deploy --prod --environment production --no-source-maps --non-interactive
+      - run: bunx eas-cli@28.5.0 env:exec production "bun run db:migrate" --non-interactive
+      - run: bunx eas-cli@28.5.0 deploy --prod --environment production --no-source-maps --non-interactive
       - name: El servidor responde
         run: curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors https://nuvora.expo.app/api/auth/ok
 
@@ -75,11 +75,11 @@ jobs:
     permissions:
       contents: write # crear la release
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/prepare
       - name: Crear el APK en Expo
         run: |
-          bunx eas-cli@^28.5.0 build --profile preview --platform android --non-interactive --wait --json > build.json
+          bunx eas-cli@28.5.0 build --profile preview --platform android --non-interactive --wait --json > build.json
           url=$(jq -er '.[0].artifacts | .applicationArchiveUrl // .buildUrl' build.json)
           curl --fail --silent --show-error --location --retry 3 --output Nuvora.apk "$url"
       - name: Publicar

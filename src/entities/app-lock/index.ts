@@ -1,5 +1,6 @@
 export { askBiometrics, type BiometricSupport, getBiometricSupport } from './api/biometrics';
 export { canLock } from './api/storage';
+export { isExhausted } from './model/attempts';
 export {
   checkPin,
   lock,

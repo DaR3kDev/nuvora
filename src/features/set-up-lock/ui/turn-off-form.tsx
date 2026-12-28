@@ -16,9 +16,10 @@ export function TurnOffForm({ onDone }: { onDone: () => void }) {
     <>
       <FormTextField control={form.control} name="current" label="PIN actual" {...pinFieldProps} />
       <FormActions
+        inline
         form={form}
         saveLabel="Quitar bloqueo"
-        savedMessage="Quitaste el bloqueo."
+        savedMessage="Bloqueo quitado"
         onSave={async ({ current }) => {
           await confirmPin(current);
           await removeLock();

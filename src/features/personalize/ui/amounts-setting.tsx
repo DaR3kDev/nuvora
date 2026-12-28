@@ -11,7 +11,7 @@ export function AmountsSetting() {
   return (
     <SwitchRow
       label="Ocultar valores"
-      detail="Para abrir Nuvora con gente cerca. También con el ojo de Inicio."
+      detail="Para abrir Nuvora con gente cerca. También con el ojo de Inicio"
       value={useHidden()}
       onChange={setHidden}
     />

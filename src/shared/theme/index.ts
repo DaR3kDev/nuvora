@@ -2,8 +2,9 @@ export {
   accentColors,
   MaxContentWidth,
   Spacing,
-  TabBar,
   type ThemeColor,
+  themeOf,
   useColorScheme,
+  useInkColors,
   useTheme,
 } from './theme';

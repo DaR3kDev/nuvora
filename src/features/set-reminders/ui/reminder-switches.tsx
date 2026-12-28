@@ -8,7 +8,7 @@ import {
   setReminders,
   useReminderSettings,
 } from '~/entities/reminders';
-import { Appear, Button, Choices, FormError, SwitchRow } from '~/shared/ui';
+import { Appear, Button, Card, Choices, FormError, SwitchRow } from '~/shared/ui';
 
 const DEFAULT_HOUR: DailyHour = 20;
 
@@ -30,24 +30,28 @@ export function ReminderSwitches({ userId }: { userId: string }) {
   }
 
   return (
-    <View className="gap-6">
-      <SwitchRow
-        label="Pagos que se repiten"
-        detail="Un aviso el día antes, a las 9 a. m."
-        value={payments}
-        onChange={(on) =>
-          on ? turnOn({ payments: true }) : setReminders(userId, { payments: on })
-        }
-      />
-      <View className="gap-3">
+    <View className="gap-3">
+      <Card>
         <SwitchRow
-          label="Anotar los gastos del día"
-          detail="Un aviso diario, a la hora que elijas."
-          value={daily !== null}
+          label="Pagos que se repiten"
+          detail="Un aviso el día antes, a las 9 a. m."
+          value={payments}
           onChange={(on) =>
-            on ? turnOn({ daily: DEFAULT_HOUR }) : setReminders(userId, { daily: null })
+            on ? turnOn({ payments: true }) : setReminders(userId, { payments: on })
           }
         />
+      </Card>
+      <View className="gap-3">
+        <Card>
+          <SwitchRow
+            label="Anotar los gastos del día"
+            detail="Un aviso diario, a la hora que elijas."
+            value={daily !== null}
+            onChange={(on) =>
+              on ? turnOn({ daily: DEFAULT_HOUR }) : setReminders(userId, { daily: null })
+            }
+          />
+        </Card>
         {daily !== null && (
           <Appear>
             <Choices

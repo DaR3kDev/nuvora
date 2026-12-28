@@ -1,4 +1,4 @@
-import { authClient, queryClient } from '~/shared/api';
+import { authClient, endSession, queryClient } from '~/shared/api';
 
 import { toImage } from '../model/avatar';
 import type {
@@ -29,9 +29,8 @@ async function check(answer: Promise<Result>) {
   if (messages[code]) throw new Error(messages[code]);
   if (status === 429) throw new Error('Demasiados intentos. Espera un momento.');
   if (status === 401) {
-    // Closed from another device, or its user no longer exists. The signed cookie would keep the app
-    // open for some minutes more, with every change to the user failing: it goes to sign in instead.
-    await authClient.signOut().catch(() => {});
+    // Closed from another device, or its user no longer exists.
+    await endSession();
     queryClient.clear();
     throw new Error('Tu sesión ya había terminado. Entra de nuevo y vuelve a intentarlo.');
   }

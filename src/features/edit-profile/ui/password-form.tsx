@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { changePassword, passwordSchema } from '~/entities/session';
 import { FormActions, FormPasswordField, useSave } from '~/shared/ui';
 
-const savedMessage = 'Cambiaste tu contraseña.';
+const savedMessage = 'Contraseña cambiada';
 
 export function PasswordForm({ onDone }: { onDone: () => void }) {
   const form = useForm({

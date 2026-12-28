@@ -1,13 +1,11 @@
+import IconInfoCircle from '@tabler/icons-react-native/IconInfoCircle';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { Pocket } from '~/entities/pocket';
+import { byBalance, type Pocket, TONE_COUNT, toneAt, usePocketPaint } from '~/entities/pocket';
 import { AmountsButton } from '~/features/personalize';
 import { useMoney } from '~/shared/lib';
 import { type AppNavigation, useAppNavigation } from '~/shared/navigation';
-import { Appear, Glide, Text } from '~/shared/ui';
-
-/** How strong the violet of each pocket is, from the fullest one. Their count is the row limit. */
-const SHADES = [0.5, 0.36, 0.26, 0.18, 0.12];
+import { Amount, FillTo, Glide, IconButton, Text } from '~/shared/ui';
 
 type Props = {
   balance: number;
@@ -20,11 +18,9 @@ type Props = {
 type Part = { key: string; label: string; amount: number; onPress?: () => void };
 
 function toParts(pockets: Pocket[], navigation: AppNavigation): Part[] {
-  const own = pockets
-    .filter(({ status }) => status !== 'archived')
-    .sort((a, b) => b.balance - a.balance);
-  // With more pockets than shades, the smallest ones share the last row.
-  const shown = own.length > SHADES.length ? own.slice(0, SHADES.length - 1) : own;
+  const own = byBalance(pockets);
+  // With more pockets than tones, the smallest ones share the last row.
+  const shown = own.length > TONE_COUNT ? own.slice(0, TONE_COUNT - 1) : own;
   const rest = own.slice(shown.length);
   const parts: Part[] = shown.map(({ id, name, balance }) => ({
     key: id,
@@ -57,28 +53,32 @@ export function Balance({ balance, reserved, pockets }: Props) {
     <View className="gap-4">
       <View>
         <View className="-mr-3 flex-row items-center justify-between">
-          <Text color="textSecondary">Libre para gastar</Text>
+          <View className="flex-row items-center">
+            <Text color="textSecondary">Libre para gastar</Text>
+            <IconButton
+              label="Qué significa libre para gastar"
+              icon={IconInfoCircle}
+              size={18}
+              color="textSecondary"
+              onPress={() => navigation.navigate('Help')}
+            />
+          </View>
           <AmountsButton />
         </View>
-        <Appear key={money(available)}>
-          <Text
-            variant="display"
-            color={available < 0 ? 'expense' : 'text'}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-          >
-            {money(available)}
-          </Text>
-        </Appear>
+        <Amount variant="display" color={available < 0 ? 'expense' : 'text'} value={available} />
       </View>
       {split && (
-        <>
-          <View className="h-8 flex-row gap-1">
-            {available > 0 && <Block amount={available} opacity={1} />}
-            {parts.map(
-              ({ key, amount }, index) =>
-                amount > 0 && <Block key={key} amount={amount} opacity={SHADES[index]} />,
-            )}
+        <View className="overflow-hidden rounded-2xl bg-popover pt-4 pb-1">
+          <View className="mx-4 mb-2 h-8 overflow-hidden rounded-md">
+            <FillTo percent={100}>
+              <View className="flex-1 flex-row gap-1">
+                {available > 0 && <Block id="" amount={available} tone={1} />}
+                {parts.map(
+                  ({ key, amount }, index) =>
+                    amount > 0 && <Block key={key} id={key} amount={amount} tone={toneAt(index)} />,
+                )}
+              </View>
+            </FillTo>
           </View>
           <View>
             {parts.map(({ key, label, amount, onPress }, index) => (
@@ -87,19 +87,16 @@ export function Balance({ balance, reserved, pockets }: Props) {
                 accessibilityRole={onPress && 'button'}
                 disabled={!onPress}
                 onPress={onPress}
-                className="-mx-3 min-h-11 flex-row items-center gap-3 rounded-xl px-3 active:bg-secondary"
+                className="min-h-11 flex-row items-center gap-3 px-4 active:bg-secondary"
               >
-                <View
-                  className="size-2.5 rounded-sm bg-primary"
-                  style={{ opacity: SHADES[index] }}
-                />
+                <Mark id={key} tone={toneAt(index)} />
                 <Text numberOfLines={1} className="flex-1">
                   {label}
                 </Text>
                 <Text variant="amount">{money(amount)}</Text>
               </Pressable>
             ))}
-            <View className="min-h-11 flex-row items-center gap-3">
+            <View className="min-h-11 flex-row items-center gap-3 px-4">
               <Text color="textSecondary" className="flex-1">
                 Total en tus cuentas
               </Text>
@@ -108,16 +105,25 @@ export function Balance({ balance, reserved, pockets }: Props) {
               </Text>
             </View>
           </View>
-        </>
+        </View>
       )}
     </View>
   );
 }
 
-function Block({ amount, opacity }: { amount: number; opacity: number }) {
+type PaintedProps = { /** Of its pocket, if it is one. */ id: string; tone: number };
+
+/** Links a row to its block of the bar. */
+function Mark({ id, tone }: PaintedProps) {
+  const { paint } = usePocketPaint(id, tone);
+  return <View className="size-2.5 rounded-sm" style={paint} />;
+}
+
+function Block({ id, amount, tone }: PaintedProps & { amount: number }) {
+  const { paint } = usePocketPaint(id, tone);
   return (
     <Glide style={[styles.block, { flexGrow: amount }]}>
-      <View className="flex-1 rounded-md bg-primary" style={{ opacity }} />
+      <View className="flex-1 rounded-md" style={paint} />
     </Glide>
   );
 }

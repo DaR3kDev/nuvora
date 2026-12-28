@@ -16,6 +16,12 @@ const filters = [
   { value: 'expense', label: 'Gastos' },
 ] as const;
 
+const empty = {
+  all: 'No hay movimientos este mes',
+  income: 'No hay ingresos este mes',
+  expense: 'No hay gastos este mes',
+};
+
 export function TransactionsPage() {
   const { month, setMonth } = useMonth();
   const [filter, setFilter] = useState<(typeof filters)[number]['value']>('all');
@@ -50,8 +56,8 @@ export function TransactionsPage() {
       ) : (
         visible.length === 0 && (
           <EmptyState
-            title="No hay movimientos"
-            detail="Prueba con otro mes o filtro, o registra uno con el botón +."
+            title={empty[filter]}
+            detail="Toca el botón + para registrar uno, o mira otro mes con las flechas."
           />
         )
       )}

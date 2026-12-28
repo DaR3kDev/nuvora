@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { isExhausted, useLockStore } from '~/entities/app-lock';
 import { SignOutButton } from '~/features/sign-out';
 import { UnlockPad } from '~/features/unlock-app';
 import { Spacing, useTheme } from '~/shared/theme';
@@ -11,6 +12,7 @@ export function LockScreen({ biometrics }: { biometrics: boolean }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [forgotten, setForgotten] = useState(false);
+  const exhausted = useLockStore(({ attempts }) => isExhausted(attempts));
   return (
     <ScrollView
       style={{ backgroundColor: theme.background }}
@@ -26,7 +28,7 @@ export function LockScreen({ biometrics }: { biometrics: boolean }) {
         </Text>
       </View>
       <UnlockPad biometrics={biometrics} />
-      {forgotten ? (
+      {forgotten || exhausted ? (
         <View style={styles.forgotten}>
           <Text color="textSecondary" style={styles.center}>
             Cierra la sesión y vuelve a entrar con tu correo y contraseña. Luego podrás crear otro

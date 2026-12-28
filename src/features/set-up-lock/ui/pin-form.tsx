@@ -49,9 +49,10 @@ export function PinForm({ userId, hasPin, onDone }: Props) {
       />
       <FormTextField control={control} name="repeated" label="Repite el PIN" {...pinFieldProps} />
       <FormActions
+        inline
         form={form}
         saveLabel={hasPin ? 'Cambiar PIN' : 'Activar bloqueo'}
-        savedMessage={hasPin ? 'Cambiaste tu PIN.' : 'Activaste el bloqueo.'}
+        savedMessage={hasPin ? 'PIN cambiado' : 'Bloqueo activado'}
         onSave={async ({ current, pin }) => {
           if (hasPin) await confirmPin(current);
           await setPin(userId, pin);

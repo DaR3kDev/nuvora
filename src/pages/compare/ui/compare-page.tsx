@@ -5,6 +5,7 @@ import { type History, useHistory } from '~/entities/history';
 import { formatMonth, useMoney, useToday } from '~/shared/lib';
 import {
   Appear,
+  Card,
   Choices,
   EmptyState,
   FormScreen,
@@ -72,11 +73,13 @@ function Comparison({ history: { months, categories } }: { history: History }) {
           </Text>
         )}
       </Appear>
-      <MonthBars
-        months={months.map((month) => ({ month: month.month, total: month[kind] }))}
-        chosen={chosen}
-        onChoose={setChosen}
-      />
+      <Card>
+        <MonthBars
+          months={months.map((month) => ({ month: month.month, total: month[kind] }))}
+          chosen={chosen}
+          onChoose={setChosen}
+        />
+      </Card>
       {kind === 'expense' && before && (
         <CategoryChanges categories={categories} chosen={chosen} before={nameOf(before.month)} />
       )}
@@ -106,23 +109,25 @@ function CategoryChanges({ categories, chosen, before }: ChangesProps) {
   if (changes.length === 0) return null;
   return (
     <Section title={`Qué cambió frente a ${before}`}>
-      <View className="gap-4">
-        {changes.map(({ id, name, total, change }) => (
-          <View key={id} className="flex-row items-center gap-3">
-            <View className="flex-1">
-              <Text numberOfLines={1}>{name}</Text>
-              <Text variant="small" color="textSecondary">
-                {change === 0
-                  ? 'Igual'
-                  : change > 0
-                    ? `${money(change)} más`
-                    : `${money(-change)} menos`}
-              </Text>
+      <Card>
+        <View className="gap-4">
+          {changes.map(({ id, name, total, change }) => (
+            <View key={id} className="flex-row items-center gap-3">
+              <View className="flex-1">
+                <Text numberOfLines={1}>{name}</Text>
+                <Text variant="small" color="textSecondary">
+                  {change === 0
+                    ? 'Igual'
+                    : change > 0
+                      ? `${money(change)} más`
+                      : `${money(-change)} menos`}
+                </Text>
+              </View>
+              <Text variant="amount">{money(total)}</Text>
             </View>
-            <Text variant="amount">{money(total)}</Text>
-          </View>
-        ))}
-      </View>
+          ))}
+        </View>
+      </Card>
     </Section>
   );
 }

@@ -13,10 +13,11 @@ export function SignInPage() {
     <FormScreen>
       <View style={[styles.header, { paddingTop: insets.top + Spacing.five }]}>
         <Logo size={56} />
-        <Appear key={isNew ? 'new' : 'known'}>
+        <Appear key={isNew ? 'new' : 'known'} style={styles.title}>
           <Text variant="title" accessibilityRole="header">
             {isNew ? 'Crea tu cuenta' : 'Entra a Nuvora'}
           </Text>
+          <Text color="textSecondary">Separa tu dinero y mira cuánto te queda libre</Text>
         </Appear>
       </View>
       <Loaded key={isNew ? 'new' : 'known'}>{isNew ? <SignUpForm /> : <SignInForm />}</Loaded>
@@ -29,4 +30,7 @@ export function SignInPage() {
   );
 }
 
-const styles = StyleSheet.create({ header: { gap: Spacing.three } });
+const styles = StyleSheet.create({
+  header: { gap: Spacing.three },
+  title: { gap: Spacing.one },
+});

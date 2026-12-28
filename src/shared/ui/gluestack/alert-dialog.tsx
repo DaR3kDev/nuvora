@@ -2,7 +2,9 @@ import { createAlertDialog } from '@gluestack-ui/core/alert-dialog/creator';
 import { tva, withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
 import type { ComponentProps } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+
+import { dialogMotion } from '../motion';
 
 const UIAlertDialog = createAlertDialog({
   Root: withStyleContext(View, 'ALERT_DIALOG'),
@@ -19,7 +21,6 @@ const backdropStyle = tva({ base: 'absolute inset-0 bg-black/60' });
 const contentStyle = tva({
   base: 'w-full max-w-sm gap-4 rounded-2xl bg-popover p-6',
 });
-const footerStyle = tva({ base: 'flex-row flex-wrap justify-end gap-2' });
 
 type AlertDialogProps = ComponentProps<typeof UIAlertDialog> & { className?: string };
 
@@ -41,11 +42,7 @@ export function AlertDialog({ className, ...props }: AlertDialogProps) {
 
 export function AlertDialogBackdrop(props: ComponentProps<typeof UIAlertDialog.Backdrop>) {
   return (
-    <UIAlertDialog.Backdrop
-      entering={FadeIn.duration(160)}
-      {...props}
-      className={backdropStyle({})}
-    />
+    <UIAlertDialog.Backdrop {...dialogMotion.backdrop} {...props} className={backdropStyle({})} />
   );
 }
 
@@ -53,13 +50,9 @@ export function AlertDialogContent(props: ComponentProps<typeof UIAlertDialog.Co
   return (
     <UIAlertDialog.Content
       pointerEvents="auto"
-      entering={FadeIn.duration(160)}
+      {...dialogMotion.content}
       {...props}
       className={contentStyle({})}
     />
   );
-}
-
-export function AlertDialogFooter(props: ComponentProps<typeof UIAlertDialog.Footer>) {
-  return <UIAlertDialog.Footer {...props} className={footerStyle({})} />;
 }

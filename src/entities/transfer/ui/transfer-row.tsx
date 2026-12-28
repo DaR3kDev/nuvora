@@ -1,5 +1,7 @@
+import IconArrowsExchange from '@tabler/icons-react-native/IconArrowsExchange';
+
 import { useMoney } from '~/shared/lib';
-import { ListRow, Text } from '~/shared/ui';
+import { Icon, ListRow, RowIcon, Text } from '~/shared/ui';
 
 import type { Transfer } from '../model/transfer';
 
@@ -14,6 +16,11 @@ export function TransferRow({ transfer, onPress }: Props) {
     <ListRow
       title={note || 'Transferencia'}
       detail={route}
+      leading={
+        <RowIcon>
+          <Icon icon={IconArrowsExchange} size={22} color="textSecondary" />
+        </RowIcon>
+      }
       trailing={
         <Text variant="amount" color="textSecondary">
           {money(amount)}

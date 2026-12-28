@@ -22,4 +22,7 @@ export {
   pocketSchema,
   pocketStatusLabels,
 } from './model/pocket';
+export { byBalance, TONE_COUNT, toneAt, toneOf } from './model/tones';
+export { PocketBox, useGoalText } from './ui/pocket-box';
+export { pocketIcons, usePocketPaint } from './ui/pocket-look';
 export { PocketProgress } from './ui/pocket-progress';

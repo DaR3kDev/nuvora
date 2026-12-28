@@ -14,7 +14,7 @@ const months = [
   'noviembre',
   'diciembre',
 ];
-const weekdays = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const weekdays = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 export const monthSchema = z
   .string()
@@ -69,7 +69,26 @@ export function formatDate(day: string) {
   return `${date} de ${months[month - 1]} de ${year}`;
 }
 
-/** "2026-12-26" → "Hoy", "Ayer" or "vie 25 de diciembre", seen from `now`. Adds any other year. */
+/** "2026-12-26" → "26 de diciembre", seen from `now`. Adds any other year. */
+export function formatDayOfMonth(day: string, now: string) {
+  const [month, date] = day.split('-').slice(1).map(Number);
+  return day.slice(0, 4) === now.slice(0, 4) ? `${date} de ${months[month - 1]}` : formatDate(day);
+}
+
+/** The weeks of a month, from Monday to Sunday. The days of other months are `null`. */
+export function monthGrid(month: string) {
+  const [year, number] = month.split('-').map(Number);
+  const before = (new Date(year, number - 1, 1).getDay() + 6) % 7;
+  const count = new Date(year, number, 0).getDate();
+  return Array.from({ length: Math.ceil((before + count) / 7) }, (_, week) =>
+    Array.from({ length: 7 }, (_, weekday) => {
+      const date = week * 7 + weekday - before + 1;
+      return date < 1 || date > count ? null : `${month}-${String(date).padStart(2, '0')}`;
+    }),
+  );
+}
+
+/** "2026-12-26" → "Hoy", "Ayer" or "Viernes 25 de diciembre", seen from `now`. Adds any other year. */
 export function formatDay(day: string, now: string) {
   if (day === now) return 'Hoy';
   if (day === dayBefore(now)) return 'Ayer';

@@ -1,31 +1,53 @@
-import { View } from 'react-native';
+import IconArrowUp from '@tabler/icons-react-native/IconArrowUp';
+import { StyleSheet, View } from 'react-native';
 
 import {
   type HomeSection,
-  homeSections,
+  raiseHomeSection,
   toggleHomeSection,
   usePreferences,
 } from '~/shared/preferences';
-import { SwitchRow } from '~/shared/ui';
+import { Glide, IconButton, SwitchRow, Text } from '~/shared/ui';
 
-const labels: Record<HomeSection, { label: string; detail: string }> = {
-  salary: { label: 'Reparto del salario', detail: 'Cómo va cada parte este mes.' },
-  categories: { label: 'En qué gastaste', detail: 'Tus gastos por categoría.' },
-  recent: { label: 'Últimos movimientos', detail: 'Los cinco más recientes del mes.' },
+export const homeSectionLabels: Record<HomeSection, string> = {
+  salary: 'Reparto del salario',
+  categories: 'En qué gastaste',
+  recent: 'Últimos movimientos',
 };
 
+/** Which parts the first screen has, in the order they appear there. */
 export function HomeSectionsSetting() {
   const hidden = usePreferences((preferences) => preferences.hiddenSections);
+  const order = usePreferences((preferences) => preferences.sectionOrder);
   return (
-    <View className="gap-4">
-      {homeSections.map((section) => (
-        <SwitchRow
-          key={section}
-          {...labels[section]}
-          value={!hidden.includes(section)}
-          onChange={() => toggleHomeSection(section)}
-        />
+    <View className="gap-1">
+      {order.map((section, index) => (
+        <Glide key={section} style={styles.row}>
+          <View className="flex-1">
+            <SwitchRow
+              label={homeSectionLabels[section]}
+              value={!hidden.includes(section)}
+              onChange={() => toggleHomeSection(section)}
+            />
+          </View>
+          <View className="-mr-3 size-12">
+            {index > 0 && (
+              <IconButton
+                label={`Subir ${homeSectionLabels[section]}`}
+                icon={IconArrowUp}
+                size={20}
+                color="textSecondary"
+                onPress={() => raiseHomeSection(section)}
+              />
+            )}
+          </View>
+        </Glide>
       ))}
+      <Text variant="small" color="textSecondary">
+        La flecha sube una sección
+      </Text>
     </View>
   );
 }
+
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', gap: 4 } });

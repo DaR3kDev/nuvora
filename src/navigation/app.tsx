@@ -3,11 +3,12 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useSession } from '~/entities/session';
 import { DataCopy, queryClient } from '~/shared/api';
+import { deleteExport } from '~/shared/export-file';
 import { useColorScheme, useTheme } from '~/shared/theme';
 import { GluestackProvider, Toaster } from '~/shared/ui';
 import { HomeWidgetsSync } from '~/widgets/home-screen';
@@ -28,8 +29,18 @@ export function App() {
   useLayoutEffect(() => {
     SystemUI.setBackgroundColorAsync(theme.background);
   }, [theme.background]);
-  // Until the saved session is read, neither the app nor the sign-in screen is the right one.
-  if (isPending) return null;
+  const signedOut = !isPending && !user;
+  // Here and not in the button to sign out: a session also expires, or is closed from another device.
+  useEffect(() => {
+    if (!signedOut) return;
+    queryClient.clear();
+    deleteExport();
+  }, [signedOut]);
+  // Until the saved session is read, neither the app nor the sign-in screen is the right one. Only
+  // the first time: reading it again would erase what the screen of a signed out user is showing.
+  const [opened, setOpened] = useState(false);
+  if (!isPending && !opened) setOpened(true);
+  if (!opened) return null;
   const navigationTheme = {
     ...base,
     colors: {

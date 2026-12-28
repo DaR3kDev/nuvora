@@ -32,7 +32,7 @@ function byDay(transactions: Movement[]) {
 function DaySection({ day, today }: { day: Day; today: string }) {
   const navigation = useAppNavigation();
   return (
-    <View className="gap-3">
+    <View className="gap-2">
       <Text variant="small" color="textSecondary">
         {formatDay(day.key, today)}
       </Text>
@@ -66,6 +66,24 @@ export function TransactionList({ transactions }: { transactions: Transaction[] 
         <DaySection key={day.key} day={day} today={today} />
       ))}
     </View>
+  );
+}
+
+/** The last movements in one group. Each row says its day. */
+export function RecentTransactions({ transactions }: { transactions: Transaction[] }) {
+  const today = useToday();
+  const navigation = useAppNavigation();
+  return (
+    <List>
+      {transactions.map((transaction) => (
+        <TransactionRow
+          key={transaction.id}
+          transaction={transaction}
+          day={formatDay(transaction.date, today)}
+          onPress={() => navigation.navigate('Transaction', { id: transaction.id })}
+        />
+      ))}
+    </List>
   );
 }
 

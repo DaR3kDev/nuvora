@@ -1,1 +1,6 @@
-export { TransactionList, TransactionListScreen, withTransfers } from './ui/transaction-list';
+export {
+  RecentTransactions,
+  TransactionList,
+  TransactionListScreen,
+  withTransfers,
+} from './ui/transaction-list';

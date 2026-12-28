@@ -13,6 +13,7 @@ import {
 } from '~/entities/recurring';
 import { today, useRecordId } from '~/shared/lib';
 import {
+  Card,
   FormActions,
   FormChoices,
   FormDateField,
@@ -75,6 +76,7 @@ export function RecurringForm({ recurring, accounts, categories, onDone }: Props
         control={control}
         name="categoryId"
         label="Categoría"
+        grid
         options={categories
           .filter((category) => category.type === type)
           .map(({ id: value, name, icon }) => ({
@@ -103,17 +105,31 @@ export function RecurringForm({ recurring, accounts, categories, onDone }: Props
         near="tomorrow"
       />
       {recurring && (
-        <SwitchRow
-          label="Activo"
-          detail="En pausa no se anota nada, ni se pone al día después."
-          value={active.value}
-          onChange={active.onChange}
-        />
+        <Card>
+          <SwitchRow
+            label="Activo"
+            detail="En pausa no se anota nada, ni se pone al día después."
+            value={active.value}
+            onChange={active.onChange}
+          />
+        </Card>
       )}
       <FormActions
         form={form}
         onSave={(input) => saveRecurring(id, !recurring, input)}
-        onDelete={recurring && (() => deleteRecurring(id))}
+        savedMessage={({ active }) =>
+          active
+            ? { title: 'Movimiento guardado', detail: 'Nuvora lo anotará en su fecha' }
+            : { title: 'Movimiento en pausa', detail: 'No se anotará hasta que lo reanudes' }
+        }
+        deletion={
+          recurring && {
+            title: '¿Dejar de repetir este movimiento?',
+            detail: 'Lo que ya se anotó se queda en tus movimientos',
+            deleted: 'Ya no se repite',
+            run: () => deleteRecurring(id),
+          }
+        }
         onDone={onDone}
       />
     </>

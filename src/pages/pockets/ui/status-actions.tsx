@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 import { deletePocket, type Pocket, type PocketStatus, setPocketStatus } from '~/entities/pocket';
 import { Spacing } from '~/shared/theme';
-import { Button, DeleteButton, Glide, Section, Text, toast } from '~/shared/ui';
+import { Button, DeleteButton, Disclosure, Glide, Text, toast } from '~/shared/ui';
 
 const actions: Record<PocketStatus, { status: PocketStatus; label: string }[]> = {
   active: [
@@ -22,6 +22,13 @@ const actions: Record<PocketStatus, { status: PocketStatus; label: string }[]> =
   archived: [{ status: 'active', label: 'Reactivar' }],
 };
 
+const titles: Record<PocketStatus, string> = {
+  active: 'Activa. Puedes pausarla, completarla o archivarla',
+  paused: 'En pausa. Puedes reanudarla o archivarla',
+  completed: 'Completada. Puedes reactivarla o archivarla',
+  archived: 'Archivada. Puedes reactivarla',
+};
+
 const hints: Record<PocketStatus, string> = {
   active: 'En pausa no recibe aportes automáticos. Para archivarla debe quedar en $ 0.',
   paused: 'No recibe aportes automáticos hasta que la reanudes.',
@@ -30,16 +37,17 @@ const hints: Record<PocketStatus, string> = {
 };
 
 const changed: Record<PocketStatus, string> = {
-  active: 'La cajita está activa.',
-  paused: 'La cajita está en pausa.',
-  completed: 'Marcaste la cajita como completada.',
-  archived: 'Archivaste la cajita.',
+  active: 'Cajita activa',
+  paused: 'Cajita en pausa',
+  completed: 'Cajita completada',
+  archived: 'Cajita archivada',
 };
 
 type Props = { pocket: Pocket; hasHistory: boolean; onDeleted: () => void };
 
 export function StatusActions({ pocket, hasHistory, onDeleted }: Props) {
   const [pending, setPending] = useState(false);
+  const [open, setOpen] = useState(false);
 
   async function run(action: () => Promise<unknown>, message: string) {
     setPending(true);
@@ -58,10 +66,15 @@ export function StatusActions({ pocket, hasHistory, onDeleted }: Props) {
     run(async () => {
       await deletePocket(pocket.id);
       onDeleted();
-    }, 'Se eliminó.');
+    }, 'Cajita eliminada');
 
   return (
-    <Section title="Estado">
+    <Disclosure
+      title="Estado"
+      detail={titles[pocket.status]}
+      open={open}
+      onToggle={() => setOpen(!open)}
+    >
       <Text color="textSecondary">
         {hints[pocket.status]}
         {hasHistory && ' Como ya tiene movimientos, no se puede eliminar.'}
@@ -76,9 +89,15 @@ export function StatusActions({ pocket, hasHistory, onDeleted }: Props) {
             onPress={() => change(status)}
           />
         ))}
-        {!hasHistory && <DeleteButton disabled={pending} onDelete={remove} />}
+        {!hasHistory && (
+          <DeleteButton
+            title={`¿Eliminar «${pocket.name}»?`}
+            disabled={pending}
+            onDelete={remove}
+          />
+        )}
       </Glide>
-    </Section>
+    </Disclosure>
   );
 }
 

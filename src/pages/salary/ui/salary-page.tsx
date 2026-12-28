@@ -12,6 +12,7 @@ import { useAppNavigation } from '~/shared/navigation';
 import { Spacing } from '~/shared/theme';
 import {
   Button,
+  Card,
   EmptyState,
   FormScreen,
   List,
@@ -84,13 +85,15 @@ export function SalaryPage() {
 
 function PartCard({ part }: { part: PartStatus }) {
   return (
-    <View className="gap-2">
-      <PartProgress part={part} />
-      {part.pocketed > 0 && <Line name="Pasado a cajitas" amount={part.pocketed} />}
-      {part.categories.map(({ id, name, total }) => (
-        <Line key={id} name={name} amount={total} />
-      ))}
-    </View>
+    <Card>
+      <View className="gap-2">
+        <PartProgress part={part} />
+        {part.pocketed > 0 && <Line name="Pasado a cajitas" amount={part.pocketed} />}
+        {part.categories.map(({ id, name, total }) => (
+          <Line key={id} name={name} amount={total} />
+        ))}
+      </View>
+    </Card>
   );
 }
 
@@ -140,7 +143,7 @@ function Unassigned({ data: { unassigned } }: { data: SalaryMonth }) {
 }
 
 const styles = StyleSheet.create({
-  parts: { gap: 28 },
+  parts: { gap: 12 },
   line: { flexDirection: 'row', gap: Spacing.three },
   name: { flex: 1 },
 });

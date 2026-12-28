@@ -3,6 +3,9 @@ import { Platform, StyleSheet, Switch, View } from 'react-native';
 import { Spacing, useTheme } from '../theme';
 import { Text } from './text';
 
+/** The same in both themes: the dark surface would hide it. */
+const THUMB = '#FFFFFF';
+
 type Props = {
   label: string;
   detail?: string;
@@ -30,8 +33,8 @@ export function SwitchRow({ label, detail, value, onChange, disabled }: Props) {
         disabled={disabled}
         onValueChange={onChange}
         trackColor={{ true: theme.accent, false: theme.border }}
-        thumbColor={theme.surface}
-        {...(Platform.OS === 'web' && { activeThumbColor: theme.surface })}
+        thumbColor={THUMB}
+        {...(Platform.OS === 'web' && { activeThumbColor: THUMB })}
       />
     </View>
   );

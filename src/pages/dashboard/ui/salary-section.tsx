@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { PartProgress, useChosenSalaryMonth } from '~/entities/salary-plan';
 import { useAppNavigation } from '~/shared/navigation';
-import { Appear, List, ListRow, Section, Settling, Text } from '~/shared/ui';
+import { Appear, Card, List, ListRow, Section, Settling, Text } from '~/shared/ui';
 
 const SHOWN = 4;
 
@@ -39,11 +39,13 @@ export function SalarySection({ month }: { month: string }) {
               Escribe tu salario o registra un ingreso para saber cuánto aportar a cada parte.
             </Text>
           ) : (
-            <View className="gap-5">
-              {data.parts.slice(0, SHOWN).map((part) => (
-                <PartProgress key={part.id} part={part} />
-              ))}
-            </View>
+            <Card>
+              <View className="gap-5">
+                {data.parts.slice(0, SHOWN).map((part) => (
+                  <PartProgress key={part.id} part={part} />
+                ))}
+              </View>
+            </Card>
           )}
         </Section>
       </Settling>
