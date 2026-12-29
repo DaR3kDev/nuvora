@@ -121,7 +121,7 @@ function OptionButton({
   const wide = width / fontScale >= THREE_COLUMNS;
   const box = segmented
     ? 'min-h-11 flex-row rounded-lg px-2'
-    : `rounded-xl border bg-popover ${grid ? 'min-h-20 flex-col px-1 py-2' : 'min-h-12 min-w-12 flex-row px-3.5'} ${selected ? 'border-foreground' : 'border-popover'}`;
+    : `rounded-xl border bg-popover ${grid ? 'min-h-20 flex-col px-1 py-2' : `min-h-12 min-w-12 flex-row ${iconsOnly ? 'py-1.5' : 'px-3.5'}`} ${selected ? 'border-foreground' : 'border-popover'}`;
   return (
     <Animated.View
       style={[

@@ -4,6 +4,7 @@ import { CategoriesPage } from '~/pages/categories';
 import { ComparePage } from '~/pages/compare';
 import { DebtPage, DebtsPage } from '~/pages/debts';
 import { HelpPage } from '~/pages/help';
+import { MonthSummaryPage } from '~/pages/month-summary';
 import { PersonalizePage } from '~/pages/personalize';
 import { PocketPage } from '~/pages/pockets';
 import { ExportPage, ImportPage, ProfilePage } from '~/pages/profile';
@@ -99,6 +100,11 @@ export const detailScreens = (
       name="Compare"
       getComponent={() => ComparePage}
       options={{ title: 'Comparar meses' }}
+    />
+    <Stack.Screen
+      name="MonthSummary"
+      getComponent={() => MonthSummaryPage}
+      options={{ title: 'Resumen del mes' }}
     />
     <Stack.Screen
       name="Reminders"

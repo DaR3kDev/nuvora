@@ -1,5 +1,6 @@
-import Constants from 'expo-constants';
 import { create } from 'zustand';
+
+import { hideUpdate } from '~/shared/notifications';
 
 import {
   canUpdate,
@@ -8,9 +9,9 @@ import {
   isDownloaded,
   openInstaller,
 } from '../api/installer';
-import { isNewer, latestUrl, type Release, toRelease } from './release';
-
-export const installedVersion = Constants.expoConfig?.version ?? '0.0.0';
+import { askLatest } from '../api/latest';
+import { installedVersion } from './installed-version';
+import { isNewer, type Release } from './release';
 
 type State = {
   /** The one to install, if there is any newer than this app. */
@@ -38,24 +39,6 @@ const { getState, setState } = useAppUpdate;
 
 const HOUR = 3_600_000;
 const EVERY = 6 * HOUR;
-const LONGEST_WAIT = 15_000;
-
-async function askLatest() {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), LONGEST_WAIT);
-  try {
-    const response = await fetch(latestUrl, {
-      headers: { Accept: 'application/vnd.github+json' },
-      credentials: 'omit',
-      signal: controller.signal,
-    });
-    const release = response.ok ? toRelease(await response.json()) : null;
-    if (!release) throw new Error('GitHub did not answer with a version.');
-    return release;
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 /** Looks for a newer version. By itself, once in a while; when the person asks, always. */
 export async function checkForUpdate({ now = false } = {}) {
@@ -67,7 +50,10 @@ export async function checkForUpdate({ now = false } = {}) {
     const latest = await askLatest();
     const release = isNewer(latest.version, installedVersion) ? latest : null;
     // Once it is installed, its file only takes up space.
-    if (!release) deleteDownloads();
+    if (!release) {
+      deleteDownloads();
+      hideUpdate().catch(() => {});
+    }
     setState({ release, checkedAt: Date.now() });
   } catch {
     setState({ error: 'No se pudo buscar una versión nueva. Revisa tu red e inténtalo de nuevo.' });

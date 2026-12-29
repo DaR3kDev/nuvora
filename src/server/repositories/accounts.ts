@@ -1,4 +1,4 @@
-import { and, eq, inArray, notExists, or } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, notExists, or } from 'drizzle-orm';
 import { type Account, accountSchema, accountStatusSchema } from '~/entities/account/model/account';
 import { type CardStatus, cardStatus } from '~/entities/account/model/card';
 import { formatMoney } from '~/shared/lib/money';
@@ -67,7 +67,7 @@ export const accountRepository = {
       const [pocket] = await tx
         .select({ id: pockets.id })
         .from(pockets)
-        .where(eq(pockets.accountId, id))
+        .where(and(eq(pockets.accountId, id), eq(pockets.userId, userId)))
         .limit(1);
       if (pocket && input.type === 'card') {
         throw new HttpError(409, 'Una cuenta con cajitas no puede ser tarjeta de crédito.');
@@ -124,7 +124,14 @@ export const accountRepository = {
         installments: transactions.installments,
       })
       .from(transactions)
-      .where(and(eq(transactions.accountId, id), eq(transactions.type, 'expense')));
+      .where(
+        and(
+          eq(transactions.accountId, id),
+          eq(transactions.type, 'expense'),
+          // The last cutoff was a month ago at most. Older ones, in one payment, are all billed.
+          or(gt(transactions.installments, 1), gte(transactions.date, bogotaToday(-62))),
+        ),
+      );
     return { status: cardStatus({ cutoffDay, paymentDay, balance }, purchases, bogotaToday()) };
   },
 

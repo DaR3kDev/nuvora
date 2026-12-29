@@ -106,7 +106,7 @@ function SideNav({ current, onSection, onAdd, onOpen }: SideProps) {
         style={[styles.island, { backgroundColor: theme.surface, borderColor: theme.border }]}
       >
         <View className={`h-12 flex-row items-center gap-3 px-3`}>
-          <Logo size={24} />
+          <Logo size={30} />
           <Text variant="heading">Nuvora</Text>
         </View>
         <Press

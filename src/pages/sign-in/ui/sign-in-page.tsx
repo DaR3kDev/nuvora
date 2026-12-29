@@ -33,7 +33,7 @@ export function SignInPage({ route }: ScreenProps<'SignIn'>) {
   const page = (
     <FormScreen>
       <View style={[styles.header, { paddingTop: insets.top + Spacing.five }]}>
-        <Logo size={56} />
+        <Logo size={72} />
         <Appear key={view} style={styles.title}>
           <Text variant="title" accessibilityRole="header">
             {title}

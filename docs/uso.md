@@ -18,6 +18,9 @@ Para entrar bastan un usuario y una contraseña. El usuario tiene entre 3 y 30 l
 no distingue mayúsculas. Quien se registró antes con un correo sigue entrando con él, y puede
 elegir un usuario en Perfil.
 
+Al crear la cuenta o cambiar la contraseña no se aceptan las más usadas, como `12345678` o `colombia123`. Quien ya tiene una
+de esas sigue entrando.
+
 Nuvora no pide correo, así que una contraseña olvidada solo se cambia con el **código de recuperación**:
 
 - Se muestra una sola vez, al crear la cuenta. Quien ya tenía una lo crea en Perfil › Código de recuperación.
@@ -120,7 +123,8 @@ Su color y su icono se eligen en «Aspecto», dentro de cada una, o en Personali
 
 Está en Perfil › Personalizar, en cuatro partes:
 
-- **Colores:** el color, el tema claro u oscuro y el negro puro.
+- **Aspecto:** el color, el tema claro u oscuro, el negro puro, el logo dentro de la app (ocho dibujos) y el grosor de
+  los iconos. En la pantalla del teléfono siempre está el conejo.
 - **Inicio:** el título, qué secciones muestra y en qué orden, los accesos directos, la pantalla con la que abre la app en el teléfono
   y si los valores se ocultan.
 - **Cajitas:** el color y el icono de cada una.
@@ -148,9 +152,39 @@ o 70/20/10) y cambiarla. El servidor calcula cada parte.
 
 ## Recordatorios
 
-Se activan en Perfil › Recordatorios, solo en Android y iOS: uno el día antes de cada pago
-(los que se repiten, las deudas con fecha y el día de pago de las tarjetas) y otro diario para anotar los gastos. Los programa el propio teléfono, sin servidor, y nunca muestran
-valores porque pueden aparecer en la pantalla bloqueada. Se cancelan al cerrar sesión.
+Se activan en Perfil › Recordatorios o con la invitación de Inicio, solo en Android y iOS:
+
+- **Anotar los gastos:** a la hora que elijas, una, dos o tres veces al día. Si ya anotaste algo, ese día no insiste. Si
+  pasas días sin abrir Nuvora, después de una semana avisa cada vez menos.
+- **Pagos próximos:** el día antes de cada uno, a las 9 a. m. Son los que se repiten, las deudas con fecha y las tarjetas.
+- **Presupuestos:** a las 9 a. m. del día siguiente, una vez al llegar al 80 % del tope y otra al pasarlo.
+- **Resumen del mes:** a las 9 a. m. del día en que empieza el nuevo.
+- **Versiones nuevas:** solo en Android. Mira [Actualizar la app](#actualizar-la-app).
+
+Los programa el propio teléfono, sin servidor: cuentan lo que Nuvora sabía la última vez que se abrió. Nunca muestran
+valores, porque pueden aparecer en la pantalla bloqueada. Al cerrar sesión se cancelan.
+
+«Probar aviso» muestra uno al momento, para saber si el teléfono los permite.
+
+## Racha de días
+
+Cuenta los días seguidos en los que anotaste algo. Está en Inicio, después de terminar u ocultar los primeros pasos, y se
+puede quitar en Personalizar › Inicio.
+
+- «Hoy no gasté» hace que un día sin gastos también cuente. Solo sirve para el día de hoy.
+- Si hoy no has anotado nada, la racha sigue viva hasta la medianoche. Con el recordatorio de gastos activo, el último aviso
+  de ese día te lo recuerda.
+- No cuentan los movimientos que Nuvora anota sola ni los importados.
+
+## Lo de siempre
+
+Al anotar un gasto aparecen hasta cuatro que pagaste por el mismo valor, en la misma cuenta y categoría, en tres días o más
+de este mes y el anterior. Un toque llena el formulario; tú revisas y guardas.
+
+## Resumen del mes
+
+Está en Perfil, y en Inicio durante los primeros siete días de cada mes. Dice cuánto quedó, qué categoría pesó más,
+si se gastó más o menos que el mes anterior y cuántos presupuestos se cumplieron. Con las flechas se ven otros meses.
 
 ## Bloqueo de la app
 
@@ -175,6 +209,15 @@ También está en Perfil › Actualizar Nuvora.
 - La primera vez, Android pide permitir que Nuvora instale apps.
 - Los datos y la sesión se quedan como están. Android solo acepta un archivo con la misma firma de la app instalada.
 - «Ahora no» quita el aviso hasta que la app se vuelva a abrir.
+- Con Nuvora cerrada también busca, cada seis horas o más, según decida Android. Avisa una vez al día, entre las 8 a. m. y
+  las 9 p. m., si el teléfono permite sus notificaciones. Algunas marcas detienen las apps cerradas para ahorrar batería;
+  ahí el aviso llega al abrirla.
+
+## En iPhone
+
+Nuvora no está en la App Store: se usa en Safari, en [nuvora.expo.app](https://nuvora.expo.app). Con Compartir › Agregar a
+inicio queda con su icono. Siempre es la última versión. No tiene recordatorios, widgets, bloqueo ni registro sin
+conexión.
 
 ## Descargar tus datos y eliminar la cuenta
 

@@ -50,3 +50,22 @@ test('no folder is crowded', () => {
   for (const file of files) counts.set(dirname(file), (counts.get(dirname(file)) ?? 0) + 1);
   expect([...counts].filter(([, total]) => total > MAX_FILES)).toEqual([]);
 });
+
+test('each test is in the same place as what it tests', () => {
+  const lost = globSync('tests/**/*.test.ts')
+    .map(slashes)
+    .filter((file) => !file.startsWith('tests/project/'))
+    .filter((file) => {
+      const place = file.replace(/^tests/, 'src').replace(/\.test\.ts$/, '');
+      const [, layer, name] = place.split('/');
+      const places = layer === 'shared' ? [`src/shared/lib/${name}`, `src/shared/api/${name}`] : [];
+      return ![place, ...places].some((path) => existsSync(path) || existsSync(`${path}.ts`));
+    });
+  // These are about several files at once: the limits of who signs in, all the routes, and the
+  // reports with each other.
+  expect(lost.sort()).toEqual([
+    'tests/server/auth/attempts.test.ts',
+    'tests/server/http/routes.test.ts',
+    'tests/server/reports/months.test.ts',
+  ]);
+});

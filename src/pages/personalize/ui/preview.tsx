@@ -27,7 +27,7 @@ export function Preview() {
       className="gap-3 rounded-3xl border border-border bg-background p-4"
     >
       <View className="flex-row items-center gap-2">
-        <Logo size={18} />
+        <Logo size={24} />
         <Text variant="strong" numberOfLines={1} className="flex-1">
           {title}
         </Text>

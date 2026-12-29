@@ -13,6 +13,7 @@ import IconLifebuoy from '@tabler/icons-react-native/IconLifebuoy';
 import IconLock from '@tabler/icons-react-native/IconLock';
 import IconPalette from '@tabler/icons-react-native/IconPalette';
 import IconRepeat from '@tabler/icons-react-native/IconRepeat';
+import IconReportMoney from '@tabler/icons-react-native/IconReportMoney';
 import IconTags from '@tabler/icons-react-native/IconTags';
 import IconTarget from '@tabler/icons-react-native/IconTarget';
 import IconTrash from '@tabler/icons-react-native/IconTrash';
@@ -66,6 +67,7 @@ export const optionGroups: { title: string; items: Option[] }[] = [
       { icon: IconHeartHandshake, title: 'Deudas y préstamos', screen: 'Debts' },
       { icon: IconRepeat, title: 'Movimientos que se repiten', screen: 'RecurringList' },
       { icon: IconTags, title: 'Categorías', screen: 'Categories' },
+      { icon: IconReportMoney, title: 'Resumen del mes', screen: 'MonthSummary' },
       { icon: IconChartBar, title: 'Comparar meses', screen: 'Compare' },
     ],
   },

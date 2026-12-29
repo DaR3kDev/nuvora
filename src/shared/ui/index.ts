@@ -8,6 +8,7 @@ export { SwitchRow } from './actions/switch-row';
 export { Icon, type IconComponent } from './art/icon';
 export { Landscape } from './art/landscape';
 export { Logo } from './art/logo';
+export { RabbitFace } from './art/rabbit';
 export {
   Cloud,
   DriftingCloud,
@@ -27,6 +28,7 @@ export {
 } from './art/scenery';
 export { ViewpointScene } from './art/viewpoint';
 export { ProgressBar } from './feedback/progress-bar';
+export { RabbitCard } from './feedback/rabbit-card';
 export { EmptyState, FormError, LoadQueries, LoadStatus, StaleNotice } from './feedback/status';
 export { Toaster, toast } from './feedback/toast';
 export { usePending } from './feedback/use-pending';

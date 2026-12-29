@@ -6,6 +6,8 @@ const personalKeys = [
   'mode',
   'accent',
   'pureBlack',
+  'logo',
+  'iconLine',
   'homeTitle',
   'hiddenSections',
   'sectionOrder',

@@ -21,16 +21,23 @@ bunx steiger ./src
 ```
 
 `bun run test` corre todas las pruebas. Las del servidor usan una base de datos temporal, sin tocar la de tu `.env`.
-Para correr solo un grupo, escribe su carpeta: `bun run test rules`.
+Para correr solo un grupo, escribe su carpeta: `bun run test entities`.
 
-| Carpeta de `tests` | Qué comprueba                                                                           |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| `rules`            | Los cálculos y textos que no necesitan base de datos: fechas, tarjetas, dinero, widgets |
-| `server/money`     | Lo que mueve dinero: cuentas, cajitas, deudas, presupuestos, transferencias             |
-| `server/movements` | Buscar, importar, exportar y el historial                                               |
-| `server/session`   | Entrar, recuperar el acceso y borrar los datos                                          |
-| `project`          | El propio proyecto: capas, archivos de los widgets y página de cada versión             |
-| `support`          | Lo que comparten las pruebas: un usuario nuevo, una cajita, comparaciones               |
+Cada prueba está en el mismo lugar que lo que comprueba: la de `src/entities/streak` es
+`tests/entities/streak.test.ts`. `tests/project/architecture.test.ts` avisa si alguna queda perdida.
+
+| Carpeta de `tests`                                   | Qué comprueba                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `shared`, `entities`, `features`, `widgets`, `pages` | Los cálculos, los textos y lo que acepta cada formulario, sin base de datos     |
+| `server/repositories`                                | Lo que se guarda y lo que se rechaza                                            |
+| `server/reports`                                     | Lo que se suma: el mes, el historial y el archivo para Excel                    |
+| `server/rules`                                       | Que los saldos cuadren después de cientos de operaciones, y los aportes del mes |
+| `server/auth`                                        | Entrar, recuperar el acceso, el límite de intentos y borrar los datos           |
+| `server/http`                                        | Que ninguna ruta responda sin sesión ni deje tocar lo de otra persona           |
+| `project`                                            | El propio proyecto: capas, archivos de los widgets y página de cada versión     |
+| `support`                                            | Lo que comparten las pruebas: un usuario nuevo, una sesión, todas las rutas     |
+
+Una ruta nueva hay que agregarla en `tests/support/routes.ts`: sin eso, las pruebas fallan.
 
 Steiger sugiere fusionar con su página los `features` que usa una sola. Se dejan aparte a propósito.
 
@@ -82,6 +89,10 @@ los datos de ese usuario.
   o descargar los datos busca la sesión en la base de datos.
 - **Intentos de contraseña:** diez cada cinco minutos por dirección, contados en `auth_rate_limits`. Solo en
   producción.
+- **Contraseñas comunes:** `entities/session/model/common-password.ts` las reconoce. Lo usan los formularios y, al crear o
+  cambiar una, el servidor. Al entrar no se revisa.
+- **Pruebas:** `tests/server/http/routes.test.ts` recorre todas las rutas sin sesión, y con la de otra persona que conoce los
+  identificadores.
 - **Código de recuperación:** `server/auth/recovery-code.ts` es un complemento de Better Auth. Solo se guarda la
   huella del código, y usarlo lo reemplaza y cierra todas las sesiones. Tiene el mismo límite de intentos.
 - **Fallos del servidor:** `server/http/log-failure.ts` los deja en el registro de Expo Hosting. De una consulta que
@@ -117,11 +128,25 @@ de `src/app/api` y no entra en la app. Para agregar una pantalla: su nombre y pa
 - Los meses vecinos se piden por adelantado (`usePreparedMonths`). Mientras llega uno que no estaba, el
   anterior sigue en pantalla, atenuado.
 
+## Notificaciones
+
+Son locales: las programa el teléfono, sin servidor. `shared/notifications` las muestra y abre la pantalla de cada una.
+
+- Qué dicen y cuándo está en `widgets/reminders/model`, sin nada del teléfono, y lo comprueba `tests/widgets/reminders.test.ts`.
+  iOS acepta 64 en espera; Nuvora deja 60.
+- `entities/app-update/api/watch-updates.android.ts` busca versiones con la app cerrada. La tarea se define en `index.ts`,
+  porque Android puede iniciar el código sin ninguna pantalla.
+- Las caras del conejo están en `assets/images/rabbit` y los dibujos del perfil en `assets/images/avatars`, a 256 × 256.
+  La cuenta guarda el nombre del dibujo: se puede cambiar la imagen, no el nombre. El logo usa algunos de ellos.
+
 ## Cambiar la base de datos
 
 1. Edita las tablas en `src/server/db/schema`.
 2. `bun run db:generate --name lo_que_cambia` escribe la migración en `drizzle/`. Léela.
 3. `bun run db:migrate` la aplica a la base de tu `.env`.
+
+Los saldos no se guardan: se suman cada vez. El índice `transactions_balance` tiene todo lo que esa suma necesita. Al
+publicar una versión, `release.yml` aplica las migraciones a la base real.
 
 `0000_baseline` describe las tablas que ya existían antes de Drizzle y no las modifica.
 

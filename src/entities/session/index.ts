@@ -11,7 +11,7 @@ export {
   updateProfile,
   useSession,
 } from './api/session';
-export { avatarSymbols, toImage, toSymbol } from './model/avatar';
+export { avatarGroups, toImage, toSymbol } from './model/avatar';
 export type { OwnPasswordInput } from './model/credentials';
 export {
   namedProfileSchema,
@@ -25,5 +25,5 @@ export {
 export { forgetCode, useRecoveryStore } from './model/recovery-store';
 export { useCurrentMonth, useMonthStart } from './model/use-current-month';
 export { MAX_USERNAME } from './model/username';
-export { Avatar, avatarOptions } from './ui/avatar';
+export { Avatar, AvatarDrawing, avatarOptions } from './ui/avatar';
 export { FormNewPasswordField, FormUserField } from './ui/credential-fields';

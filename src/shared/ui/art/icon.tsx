@@ -1,5 +1,6 @@
 import type { Icon as TablerIcon } from '@tabler/icons-react-native';
 
+import { type IconLine, usePreferences } from '../../preferences';
 import { type ThemeColor, useTheme } from '../../theme';
 
 /**
@@ -12,9 +13,14 @@ type Props = {
   icon: IconComponent;
   size?: number;
   color?: ThemeColor;
+  /** To show one that is not chosen. */
+  line?: IconLine;
 };
 
-export function Icon({ icon: Component, size = 24, color = 'text' }: Props) {
+const widths: Record<IconLine, number> = { thin: 1.2, normal: 1.6, thick: 2.2 };
+
+export function Icon({ icon: Component, size = 24, color = 'text', line }: Props) {
   const theme = useTheme();
-  return <Component size={size} color={theme[color]} strokeWidth={1.6} />;
+  const chosen = usePreferences((preferences) => preferences.iconLine);
+  return <Component size={size} color={theme[color]} strokeWidth={widths[line ?? chosen]} />;
 }

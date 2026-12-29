@@ -1,8 +1,9 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { expo } from '@better-auth/expo';
 import { betterAuth } from 'better-auth';
-import { APIError, isAPIError } from 'better-auth/api';
+import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api';
 import { username } from 'better-auth/plugins/username';
+import { isCommonPassword } from '~/entities/session/model/common-password';
 import { storedUserSchema } from '~/entities/session/model/credentials';
 import {
   foldUsername,
@@ -33,6 +34,16 @@ async function checkUser(user: { name?: string; image?: string | null }) {
     throw new APIError('BAD_REQUEST', { code: 'INVALID_USER', message: 'Invalid name or image' });
   }
 }
+
+/** Only the new ones: whoever already has a common password can still sign in. */
+const checkNewPassword = createAuthMiddleware(async ({ path, body }) => {
+  const password = { '/sign-up/email': body?.password, '/change-password': body?.newPassword }[
+    path
+  ];
+  if (typeof password === 'string' && isCommonPassword(password)) {
+    throw new APIError('BAD_REQUEST', { code: 'COMMON_PASSWORD', message: 'Common password' });
+  }
+});
 
 function createAuth() {
   const baseURL = process.env.BETTER_AUTH_URL;
@@ -74,6 +85,7 @@ function createAuth() {
     // For five minutes the signed cookie is enough to read: see `route.ts`.
     session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
+    hooks: { before: checkNewPassword },
     onAPIError: {
       // The others are answers for the user, such as a wrong password.
       onError: async (error) => {

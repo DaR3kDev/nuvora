@@ -2,7 +2,7 @@
   "expo": {
     "name": "Nuvora",
     "slug": "nuvora",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "nuvora",
@@ -11,7 +11,8 @@
       "package": "com.dar3kdev.nuvora",
       "allowBackup": false,
       "adaptiveIcon": {
-        "backgroundColor": "#0A0A0A",
+        "backgroundColor": "#6538CF",
+        "backgroundImage": "./assets/images/android-icon-background.png",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -165,7 +166,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/android-icon-monochrome.png",
+          "icon": "./assets/images/notification-icon.png",
           "color": "#6538CF"
         }
       ]

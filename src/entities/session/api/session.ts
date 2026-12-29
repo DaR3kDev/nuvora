@@ -2,13 +2,14 @@ import { randomUUID } from 'expo-crypto';
 import { authClient, endSession, outbox, queryClient } from '~/shared/api';
 
 import { toImage } from '../model/avatar';
-import type {
-  OwnPasswordInput,
-  PasswordInput,
-  ProfileInput,
-  RecoverInput,
-  SignInInput,
-  SignUpInput,
+import {
+  COMMON_PASSWORD,
+  type OwnPasswordInput,
+  type PasswordInput,
+  type ProfileInput,
+  type RecoverInput,
+  type SignInInput,
+  type SignUpInput,
 } from '../model/credentials';
 import { forgetCode, showCode, waitForCode } from '../model/recovery-store';
 
@@ -21,6 +22,7 @@ const messages: Record<string, string> = {
   USERNAME_TOO_SHORT: 'El usuario o la contraseña no coinciden.',
   USERNAME_TOO_LONG: 'El usuario o la contraseña no coinciden.',
   INVALID_RECOVERY_CODE: 'El usuario o el código no coinciden.',
+  COMMON_PASSWORD,
   USERNAME_IS_ALREADY_TAKEN: 'Ese usuario ya está en uso. Prueba con otro.',
 };
 
