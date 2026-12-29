@@ -6,7 +6,16 @@ import { RecoverForm } from '~/features/recovery-code';
 import { SignInForm, SignUpForm } from '~/features/sign-in';
 import type { ScreenProps } from '~/shared/navigation';
 import { Spacing } from '~/shared/theme';
-import { Appear, Button, FormScreen, Loaded, Logo, Text } from '~/shared/ui';
+import {
+  Appear,
+  Button,
+  FormScreen,
+  Loaded,
+  Logo,
+  Text,
+  useScreenSize,
+  ViewpointScene,
+} from '~/shared/ui';
 
 const views = {
   known: { title: 'Entra a Nuvora', Form: SignInForm },
@@ -20,7 +29,8 @@ export function SignInPage({ route }: ScreenProps<'SignIn'>) {
     route.params?.view === 'new' ? 'new' : 'known',
   );
   const { title, Form } = views[view];
-  return (
+  const { columns } = useScreenSize();
+  const page = (
     <FormScreen>
       <View style={[styles.header, { paddingTop: insets.top + Spacing.five }]}>
         <Logo size={56} />
@@ -51,6 +61,20 @@ export function SignInPage({ route }: ScreenProps<'SignIn'>) {
         />
       )}
     </FormScreen>
+  );
+  return (
+    <View className="flex-1 flex-row bg-background">
+      {columns && (
+        <View
+          aria-hidden
+          importantForAccessibility="no-hide-descendants"
+          className="m-4 mr-0 flex-1 overflow-hidden rounded-[32px]"
+        >
+          <ViewpointScene />
+        </View>
+      )}
+      <View className="flex-1">{page}</View>
+    </View>
   );
 }
 

@@ -166,6 +166,16 @@ huella o el rostro, o un PIN propio de Nuvora, pero no el PIN del teléfono.
   en la lista de apps recientes.
 - En iPhone, Face ID no funciona en Expo Go. Necesita un development build.
 
+## Actualizar la app
+
+Solo en Android. Al abrir, y como mucho cada seis horas, Nuvora busca en GitHub si hay una versión nueva y lo dice en Inicio.
+También está en Perfil › Actualizar Nuvora.
+
+- Muestra qué trae y cuánto pesa, la descarga y abre el instalador de Android, que siempre pide confirmar.
+- La primera vez, Android pide permitir que Nuvora instale apps.
+- Los datos y la sesión se quedan como están. Android solo acepta un archivo con la misma firma de la app instalada.
+- «Ahora no» quita el aviso hasta que la app se vuelva a abrir.
+
 ## Descargar tus datos y eliminar la cuenta
 
 Las dos opciones están en Perfil. La descarga es un archivo que abre Excel, con todos tus movimientos y sin

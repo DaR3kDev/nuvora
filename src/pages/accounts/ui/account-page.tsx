@@ -8,6 +8,7 @@ import { useMonth } from '~/features/select-month';
 import type { ScreenProps } from '~/shared/navigation';
 import {
   Button,
+  Columns,
   EmptyState,
   FormScreen,
   Loaded,
@@ -69,33 +70,43 @@ export function AccountPage({ route, navigation }: ScreenProps<'AccountDetail'>)
     <FormScreen>
       <StaleNotice queries={queries} />
       <Loaded>
-        <AccountBalance account={account} />
-        {others && !archived && (
-          <Button
-            label={type === 'card' ? 'Pagar tarjeta' : 'Transferir a esta cuenta'}
-            variant={type === 'card' ? undefined : 'secondary'}
-            onPress={() =>
-              navigation.navigate('Transaction', {
-                id: 'new',
-                type: 'transfer',
-                to: id,
-                ...(toPay > 0 && { amount: String(toPay) }),
-              })
-            }
-          />
-        )}
-        <View className="gap-3">
-          <MonthPicker month={month} onChange={setMonth} />
-          <Settling pending={transactions.isPlaceholderData || transfers.isPlaceholderData}>
-            {movements.length > 0 ? (
-              <TransactionList transactions={movements} />
-            ) : (
-              <Text color="textSecondary">Sin movimientos en esta cuenta este mes.</Text>
-            )}
-          </Settling>
-        </View>
-        <DebtEntries entries={debtEntries(debts.data, id, month)} />
-        <ArchiveAccount account={account} />
+        <Columns
+          main={
+            <>
+              <AccountBalance account={account} />
+              {others && !archived && (
+                <Button
+                  label={type === 'card' ? 'Pagar tarjeta' : 'Transferir a esta cuenta'}
+                  variant={type === 'card' ? undefined : 'secondary'}
+                  onPress={() =>
+                    navigation.navigate('Transaction', {
+                      id: 'new',
+                      type: 'transfer',
+                      to: id,
+                      ...(toPay > 0 && { amount: String(toPay) }),
+                    })
+                  }
+                />
+              )}
+            </>
+          }
+          aside={
+            <>
+              <View className="gap-3">
+                <MonthPicker month={month} onChange={setMonth} />
+                <Settling pending={transactions.isPlaceholderData || transfers.isPlaceholderData}>
+                  {movements.length > 0 ? (
+                    <TransactionList transactions={movements} />
+                  ) : (
+                    <Text color="textSecondary">Sin movimientos en esta cuenta este mes.</Text>
+                  )}
+                </Settling>
+              </View>
+              <DebtEntries entries={debtEntries(debts.data, id, month)} />
+            </>
+          }
+          end={<ArchiveAccount account={account} />}
+        />
       </Loaded>
     </FormScreen>
   );

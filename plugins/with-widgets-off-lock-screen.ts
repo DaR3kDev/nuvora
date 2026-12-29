@@ -1,6 +1,8 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { type ConfigPlugin, withDangerousMod } from 'expo/config-plugins';
+
+// With its extension: Expo runs the plugins one by one, without the resolver of the app.
+import { changeInfo, widgetFiles } from './widget-files.ts';
 
 const CATEGORY = 'android:widgetCategory="home_screen"';
 
@@ -13,21 +15,14 @@ const withWidgetsOffLockScreen: ConfigPlugin = (config) =>
   withDangerousMod(config, [
     'android',
     (config) => {
-      const folder = path.join(config.modRequest.platformProjectRoot, 'app/src/main/res/xml');
-      const files = fs.existsSync(folder) ? fs.readdirSync(folder) : [];
-      let changed = 0;
-      for (const file of files) {
-        const filePath = path.join(folder, file);
-        const xml = fs.readFileSync(filePath, 'utf8');
-        if (!xml.includes(CATEGORY)) continue;
-        fs.writeFileSync(
-          filePath,
-          xml.replace(CATEGORY, 'android:widgetCategory="home_screen|not_keyguard"'),
-        );
-        changed += 1;
+      const res = path.join(config.modRequest.platformProjectRoot, 'app/src/main/res');
+      for (const { name, file } of widgetFiles(config)) {
+        changeInfo(res, file, (xml) => {
+          // Balances must not reach the lock screen because of a silent change in expo-widgets.
+          if (!xml.includes(CATEGORY)) throw new Error(`${name} could reach the lock screen.`);
+          return xml.replace(CATEGORY, 'android:widgetCategory="home_screen|not_keyguard"');
+        });
       }
-      // Balances must not reach the lock screen because of a silent change in expo-widgets.
-      if (changed === 0) throw new Error('No widget was found to keep off the lock screen.');
       return config;
     },
   ]);

@@ -12,8 +12,8 @@ export const budgetsQuery = (month: string | null) =>
 export const useBudgets = (month: string | null) => useQuery(budgetsQuery(month));
 
 /** For a month that is chosen on screen. */
-export const useChosenBudgets = (month: string) =>
-  useQuery({ ...budgetsQuery(month), ...keepLastMonth });
+export const useChosenBudgets = (month: string, enabled = true) =>
+  useQuery({ ...budgetsQuery(month), ...keepLastMonth, enabled });
 
 /** A category has one at most, so saving it twice changes nothing. */
 export const saveBudget = (categoryId: string, input: BudgetInput) =>

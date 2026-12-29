@@ -98,6 +98,9 @@ const stars = [
   [318, 196, 1.1],
 ] as const;
 
-export function Stars() {
-  return stars.map(([x, y, r]) => <Circle key={x} cx={x} cy={y} r={r} fill="#FFF6DC" />);
+/** Every other one, so each half can shine on its own. */
+export function Stars({ half }: { half: 0 | 1 }) {
+  return stars
+    .filter((_, index) => index % 2 === half)
+    .map(([x, y, r]) => <Circle key={x} cx={x} cy={y} r={r} fill="#FFF6DC" />);
 }

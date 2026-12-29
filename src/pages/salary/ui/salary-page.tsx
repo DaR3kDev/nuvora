@@ -13,8 +13,10 @@ import { Spacing } from '~/shared/theme';
 import {
   Button,
   Card,
+  CardGrid,
   EmptyState,
   FormScreen,
+  Landscape,
   List,
   ListRow,
   Loaded,
@@ -49,8 +51,9 @@ export function SalaryPage() {
           <EmptyState
             title="Reparte tu salario"
             detail="Pon las partes que quieras, como gastos personales, una moto o dinero disponible. Nuvora te dirá cómo va cada una."
+            picture={<Landscape place="valley" />}
+            action={{ label: 'Elegir el reparto', onPress: edit }}
           />
-          <Button label="Elegir el reparto" onPress={edit} />
         </Loaded>
       );
     }
@@ -65,12 +68,16 @@ export function SalaryPage() {
           </Text>
         </View>
         <Settling pending={isPlaceholderData} style={styles.parts}>
-          {data.parts.map((part) => (
-            <PartCard key={part.id} part={part} />
-          ))}
+          <CardGrid>
+            {data.parts.map((part) => (
+              <PartCard key={part.id} part={part} />
+            ))}
+          </CardGrid>
           <Unassigned data={data} />
         </Settling>
-        <Button label="Cambiar el reparto" variant="secondary" onPress={edit} />
+        <CardGrid>
+          <Button label="Cambiar el reparto" variant="secondary" onPress={edit} />
+        </CardGrid>
       </Loaded>
     );
   }

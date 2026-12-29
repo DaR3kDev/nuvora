@@ -15,6 +15,7 @@ import {
   LoadQueries,
   MonthPicker,
   StaleNotice,
+  useScreenSize,
 } from '~/shared/ui';
 import { WaitingList } from '~/widgets/outbox';
 import { TransactionListScreen, withTransfers } from '~/widgets/transaction-list';
@@ -36,25 +37,32 @@ export function TransactionsPage() {
   const [filter, setFilter] = useState<(typeof filters)[number]['value']>('all');
   const transactions = useTransactions(month);
   const transfers = useTransfers(month);
+  const { columns } = useScreenSize();
   const loaded = transactions.data && (filter !== 'all' || transfers.data);
   const visible =
     filter === 'all'
       ? withTransfers(transactions.data ?? [], transfers.data ?? [])
       : (transactions.data ?? []).filter(({ type }) => type === filter);
 
+  const controls = (
+    <View className="gap-2">
+      <MonthPicker month={month} onChange={setMonth} />
+      <Choices label="Mostrar" options={filters} value={filter} onChange={setFilter} segmented />
+    </View>
+  );
+
   return (
     <TransactionListScreen
       title="Movimientos"
       action={<Actions />}
+      aside={columns && controls}
       transactions={loaded ? visible : []}
+      view={`${filter} ${transactions.data?.[0]?.date.slice(0, 7) ?? month}`}
       pending={transactions.isPlaceholderData || transfers.isPlaceholderData}
     >
       <StaleNotice queries={[transactions, transfers]} />
       <WaitingList />
-      <View className="gap-2">
-        <MonthPicker month={month} onChange={setMonth} />
-        <Choices label="Mostrar" options={filters} value={filter} onChange={setFilter} segmented />
-      </View>
+      {!columns && controls}
       {!loaded ? (
         <LoadQueries queries={[transactions, transfers]} />
       ) : (

@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 
-import { hasHomeWidgets, type WidgetTopic } from '~/entities/home-widgets';
+import { hasHomeWidgets, widgetTopics } from '~/entities/home-widgets';
 import { useSession } from '~/entities/session';
 
-import { updateWidget } from '../api/update-widget';
+import { type InstalledWidget, updateWidget } from '../api/update-widget';
 import { signedOut, type WidgetContent } from '../model/content';
+import { useWidgetLook, type WidgetLook } from '../model/look';
 import { useWidgetContents } from '../model/use-widget-contents';
 
 /**
@@ -18,28 +19,42 @@ export function HomeWidgetsSync() {
 }
 
 function SignedOutWidgets() {
-  useWidget('balance', signedOut('balance'));
-  useWidget('salary', signedOut('salary'));
-  useWidget('expenses', signedOut('expenses'));
-  useWidget('goals', signedOut('goals'));
-  useWidget('favorites', signedOut('favorites'));
-  return null;
+  const look = useWidgetLook();
+  return (
+    <>
+      <Widget name="actions" look={look} />
+      {widgetTopics.map((topic) => (
+        <Widget key={topic} name={topic} look={look} content={signedOut(topic)} />
+      ))}
+    </>
+  );
 }
 
 function UserWidgets({ userId }: { userId: string }) {
+  const look = useWidgetLook();
   const contents = useWidgetContents(userId);
-  useWidget('balance', contents.balance);
-  useWidget('salary', contents.salary);
-  useWidget('expenses', contents.expenses);
-  useWidget('goals', contents.goals);
-  useWidget('favorites', contents.favorites);
-  return null;
+  return (
+    <>
+      <Widget name="actions" look={look} />
+      {widgetTopics.map((topic) => (
+        <Widget key={topic} name={topic} look={look} content={contents[topic]} />
+      ))}
+    </>
+  );
 }
 
-/** Redraws the widget only when its content changes. `null` keeps what it had. */
-function useWidget(topic: WidgetTopic, content: WidgetContent | null) {
-  const snapshot = content && JSON.stringify(content);
+type WidgetProps = {
+  name: InstalledWidget;
+  look: WidgetLook;
+  /** `null` keeps what it had. */
+  content?: WidgetContent | null;
+};
+
+/** Redraws the widget only when what it shows changes. */
+function Widget({ name, look, content }: WidgetProps) {
+  const snapshot = content === null ? null : JSON.stringify({ ...look, ...content });
   useEffect(() => {
-    if (snapshot) updateWidget(topic, JSON.parse(snapshot));
-  }, [topic, snapshot]);
+    if (snapshot) updateWidget(name, JSON.parse(snapshot));
+  }, [name, snapshot]);
+  return null;
 }

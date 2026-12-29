@@ -4,11 +4,13 @@ import Constants from 'expo-constants';
 import { View } from 'react-native';
 
 import { useLock } from '~/entities/app-lock';
+import { useAppUpdate } from '~/entities/app-update';
 import { Avatar, useSession } from '~/entities/session';
 import { SignOutButton } from '~/features/sign-out';
 import { formatMonth, monthOf } from '~/shared/lib';
 import { type RootParams, useAppNavigation } from '~/shared/navigation';
 import {
+  Columns,
   FormScreen,
   Icon,
   IconButton,
@@ -25,55 +27,70 @@ export function ProfilePage() {
   const navigation = useAppNavigation();
   const { user } = useSession();
   const { settings } = useLock(user?.id);
+  const { release } = useAppUpdate();
   if (!user) return null;
   const since = monthOf(new Date(user.createdAt));
 
   /** How some of them are now. */
   const states: { [Name in keyof RootParams]?: string } = {
     MonthStart: `Día ${user.monthStart ?? 1}`,
+    Update: release ? `Nueva: ${release.version}` : undefined,
     Security: settings ? 'Activado' : 'Desactivado',
   };
+  const [yours, money, safety] = optionGroups.map(({ title, items }) => (
+    <Section key={title} title={title}>
+      <List>
+        {items
+          .filter(({ shown = true }) => shown)
+          .map(({ screen, ...item }) => (
+            <Item
+              key={screen}
+              {...item}
+              state={states[screen]}
+              onPress={() => navigation.navigate(screen)}
+            />
+          ))}
+      </List>
+    </Section>
+  ));
   return (
     <FormScreen>
-      <View className="flex-row items-center gap-4">
-        <Avatar name={user.name} image={user.image} size={64} />
-        <View className="flex-1">
-          <Text variant="heading" numberOfLines={2} accessibilityRole="header">
-            {user.name}
-          </Text>
-          <Text color="textSecondary" numberOfLines={1}>
-            {user.username ?? user.email}
-          </Text>
-          <Text variant="small" color="textSecondary">
-            Desde {formatMonth(since).toLowerCase()}
-          </Text>
-        </View>
-        <IconButton
-          label="Editar perfil"
-          icon={IconPencil}
-          onPress={() => navigation.navigate('ProfileEditor')}
-        />
-      </View>
-      {optionGroups.map(({ title, items }) => (
-        <Section key={title} title={title}>
-          <List>
-            {items
-              .filter(({ shown = true }) => shown)
-              .map(({ screen, ...item }) => (
-                <Item
-                  key={screen}
-                  {...item}
-                  state={states[screen]}
-                  onPress={() => navigation.navigate(screen)}
-                />
-              ))}
-          </List>
-        </Section>
-      ))}
-      <SignOutButton />
-      <Text variant="small" color="textSecondary" className="text-center">
-        Nuvora {Constants.expoConfig?.version}
-      </Text>
+      <Columns
+        main={
+          <>
+            <View className="flex-row items-center gap-4">
+              <Avatar name={user.name} image={user.image} size={64} />
+              <View className="flex-1">
+                <Text variant="heading" numberOfLines={2} accessibilityRole="header">
+                  {user.name}
+                </Text>
+                <Text color="textSecondary" numberOfLines={1}>
+                  {user.username ?? user.email}
+                </Text>
+                <Text variant="small" color="textSecondary">
+                  Desde {formatMonth(since).toLowerCase()}
+                </Text>
+              </View>
+              <IconButton
+                label="Editar perfil"
+                icon={IconPencil}
+                onPress={() => navigation.navigate('ProfileEditor')}
+              />
+            </View>
+            {yours}
+          </>
+        }
+        aside={money}
+        end={
+          <>
+            {safety}
+            <SignOutButton />
+            <Text variant="small" color="textSecondary" className="text-center">
+              Nuvora {Constants.expoConfig?.version}
+            </Text>
+          </>
+        }
+      />
     </FormScreen>
   );
 }

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { View } from 'react-native';
 
 import {
   type Account,
@@ -13,6 +12,8 @@ import { useAppNavigation } from '~/shared/navigation';
 import {
   Arrive,
   Button,
+  CardGrid,
+  Columns,
   Disclosure,
   EmptyState,
   Landscape,
@@ -26,6 +27,7 @@ import {
   TabScreen,
   Text,
   Total,
+  useScreenSize,
 } from '~/shared/ui';
 
 export function AccountsPage() {
@@ -37,6 +39,19 @@ export function AccountsPage() {
   const archived = all?.filter((account) => account.archived) ?? [];
   const cards = data?.filter(({ type }) => type === 'card') ?? [];
   const others = data?.filter(({ type }) => type !== 'card') ?? [];
+  // With nothing else, the cards do not leave the first column empty.
+  const cardsBeside = useScreenSize().columns && others.length > 0;
+  const total = data && data.length > 1 && (
+    <Total
+      label="Total en tus cuentas"
+      amount={data.reduce((sum, { balance }) => sum + balance, 0)}
+    />
+  );
+  const cardButtons = cards.map((account, index) => (
+    <Arrive key={account.id} index={others.length + index}>
+      <CardButton account={account} />
+    </Arrive>
+  ));
   const [showing, setShowing] = useState(false);
 
   return (
@@ -53,46 +68,47 @@ export function AccountsPage() {
         <LoadStatus error={error?.message} onRetry={refetch} />
       ) : (
         <Loaded>
-          {data.length > 1 && (
-            <Total
-              label="Total en tus cuentas"
-              amount={data.reduce((sum, { balance }) => sum + balance, 0)}
-            />
-          )}
-          {data.length === 0 ? (
+          {data.length === 0 && (
             <EmptyState
               picture={<Landscape place="valley" />}
               title="Aún no tienes cuentas"
               detail="Crea una por cada lugar donde guardas dinero: efectivo, banco o tarjeta."
               action={{ label: 'Crear cuenta', onPress: () => open('new') }}
             />
-          ) : (
-            <View className="gap-4">
-              {others.length > 0 && <AccountList accounts={others} />}
-              {cards.map((account, index) => (
-                <Arrive key={account.id} index={others.length + index}>
-                  <CardButton account={account} />
-                </Arrive>
-              ))}
-            </View>
           )}
-          {data.length > 1 && (
-            <Button
-              label="Transferir entre cuentas"
-              variant="secondary"
-              onPress={() => navigation.navigate('Transaction', { id: 'new', type: 'transfer' })}
-            />
-          )}
-          {archived.length > 0 && (
-            <Disclosure
-              title="Archivadas"
-              detail={countOf(archived.length, 'cuenta', 'cuentas')}
-              open={showing}
-              onToggle={() => setShowing(!showing)}
-            >
-              <AccountList accounts={archived} />
-            </Disclosure>
-          )}
+          <Columns
+            main={
+              <>
+                {total}
+                {others.length > 0 && <AccountList accounts={others} />}
+                {cards.length > 0 && !cardsBeside && <CardGrid>{cardButtons}</CardGrid>}
+              </>
+            }
+            aside={cards.length > 0 && cardsBeside && cardButtons}
+            end={
+              <>
+                {data.length > 1 && (
+                  <Button
+                    label="Transferir entre cuentas"
+                    variant="secondary"
+                    onPress={() =>
+                      navigation.navigate('Transaction', { id: 'new', type: 'transfer' })
+                    }
+                  />
+                )}
+                {archived.length > 0 && (
+                  <Disclosure
+                    title="Archivadas"
+                    detail={countOf(archived.length, 'cuenta', 'cuentas')}
+                    open={showing}
+                    onToggle={() => setShowing(!showing)}
+                  >
+                    <AccountList accounts={archived} />
+                  </Disclosure>
+                )}
+              </>
+            }
+          />
         </Loaded>
       )}
     </TabScreen>
