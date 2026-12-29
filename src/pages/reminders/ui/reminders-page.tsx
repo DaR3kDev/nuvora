@@ -1,7 +1,7 @@
 import { canRemind } from '~/entities/reminders';
 import { useSession } from '~/entities/session';
 import { ReminderSwitches } from '~/features/set-reminders';
-import { EmptyState, FormScreen, Text } from '~/shared/ui';
+import { EmptyState, FormScreen } from '~/shared/ui';
 
 export function RemindersPage() {
   const { user } = useSession();
@@ -13,14 +13,7 @@ export function RemindersPage() {
           detail="Los avisos funcionan en la app para Android y iOS."
         />
       ) : (
-        user && (
-          <>
-            <ReminderSwitches userId={user.id} />
-            <Text variant="small" color="textSecondary">
-              Los avisos nunca muestran valores.
-            </Text>
-          </>
-        )
+        user && <ReminderSwitches userId={user.id} />
       )}
     </FormScreen>
   );

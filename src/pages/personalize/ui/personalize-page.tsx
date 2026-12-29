@@ -9,7 +9,9 @@ import {
   canChooseStart,
   HomeSectionsSetting,
   HomeTitleSetting,
+  IconLineSetting,
   KeepAddingSetting,
+  LogoSetting,
   ModeSetting,
   ResetButton,
   ShortcutsSetting,
@@ -23,7 +25,7 @@ import { PocketsPanel } from './pockets-panel';
 import { Preview } from './preview';
 
 const panels = [
-  { value: 'colors', label: 'Colores' },
+  { value: 'look', label: 'Aspecto' },
   { value: 'home', label: 'Inicio' },
   { value: 'pockets', label: 'Cajitas' },
   { value: 'adding', label: 'Anotar' },
@@ -31,13 +33,13 @@ const panels = [
 
 /** In parts, so that what is chosen and what it changes fit on the screen together. */
 export function PersonalizePage() {
-  const [panel, setPanel] = useState<(typeof panels)[number]['value']>('colors');
+  const [panel, setPanel] = useState<(typeof panels)[number]['value']>('look');
   return (
     <FormScreen>
       <Choices label="Qué cambiar" options={panels} value={panel} onChange={setPanel} segmented />
-      {(panel === 'colors' || panel === 'home') && <Preview />}
+      {(panel === 'look' || panel === 'home') && <Preview />}
       <Appear key={panel} style={{ gap: 28 }}>
-        {panel === 'colors' && <ColorsPanel />}
+        {panel === 'look' && <LookPanel />}
         {panel === 'home' && <HomePanel />}
         {panel === 'pockets' && <PocketsPanel />}
         {panel === 'adding' && <AddingPanel />}
@@ -52,7 +54,7 @@ export function PersonalizePage() {
   );
 }
 
-function ColorsPanel() {
+function LookPanel() {
   const mode = usePreferences((preferences) => preferences.mode);
   return (
     <>
@@ -70,6 +72,12 @@ function ColorsPanel() {
             </Card>
           </Glide>
         )}
+      </Section>
+      <Section title="Logo">
+        <LogoSetting />
+      </Section>
+      <Section title="Iconos">
+        <IconLineSetting />
       </Section>
     </>
   );

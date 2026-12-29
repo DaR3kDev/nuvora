@@ -17,6 +17,8 @@ export class HttpError extends Error {
 type Context = {
   /** Owner of everything the handler reads or writes. */
   userId: string;
+  /** The device that asks. */
+  sessionId: string;
   params: Record<string, string>;
   query: URLSearchParams;
   body: unknown;
@@ -48,7 +50,13 @@ export function route(
       const body =
         request.method === 'POST' || request.method === 'PUT' ? await readJson(request) : undefined;
       const query = new URL(request.url).searchParams;
-      const data = await handler({ userId: session.user.id, params, query, body });
+      const data = await handler({
+        userId: session.user.id,
+        sessionId: session.session.id,
+        params,
+        query,
+        body,
+      });
       return Response.json(data ?? { ok: true }, { headers });
     } catch (error) {
       if (error instanceof HttpError) {

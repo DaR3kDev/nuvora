@@ -1,8 +1,11 @@
 import * as z from 'zod';
 
 import { avatarSymbols, toSymbol } from './avatar';
+import { isCommonPassword } from './common-password';
 import { isCode } from './recovery-code';
 import { usernameSchema } from './username';
+
+export const COMMON_PASSWORD = 'Esa contraseña es de las más usadas. Elige otra.';
 
 export const signInSchema = z.object({
   /** A username, or the email of who registered with one. */
@@ -19,7 +22,8 @@ const name = z
 const newPassword = z
   .string()
   .min(8, 'La contraseña necesita mínimo 8 caracteres.')
-  .max(128, 'La contraseña admite máximo 128 caracteres.');
+  .max(128, 'La contraseña admite máximo 128 caracteres.')
+  .refine((password) => !isCommonPassword(password), COMMON_PASSWORD);
 
 export const signUpSchema = z.object({ username: usernameSchema, password: newPassword });
 export type SignUpInput = z.infer<typeof signUpSchema>;

@@ -2,6 +2,8 @@ export { shortcutLooks } from './model/shortcuts';
 export { CategoryOrderSetting, KeepAddingSetting, UsualAccountSetting } from './ui/adding-settings';
 export { AccentSetting } from './ui/colors/accent-setting';
 export { BlackSetting } from './ui/colors/black-setting';
+export { IconLineSetting } from './ui/colors/icon-line-setting';
+export { LogoSetting } from './ui/colors/logo-setting';
 export { ModeSetting } from './ui/colors/mode-setting';
 export { AmountsButton, AmountsSetting } from './ui/home/amounts-setting';
 export { HomeSectionsSetting, homeSectionLabels } from './ui/home/home-sections-setting';

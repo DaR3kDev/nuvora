@@ -4,13 +4,14 @@ import { CategoriesPage } from '~/pages/categories';
 import { ComparePage } from '~/pages/compare';
 import { DebtPage, DebtsPage } from '~/pages/debts';
 import { HelpPage } from '~/pages/help';
+import { MonthSummaryPage } from '~/pages/month-summary';
 import { PersonalizePage } from '~/pages/personalize';
 import { PocketPage } from '~/pages/pockets';
 import { ExportPage, ImportPage, ProfilePage } from '~/pages/profile';
 import { RecurringListPage } from '~/pages/recurring';
 import { RemindersPage } from '~/pages/reminders';
 import { SalaryPage } from '~/pages/salary';
-import { SecurityPage } from '~/pages/security';
+import { DevicesPage, SecurityPage } from '~/pages/security';
 import { SearchPage } from '~/pages/transactions';
 import { UpdatePage } from '~/pages/update';
 import { WelcomePage } from '~/pages/welcome';
@@ -83,6 +84,11 @@ export const detailScreens = (
       getComponent={() => SecurityPage}
       options={{ title: 'Bloqueo de la app' }}
     />
+    <Stack.Screen
+      name="Devices"
+      getComponent={() => DevicesPage}
+      options={{ title: 'Dispositivos' }}
+    />
     <Stack.Screen name="Widgets" getComponent={() => WidgetsPage} options={{ title: 'Widgets' }} />
     <Stack.Screen
       name="Update"
@@ -99,6 +105,11 @@ export const detailScreens = (
       name="Compare"
       getComponent={() => ComparePage}
       options={{ title: 'Comparar meses' }}
+    />
+    <Stack.Screen
+      name="MonthSummary"
+      getComponent={() => MonthSummaryPage}
+      options={{ title: 'Resumen del mes' }}
     />
     <Stack.Screen
       name="Reminders"

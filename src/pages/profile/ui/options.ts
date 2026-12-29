@@ -4,6 +4,7 @@ import IconCalendar from '@tabler/icons-react-native/IconCalendar';
 import IconChartBar from '@tabler/icons-react-native/IconChartBar';
 import IconChartPie from '@tabler/icons-react-native/IconChartPie';
 import IconDeviceMobileDown from '@tabler/icons-react-native/IconDeviceMobileDown';
+import IconDevices from '@tabler/icons-react-native/IconDevices';
 import IconDownload from '@tabler/icons-react-native/IconDownload';
 import IconFileImport from '@tabler/icons-react-native/IconFileImport';
 import IconHeartHandshake from '@tabler/icons-react-native/IconHeartHandshake';
@@ -13,6 +14,7 @@ import IconLifebuoy from '@tabler/icons-react-native/IconLifebuoy';
 import IconLock from '@tabler/icons-react-native/IconLock';
 import IconPalette from '@tabler/icons-react-native/IconPalette';
 import IconRepeat from '@tabler/icons-react-native/IconRepeat';
+import IconReportMoney from '@tabler/icons-react-native/IconReportMoney';
 import IconTags from '@tabler/icons-react-native/IconTags';
 import IconTarget from '@tabler/icons-react-native/IconTarget';
 import IconTrash from '@tabler/icons-react-native/IconTrash';
@@ -66,6 +68,7 @@ export const optionGroups: { title: string; items: Option[] }[] = [
       { icon: IconHeartHandshake, title: 'Deudas y préstamos', screen: 'Debts' },
       { icon: IconRepeat, title: 'Movimientos que se repiten', screen: 'RecurringList' },
       { icon: IconTags, title: 'Categorías', screen: 'Categories' },
+      { icon: IconReportMoney, title: 'Resumen del mes', screen: 'MonthSummary' },
       { icon: IconChartBar, title: 'Comparar meses', screen: 'Compare' },
     ],
   },
@@ -75,6 +78,7 @@ export const optionGroups: { title: string; items: Option[] }[] = [
       { icon: IconLock, title: 'Bloqueo de la app', screen: 'Security', shown: canLock },
       { icon: IconKey, title: 'Contraseña', screen: 'Password' },
       { icon: IconLifebuoy, title: 'Código de recuperación', screen: 'RecoveryCode' },
+      { icon: IconDevices, title: 'Dispositivos', screen: 'Devices' },
       { icon: IconFileImport, title: 'Importar movimientos', screen: 'ImportData' },
       { icon: IconDownload, title: 'Descargar datos', screen: 'ExportData' },
       { icon: IconTrash, title: 'Eliminar cuenta', screen: 'DeleteAccount' },

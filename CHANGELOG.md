@@ -2,6 +2,31 @@
 
 Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale de aquí.
 
+## 2.2.0
+
+- Recordatorios con un conejo que cambia de cara y de mensaje: te invita a anotar los gastos una, dos o tres veces al
+  día. Si ya anotaste algo, ese día no insiste.
+- Nuvora avisa con una notificación cuando sale una versión, también cerrada. Una vez al día hasta que actualices, y
+  nunca de noche. Se apaga en Perfil › Recordatorios.
+- Nuevo aviso de presupuestos: cuando una categoría va por el 80 % de su tope, y cuando lo pasa.
+- Resumen del mes: cuánto te quedó, en qué se fue y cómo vas frente al mes anterior, en frases cortas. Sale en Inicio al
+  empezar un mes, y siempre está en Perfil.
+- Veinticuatro dibujos a color para tu perfil: animales, paisajes y objetos. Si ya habías elegido uno, ahora se ve a color.
+- Nuvora estrena logo: un conejo entre montañas, también en la pantalla del teléfono. Dentro de la app puedes cambiarlo
+  por un zorro, un búho, una montaña, un atardecer, un bosque, un globo o una planta, en Personalizar › Aspecto. Ahí
+  también eliges el grosor de los iconos.
+- Racha de días: Inicio cuenta cuántos días seguidos llevas anotando. Si un día no gastaste, tócalo en «Hoy no gasté» y
+  también cuenta.
+- «Lo de siempre»: al anotar un gasto, los que repites por el mismo valor se llenan con un toque.
+- El botón «Probar aviso», en Perfil › Recordatorios, te muestra al momento cómo llegan. Los avisos ahora también se ven con
+  Nuvora abierta.
+- Al crear la cuenta o cambiar la contraseña, Nuvora rechaza las más usadas, como 12345678. La que ya tienes sigue sirviendo.
+- En Perfil › Dispositivos ves dónde está abierta tu cuenta y puedes cerrar una sesión o todas las demás.
+- Si alguien prueba muchas contraseñas con tu usuario, Nuvora lo detiene durante una hora, aunque lo haga desde varios sitios.
+- Los saldos cargan más rápido, sobre todo si tienes muchos movimientos.
+- Muchos más iconos: 105 para las categorías y 81 para las cajitas.
+- En iPhone, al agregar la página a la pantalla de inicio, Nuvora queda con su icono y se abre como una app.
+
 ## 2.1.0
 
 - Nuvora se actualiza desde la app: avisa en Inicio cuando sale una versión, cuenta qué trae, la descarga y abre el

@@ -13,6 +13,7 @@ const topics = [
   'budgets',
   'categories',
   'pockets',
+  'streak',
   'summary',
   'transactions',
   'transfers',

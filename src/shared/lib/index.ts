@@ -14,6 +14,7 @@ export {
   monthStartSchema,
   rangeOf,
   shiftMonth,
+  toDay,
   today,
   withStart,
 } from './date';

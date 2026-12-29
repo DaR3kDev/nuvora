@@ -24,6 +24,10 @@ export default function Html({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        {/* What an iPhone needs to keep Nuvora on its home screen like an app. */}
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="apple-mobile-web-app-title" content="Nuvora" />
         <ScrollViewStyleReset />
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a text of ours, without any data. */}
         <style dangerouslySetInnerHTML={{ __html: css }} />

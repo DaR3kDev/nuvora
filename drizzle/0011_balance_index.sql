@@ -1,0 +1,1 @@
+CREATE INDEX `transactions_balance` ON `transactions` (`account_id`,`type`,`amount`);

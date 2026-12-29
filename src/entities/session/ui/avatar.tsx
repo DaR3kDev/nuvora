@@ -1,32 +1,49 @@
-import IconBallFootball from '@tabler/icons-react-native/IconBallFootball';
-import IconBike from '@tabler/icons-react-native/IconBike';
-import IconCat from '@tabler/icons-react-native/IconCat';
-import IconCoffee from '@tabler/icons-react-native/IconCoffee';
-import IconDog from '@tabler/icons-react-native/IconDog';
-import IconMountain from '@tabler/icons-react-native/IconMountain';
-import IconMusic from '@tabler/icons-react-native/IconMusic';
-import IconPlant2 from '@tabler/icons-react-native/IconPlant2';
-import IconRocket from '@tabler/icons-react-native/IconRocket';
-import IconStar from '@tabler/icons-react-native/IconStar';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 
 import { useTheme } from '~/shared/theme';
-import { Icon, type IconComponent } from '~/shared/ui';
 
 import { type AvatarSymbol, toSymbol } from '../model/avatar';
 
-export const avatarOptions: Record<AvatarSymbol, { label: string; icon: IconComponent }> = {
-  cat: { label: 'Gato', icon: IconCat },
-  dog: { label: 'Perro', icon: IconDog },
-  plant: { label: 'Planta', icon: IconPlant2 },
-  mountain: { label: 'Montaña', icon: IconMountain },
-  rocket: { label: 'Cohete', icon: IconRocket },
-  bike: { label: 'Bicicleta', icon: IconBike },
-  ball: { label: 'Balón', icon: IconBallFootball },
-  music: { label: 'Música', icon: IconMusic },
-  coffee: { label: 'Café', icon: IconCoffee },
-  star: { label: 'Estrella', icon: IconStar },
+type Drawing = { label: string; source: number };
+
+export const avatarOptions: Record<AvatarSymbol, Drawing> = {
+  rabbit: { label: 'Conejo', source: require('@/assets/images/avatars/rabbit.png') },
+  deer: { label: 'Venado', source: require('@/assets/images/avatars/deer.png') },
+  cat: { label: 'Gato', source: require('@/assets/images/avatars/cat.png') },
+  dog: { label: 'Perro', source: require('@/assets/images/avatars/dog.png') },
+  fox: { label: 'Zorro', source: require('@/assets/images/avatars/fox.png') },
+  bear: { label: 'Oso de anteojos', source: require('@/assets/images/avatars/bear.png') },
+  owl: { label: 'Búho', source: require('@/assets/images/avatars/owl.png') },
+  frog: { label: 'Rana', source: require('@/assets/images/avatars/frog.png') },
+  penguin: { label: 'Pingüino', source: require('@/assets/images/avatars/penguin.png') },
+  mountain: { label: 'Montaña', source: require('@/assets/images/avatars/mountain.png') },
+  sunset: { label: 'Atardecer', source: require('@/assets/images/avatars/sunset.png') },
+  beach: { label: 'Playa', source: require('@/assets/images/avatars/beach.png') },
+  night: { label: 'Noche de campamento', source: require('@/assets/images/avatars/night.png') },
+  forest: { label: 'Bosque', source: require('@/assets/images/avatars/forest.png') },
+  plant: { label: 'Planta', source: require('@/assets/images/avatars/plant.png') },
+  rocket: { label: 'Cohete', source: require('@/assets/images/avatars/rocket.png') },
+  bike: { label: 'Bicicleta', source: require('@/assets/images/avatars/bike.png') },
+  ball: { label: 'Balón', source: require('@/assets/images/avatars/ball.png') },
+  music: { label: 'Música', source: require('@/assets/images/avatars/music.png') },
+  coffee: { label: 'Café', source: require('@/assets/images/avatars/coffee.png') },
+  star: { label: 'Estrella', source: require('@/assets/images/avatars/star.png') },
+  camera: { label: 'Cámara', source: require('@/assets/images/avatars/camera.png') },
+  book: { label: 'Libro', source: require('@/assets/images/avatars/book.png') },
+  balloon: { label: 'Globo', source: require('@/assets/images/avatars/balloon.png') },
 };
+
+/** One of the drawings, in a circle. */
+export function AvatarDrawing({ symbol, size }: { symbol: AvatarSymbol; size: number }) {
+  return (
+    <Image
+      source={avatarOptions[symbol].source}
+      accessible={false}
+      aria-hidden
+      style={{ width: size, height: size, borderRadius: size / 2 }}
+    />
+  );
+}
 
 type Props = { name: string; image?: string | null; size: number };
 
@@ -34,21 +51,18 @@ type Props = { name: string; image?: string | null; size: number };
 export function Avatar({ name, image, size }: Props) {
   const theme = useTheme();
   const symbol = toSymbol(image);
+  if (symbol) return <AvatarDrawing symbol={symbol} size={size} />;
   return (
     <View
       className="items-center justify-center rounded-full bg-primary"
       style={{ width: size, height: size }}
     >
-      {symbol ? (
-        <Icon icon={avatarOptions[symbol].icon} size={size * 0.58} color="onAccent" />
-      ) : (
-        <Text
-          allowFontScaling={false}
-          style={{ color: theme.onAccent, fontSize: size * 0.44, fontWeight: '500' }}
-        >
-          {([...name.trim()][0] ?? '').toUpperCase()}
-        </Text>
-      )}
+      <Text
+        allowFontScaling={false}
+        style={{ color: theme.onAccent, fontSize: size * 0.44, fontWeight: '500' }}
+      >
+        {([...name.trim()][0] ?? '').toUpperCase()}
+      </Text>
     </View>
   );
 }

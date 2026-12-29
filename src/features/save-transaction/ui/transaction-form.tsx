@@ -23,9 +23,11 @@ import {
   toOptions,
 } from '~/shared/ui';
 
-import { useMostUsed } from '../model/use-most-used';
+import type { Frequent } from '../model/frequent';
+import { useFrequent, useMostUsed } from '../model/use-most-used';
 import { usualAccount } from '../model/usual-account';
 import { BudgetHint } from './budget-hint';
+import { FrequentChoices } from './frequent-choices';
 import { InstallmentsField } from './installments-field';
 import { PartHint } from './part-hint';
 
@@ -55,6 +57,7 @@ export function TransactionForm({
   const id = useRecordId(transaction?.id);
   const money = useMoney();
   const usual = useMostUsed(categories);
+  const frequent = useFrequent(accounts, categories);
   /** The last one stayed on the phone. */
   const waiting = useRef(false);
   /** "$ 45.000 en Mercado" */
@@ -83,6 +86,14 @@ export function TransactionForm({
   const withCard =
     type === 'expense' && accounts.find(({ id: one }) => one === accountId)?.type === 'card';
 
+  /** The date stays: it can be from another day. */
+  function fill({ amount, categoryId, accountId, note }: Frequent) {
+    const values = { amount, categoryId, accountId, note, installments: 1 };
+    for (const [name, value] of Object.entries(values)) {
+      setValue(name as keyof typeof values, value, { shouldDirty: true, shouldValidate: true });
+    }
+  }
+
   return (
     <>
       <FormMoneyField
@@ -104,6 +115,9 @@ export function TransactionForm({
         }}
         segmented
       />
+      {!transaction && type === 'expense' && frequent.length > 0 && (
+        <FrequentChoices frequent={frequent} onChoose={fill} />
+      )}
       <FormChoices
         control={control}
         name="categoryId"

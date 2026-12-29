@@ -1,45 +1,32 @@
-import { useId } from 'react';
-import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import { Image } from 'react-native';
 
-// One half of the mark. The other half is the same shape turned 180° around the center.
-const half =
-  'M454 1478V735C454 580 580 454 735 454C810 454 882 484 935 536L1165 767L1009 923L779 694C743 659 682 684 682 735V1250Z';
+import { type LogoLook, usePreferences } from '../../preferences';
 
-const start = '#6334DB';
-const end = '#B995FF';
+const drawings: Record<LogoLook, number> = {
+  rabbit: require('@/assets/images/logo.png'),
+  fox: require('@/assets/images/avatars/fox.png'),
+  owl: require('@/assets/images/avatars/owl.png'),
+  mountain: require('@/assets/images/avatars/mountain.png'),
+  sunset: require('@/assets/images/avatars/sunset.png'),
+  forest: require('@/assets/images/avatars/forest.png'),
+  balloon: require('@/assets/images/avatars/balloon.png'),
+  plant: require('@/assets/images/avatars/plant.png'),
+};
 
-/** Nuvora's mark in its brand violet, on a transparent background. */
-export function Logo({ size = 32 }: { size?: number }) {
-  // Two logos on the same web page must not share their gradients.
-  const id = useId();
+type Props = {
+  size?: number;
+  /** To show one that is not chosen. */
+  look?: LogoLook;
+};
+
+/** Nuvora's mark, as the person chose to see it. */
+export function Logo({ size = 32, look }: Props) {
+  const chosen = usePreferences((preferences) => preferences.logo);
   return (
-    <Svg width={size} height={size} viewBox="454 454 1024 1024" accessibilityLabel="Nuvora">
-      <Defs>
-        <LinearGradient
-          id={`${id}a`}
-          gradientUnits="userSpaceOnUse"
-          x1={454}
-          y1={1478}
-          x2={1165}
-          y2={767}
-        >
-          <Stop offset={0} stopColor={start} />
-          <Stop offset={1} stopColor={end} />
-        </LinearGradient>
-        <LinearGradient
-          id={`${id}b`}
-          gradientUnits="userSpaceOnUse"
-          x1={1165}
-          y1={767}
-          x2={454}
-          y2={1478}
-        >
-          <Stop offset={0} stopColor={start} />
-          <Stop offset={1} stopColor={end} />
-        </LinearGradient>
-      </Defs>
-      <Path d={half} fill={`url(#${id}a)`} />
-      <Path d={half} fill={`url(#${id}b)`} transform="rotate(180 966 966)" />
-    </Svg>
+    <Image
+      source={drawings[look ?? chosen]}
+      accessibilityLabel="Nuvora"
+      style={{ width: size, height: size, borderRadius: size * 0.28 }}
+    />
   );
 }
