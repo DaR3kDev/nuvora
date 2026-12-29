@@ -31,8 +31,7 @@ export function FirstSteps() {
     },
     {
       title: 'Anota tu primer gasto',
-      detail:
-        'Por ejemplo, lo que pagaste hoy de almuerzo. Después lo haces con el botón + de abajo',
+      detail: 'Por ejemplo, lo que pagaste hoy de almuerzo. Después lo haces con el botón +',
       action: 'Anotar un gasto',
       done: Boolean(history.data?.months.some(({ income, expense }) => income > 0 || expense > 0)),
       open: () => navigation.navigate('Transaction', { id: 'new' }),
@@ -90,7 +89,7 @@ export function FirstSteps() {
         <Pressable
           accessibilityRole="button"
           onPress={() => navigation.navigate('Help')}
-          className="min-h-12 items-center justify-center rounded-xl active:bg-secondary"
+          className="min-h-12 items-center justify-center rounded-xl hover:bg-secondary active:bg-secondary"
         >
           <Text color="textSecondary">Cómo funciona Nuvora</Text>
         </Pressable>

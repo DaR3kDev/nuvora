@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
-import { Spacing } from '../../theme';
+import { MaxContentWidth, Spacing } from '../../theme';
 import { Button } from '../actions/button';
 import { Appear } from '../motion';
 import { Text } from '../text/text';
@@ -98,7 +98,7 @@ type EmptyProps = {
 
 export function EmptyState({ title, detail, picture, action }: EmptyProps) {
   return (
-    <View className="gap-5 py-4">
+    <View className="gap-5 py-4" style={styles.empty}>
       {picture}
       <View className="gap-1">
         <Text variant="heading">{title}</Text>
@@ -121,5 +121,7 @@ export function FormError({ message }: { message: string }) {
 
 const styles = StyleSheet.create({
   box: { paddingVertical: Spacing.five, gap: Spacing.two, alignItems: 'center' },
+  // Its picture would be cut, and its button too long, across a wide window.
+  empty: { width: '100%', maxWidth: MaxContentWidth - 40 },
   staleText: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
 });

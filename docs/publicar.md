@@ -12,6 +12,9 @@ publica el servidor, compila el APK, comprueba su firma y lo deja en la página 
 `.github/release.sh` y lo que dice `CHANGELOG.md`. Tarda una media hora. El APK se compila en GitHub, así que no gasta las
 compilaciones gratis de Expo.
 
+Cuando esa página existe, la app instalada avisa y se actualiza sola: usa su archivo `Nuvora.apk` y la lista que va debajo de
+«Novedades». No cambies esos dos nombres. Las versiones anteriores a la 2.1.0 no avisan: hay que instalarla a mano una vez.
+
 Si cambias la base de datos de sitio o su clave, vuelve a publicar el servidor: guarda esos datos al publicarse.
 
 Solo la primera vez: crea un token en [expo.dev](https://expo.dev/settings/access-tokens) y guárdalo en GitHub con
@@ -21,6 +24,8 @@ Solo la primera vez: crea un token en [expo.dev](https://expo.dev/settings/acces
 
 `.eas/workflows/create-production-builds.yml` crea los paquetes para las tiendas en Expo. Se ejecuta a mano:
 en expo.dev, **Workflows → Run workflow**, o con `bunx eas-cli workflow:run create-production-builds.yml`.
+Google Play no deja que una app se actualice por su cuenta: antes de publicarla allí hay que quitar
+`REQUEST_INSTALL_PACKAGES` de `app.json` y dejar `canUpdate` en `false`.
 El de iOS está apagado porque necesita una cuenta de Apple Developer.
 
 ## A mano

@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { ENTER, easing, FILL, QUICK } from './timing';
+import { ENTER, FILL, QUICK } from './timing';
 
 // What is already there and answers to a touch or to a new value.
 
@@ -107,15 +107,42 @@ export function FillTo({ percent, children }: FillProps) {
   return <Animated.View style={[styles.fill, style]}>{children}</Animated.View>;
 }
 
-type DriftProps = ViewProps & { active: boolean /** Where it comes from. */; from: number };
+type SlideToProps = ViewProps & {
+  /** How far down it goes. Without a place it fades away, and later appears in the new one. */
+  y: number | undefined;
+};
 
-/** Walks to its place when `active` turns on. */
-export function Drift({ active, from, style, ...props }: DriftProps) {
-  const offset = useSharedValue(from);
-  const animated = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
+/** Carries what is inside from one row to another. */
+export function SlideTo({ y, style, ...props }: SlideToProps) {
+  const offset = useSharedValue(y ?? 0);
+  const opacity = useSharedValue(y === undefined ? 0 : 1);
+  const seen = useRef(y !== undefined);
+  const animated = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+    transform: [{ translateY: offset.get() }],
+  }));
   useEffect(() => {
-    offset.set(active ? withTiming(0, { duration: 900, easing }) : from);
-  }, [active, from, offset]);
+    if (y !== undefined) offset.set(seen.current ? withTiming(y, ENTER) : y);
+    opacity.set(withTiming(y === undefined ? 0 : 1, QUICK));
+    seen.current = y !== undefined;
+  }, [y, offset, opacity]);
+  return <Animated.View style={[style, animated]} {...props} />;
+}
+
+/** Fades in while it rises a little each time `active` turns on. */
+export function Revealed({ active, style, ...props }: ViewProps & { active: boolean }) {
+  const shown = useSharedValue(1);
+  const was = useRef(active);
+  const animated = useAnimatedStyle(() => ({
+    opacity: shown.get(),
+    transform: [{ translateY: (1 - shown.get()) * 8 }],
+  }));
+  useEffect(() => {
+    if (active && !was.current) {
+      shown.set(withSequence(withTiming(0, { duration: 0 }), withTiming(1, ENTER)));
+    }
+    was.current = active;
+  }, [active, shown]);
   return <Animated.View style={[style, animated]} {...props} />;
 }
 

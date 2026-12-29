@@ -2,6 +2,7 @@ import { type Category, CategorySymbol, useCategories } from '~/entities/categor
 import { useAppNavigation } from '~/shared/navigation';
 import {
   Button,
+  Columns,
   FormScreen,
   List,
   ListRow,
@@ -25,15 +26,26 @@ export function CategoriesPage() {
         <LoadStatus error={error?.message} onRetry={refetch} />
       ) : (
         <Loaded>
-          <CategoryList title="Gastos" categories={data.filter(({ type }) => type === 'expense')} />
-          <CategoryList
-            title="Ingresos"
-            categories={data.filter(({ type }) => type === 'income')}
-          />
-          <Button
-            label="Crear categoría"
-            variant="secondary"
-            onPress={() => navigation.navigate('Category', { id: 'new' })}
+          <Columns
+            main={
+              <CategoryList
+                title="Gastos"
+                categories={data.filter(({ type }) => type === 'expense')}
+              />
+            }
+            aside={
+              <>
+                <CategoryList
+                  title="Ingresos"
+                  categories={data.filter(({ type }) => type === 'income')}
+                />
+                <Button
+                  label="Crear categoría"
+                  variant="secondary"
+                  onPress={() => navigation.navigate('Category', { id: 'new' })}
+                />
+              </>
+            }
           />
         </Loaded>
       )}

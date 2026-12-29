@@ -7,6 +7,7 @@ import { useAppNavigation } from '~/shared/navigation';
 import {
   Arrive,
   Button,
+  CardGrid,
   EmptyState,
   FormScreen,
   Landscape,
@@ -45,10 +46,12 @@ export function BudgetsPage() {
             <MonthPicker month={month} onChange={setMonth} />
             <Totals budgets={data} />
           </View>
-          <Settling pending={isPlaceholderData} style={{ gap: 12 }}>
+          <Settling pending={isPlaceholderData}>
             <BudgetCards budgets={data} month={month} />
           </Settling>
-          <Button label="Crear presupuesto" variant="secondary" onPress={create} />
+          <CardGrid>
+            <Button label="Crear presupuesto" variant="secondary" onPress={create} />
+          </CardGrid>
         </Loaded>
       )}
     </FormScreen>
@@ -68,15 +71,19 @@ function Totals({ budgets }: { budgets: Budget[] }) {
 function BudgetCards({ budgets, month }: { budgets: Budget[]; month: string }) {
   const navigation = useAppNavigation();
   const daysLeft = daysLeftIn(month, useToday());
-  return budgets.map((budget, index) => (
-    <Arrive key={budget.id} index={index}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => navigation.navigate('Budget', { id: budget.id })}
-        className="rounded-2xl bg-popover p-4 active:bg-secondary"
-      >
-        <BudgetProgress budget={budget} daysLeft={daysLeft} />
-      </Pressable>
-    </Arrive>
-  ));
+  return (
+    <CardGrid>
+      {budgets.map((budget, index) => (
+        <Arrive key={budget.id} index={index} className="grow">
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => navigation.navigate('Budget', { id: budget.id })}
+            className="grow rounded-2xl bg-popover p-4 hover:bg-secondary active:bg-secondary"
+          >
+            <BudgetProgress budget={budget} daysLeft={daysLeft} />
+          </Pressable>
+        </Arrive>
+      ))}
+    </CardGrid>
+  );
 }

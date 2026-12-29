@@ -7,6 +7,7 @@ import {
   Appear,
   Card,
   Choices,
+  Columns,
   EmptyState,
   FormScreen,
   Loaded,
@@ -59,31 +60,40 @@ function Comparison({ history: { months, categories } }: { history: History }) {
   const before = chosen > 0 ? months[chosen - 1] : null;
 
   return (
-    <>
-      <Choices label="Comparar" options={kinds} value={kind} onChange={setKind} segmented />
-      <Appear key={`${kind} ${chosen}`}>
-        <Text color="textSecondary">{formatMonth(months[chosen].month)}</Text>
-        <Text variant="display" adjustsFontSizeToFit numberOfLines={1}>
-          {money(total)}
-        </Text>
-        {before && (
-          <Text color="textSecondary">
-            {describe(total - before[kind], money)} en {nameOf(before.month)}
-            {chosen === last && '. Este mes todavía no termina'}
-          </Text>
-        )}
-      </Appear>
-      <Card>
-        <MonthBars
-          months={months.map((month) => ({ month: month.month, total: month[kind] }))}
-          chosen={chosen}
-          onChoose={setChosen}
-        />
-      </Card>
-      {kind === 'expense' && before && (
-        <CategoryChanges categories={categories} chosen={chosen} before={nameOf(before.month)} />
-      )}
-    </>
+    <Columns
+      main={
+        <>
+          <Choices label="Comparar" options={kinds} value={kind} onChange={setKind} segmented />
+          <Appear key={`${kind} ${chosen}`} className="gap-1">
+            <Text color="textSecondary">{formatMonth(months[chosen].month)}</Text>
+            <Text variant="display" adjustsFontSizeToFit numberOfLines={1}>
+              {money(total)}
+            </Text>
+            {before && (
+              <Text color="textSecondary">
+                {before[kind] === 0 && total > 0
+                  ? `En ${nameOf(before.month)} no anotaste ${kind === 'expense' ? 'gastos' : 'ingresos'}`
+                  : `${describe(total - before[kind], money)} en ${nameOf(before.month)}`}
+                {chosen === last && '. Este mes todavía no termina'}
+              </Text>
+            )}
+          </Appear>
+          <Card>
+            <MonthBars
+              months={months.map((month) => ({ month: month.month, total: month[kind] }))}
+              chosen={chosen}
+              onChoose={setChosen}
+            />
+          </Card>
+        </>
+      }
+      aside={
+        kind === 'expense' &&
+        before && (
+          <CategoryChanges categories={categories} chosen={chosen} before={nameOf(before.month)} />
+        )
+      }
+    />
   );
 }
 
@@ -116,11 +126,13 @@ function CategoryChanges({ categories, chosen, before }: ChangesProps) {
               <View className="flex-1">
                 <Text numberOfLines={1}>{name}</Text>
                 <Text variant="small" color="textSecondary">
-                  {change === 0
-                    ? 'Igual'
-                    : change > 0
-                      ? `${money(change)} más`
-                      : `${money(-change)} menos`}
+                  {change === total && total > 0
+                    ? `Nada en ${before}`
+                    : change === 0
+                      ? 'Igual'
+                      : change > 0
+                        ? `${money(change)} más`
+                        : `${money(-change)} menos`}
                 </Text>
               </View>
               <Text variant="amount">{money(total)}</Text>

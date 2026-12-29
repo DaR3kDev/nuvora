@@ -51,11 +51,25 @@ export type RootParams = {
   DeleteAccount: undefined;
   Security: undefined;
   Widgets: undefined;
+  Update: undefined;
   Welcome: undefined;
   /** `view` is "new" to register. */
   SignIn: { view?: string } | undefined;
   KeepCode: undefined;
 };
+
+/** The ones with cards or columns, which use the whole window. */
+const wideScreens = [
+  'AccountDetail',
+  'Budgets',
+  'Categories',
+  'Compare',
+  'Pocket',
+  'Profile',
+  'Salary',
+] satisfies (keyof RootParams)[];
+
+export const isWideScreen = (name: string) => (wideScreens as string[]).includes(name);
 
 export type AppNavigation = NavigationProp<RootParams>;
 

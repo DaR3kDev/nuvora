@@ -1,7 +1,7 @@
 import { ScrollView, View } from 'react-native';
 
 import { MaxContentWidth } from '~/shared/theme';
-import { Text } from '~/shared/ui';
+import { Enter, Text } from '~/shared/ui';
 
 import type { Part } from './parts';
 
@@ -44,14 +44,14 @@ export function Section({
           </View>
           <Example shown={shown} />
         </View>
-        <View className="gap-2 px-4">
+        <Enter active={active} y={14} delay={120} duration={600} className="gap-2 px-4">
           <Text variant="title" accessibilityRole="header" className="text-center">
             {title}
           </Text>
           <Text variant="lead" className="text-center">
             {detail}
           </Text>
-        </View>
+        </Enter>
       </View>
     </ScrollView>
   );

@@ -19,13 +19,13 @@ const UIButton = createButton({
 });
 
 const buttonStyle = tva({
-  base: 'min-h-12 flex-row items-center justify-center gap-2 rounded-xl px-5 py-2 active:opacity-80 data-[disabled=true]:opacity-50',
+  base: 'min-h-12 flex-row items-center justify-center gap-2 rounded-xl px-5 py-2 hover:opacity-90 active:opacity-80 data-[disabled=true]:opacity-50',
   variants: {
     variant: {
       default: 'bg-foreground',
       secondary: 'bg-secondary',
       destructive: 'bg-destructive-soft',
-      quiet: 'active:bg-secondary',
+      quiet: 'hover:bg-secondary active:bg-secondary',
     },
   },
 });

@@ -54,6 +54,7 @@ export const linking: LinkingOptions<RootParams> = {
       DeleteAccount: 'profile/delete',
       Security: 'security',
       Widgets: 'widgets',
+      Update: 'update',
       Welcome: 'welcome',
       SignIn: 'sign-in',
       KeepCode: 'keep-code',

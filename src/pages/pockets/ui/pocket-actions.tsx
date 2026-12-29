@@ -33,7 +33,7 @@ function Action({ icon, label, main, onPress }: ActionProps) {
     <Press
       boxStyle={{ flex: 1 }}
       onPress={onPress}
-      className={`min-h-16 items-center justify-center gap-1 rounded-2xl py-3 active:opacity-80 ${main ? 'bg-foreground' : 'bg-popover'}`}
+      className={`min-h-16 items-center justify-center gap-1 rounded-2xl py-3 hover:opacity-90 active:opacity-80 ${main ? 'bg-foreground' : 'bg-popover'}`}
     >
       <Icon icon={icon} size={22} color={main ? 'background' : 'text'} />
       <Text variant="small" color={main ? 'onInk' : 'text'}>

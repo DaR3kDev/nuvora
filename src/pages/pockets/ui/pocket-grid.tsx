@@ -1,26 +1,24 @@
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
 import { type Pocket, PocketBox, pocketStatusLabels, toneOf, useGoalText } from '~/entities/pocket';
 import { useMoney } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
-import { Arrive, Press, Text } from '~/shared/ui';
+import { Arrive, Press, Text, useScreenSize } from '~/shared/ui';
 
-/** From this width on there is room for three in a row. */
-const WIDE = 560;
+/** How many fit in a row. */
+function countIn(width: number) {
+  if (width < 560) return 2;
+  return width < 880 ? 3 : 4;
+}
 
 export function PocketGrid({ pockets }: { pockets: Pocket[] }) {
-  const { width } = useWindowDimensions();
+  const cell = `${100 / countIn(useScreenSize().width)}%` as const;
   // The same one under all of them says nothing.
   const sameAccount = new Set(pockets.map(({ accountName }) => accountName)).size === 1;
   return (
     <View className="-mx-2 flex-row flex-wrap gap-y-8">
       {pockets.map((pocket, index) => (
-        <Arrive
-          key={pocket.id}
-          index={index}
-          className="px-2"
-          style={{ width: width < WIDE ? '50%' : '33.33%' }}
-        >
+        <Arrive key={pocket.id} index={index} className="px-2" style={{ width: cell }}>
           <PocketTile
             pocket={pocket}
             tone={toneOf(pocket.id, pockets)}

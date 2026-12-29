@@ -103,7 +103,7 @@ export function WelcomePage({ navigation }: ScreenProps<'Welcome'>) {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => (current > 0 ? goTo(current - 1) : leave('known'))}
-                className="min-h-12 justify-center rounded-xl px-3 active:bg-secondary"
+                className="min-h-12 justify-center rounded-xl px-3 hover:bg-secondary active:bg-secondary"
               >
                 <Text color="textSecondary">{current > 0 ? 'Atrás' : 'Omitir'}</Text>
               </Pressable>

@@ -3,6 +3,7 @@ import IconBell from '@tabler/icons-react-native/IconBell';
 import IconCalendar from '@tabler/icons-react-native/IconCalendar';
 import IconChartBar from '@tabler/icons-react-native/IconChartBar';
 import IconChartPie from '@tabler/icons-react-native/IconChartPie';
+import IconDeviceMobileDown from '@tabler/icons-react-native/IconDeviceMobileDown';
 import IconDownload from '@tabler/icons-react-native/IconDownload';
 import IconFileImport from '@tabler/icons-react-native/IconFileImport';
 import IconHeartHandshake from '@tabler/icons-react-native/IconHeartHandshake';
@@ -17,15 +18,19 @@ import IconTarget from '@tabler/icons-react-native/IconTarget';
 import IconTrash from '@tabler/icons-react-native/IconTrash';
 
 import { canLock } from '~/entities/app-lock';
+import { canUpdate } from '~/entities/app-update';
 import { hasHomeWidgets } from '~/entities/home-widgets';
 import { canRemind } from '~/entities/reminders';
 import type { RootParams } from '~/shared/navigation';
 import type { IconComponent } from '~/shared/ui';
 
-/** The screens that open without anything else. */
-type PlainScreen = {
-  [Name in keyof RootParams]: undefined extends RootParams[Name] ? Name : never;
-}[keyof RootParams];
+/** The screens that open without anything else, except the ones that show by themselves. */
+type PlainScreen = Exclude<
+  {
+    [Name in keyof RootParams]: undefined extends RootParams[Name] ? Name : never;
+  }[keyof RootParams],
+  'Tabs' | 'SignIn' | 'KeepCode'
+>;
 
 type Option = {
   icon: IconComponent;
@@ -44,6 +49,12 @@ export const optionGroups: { title: string; items: Option[] }[] = [
       { icon: IconPalette, title: 'Personalizar', screen: 'Personalize' },
       { icon: IconBell, title: 'Recordatorios', screen: 'Reminders', shown: canRemind },
       { icon: IconAppWindow, title: 'Widgets', screen: 'Widgets', shown: hasHomeWidgets },
+      {
+        icon: IconDeviceMobileDown,
+        title: 'Actualizar Nuvora',
+        screen: 'Update',
+        shown: canUpdate,
+      },
     ],
   },
   {

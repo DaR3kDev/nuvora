@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { shortcutLooks } from '~/features/personalize';
 import { type AppNavigation, useAppNavigation } from '~/shared/navigation';
@@ -15,6 +15,9 @@ const open: Record<Shortcut, (navigation: AppNavigation) => void> = {
   categories: ({ navigate }) => navigate('Categories'),
   search: ({ navigate }) => navigate('Search'),
 };
+
+/** Below this width, measured in letters of normal size, a long word does not fit in a third. */
+const NARROW = 340;
 
 /** The ones the person chose, in up to three columns. */
 export function Shortcuts() {
@@ -34,14 +37,20 @@ export function Shortcuts() {
 
 function ShortcutButton({ shortcut }: { shortcut: Shortcut }) {
   const navigation = useAppNavigation();
+  const { width, fontScale } = useWindowDimensions();
   const { label, icon } = shortcutLooks[shortcut];
   return (
     <Press
       onPress={() => open[shortcut](navigation)}
-      className="min-h-20 items-center justify-center gap-2 rounded-2xl bg-popover px-1 py-2 active:bg-secondary"
+      className="min-h-20 items-center justify-center gap-2 rounded-2xl bg-popover px-1 py-2 hover:bg-secondary active:bg-secondary"
     >
       <Icon icon={icon} size={22} color="textSecondary" />
-      <Text variant="small" numberOfLines={1} adjustsFontSizeToFit>
+      <Text
+        variant="small"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        className={width / fontScale < NARROW ? 'text-xs' : ''}
+      >
         {label}
       </Text>
     </Press>
