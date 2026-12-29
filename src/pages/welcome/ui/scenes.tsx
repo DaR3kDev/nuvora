@@ -1,46 +1,26 @@
-import { Circle, G, Path, Polygon, Rect } from 'react-native-svg';
+import { Circle, Path, Polygon, Rect } from 'react-native-svg';
 
-import { Cloud, Crate, Flag, Hiker, Peak, Pine, Scene, Stars, Tent } from '~/shared/ui';
+import {
+  Cloud,
+  DriftingCloud,
+  FillingCrate,
+  Flicker,
+  Flock,
+  Hiker,
+  Peak,
+  Planted,
+  Rising,
+  Scene,
+  SwayingPine,
+  Tent,
+  TwinklingStars,
+  WavingFlag,
+} from '~/shared/ui';
 
 // One walk, from the first look at the mountains to the top. The colors are those of the logo as the
 // day goes by, and do not follow the theme: it is a drawing.
 
 export type SceneryProps = { /** Its section is on screen. */ active: boolean };
-
-const snow: [string, string] = ['#FBF9FF', '#D3CBF3'];
-
-/** In the morning, with the whole way ahead. */
-export function ViewpointScene({ active }: SceneryProps) {
-  return (
-    <Scene
-      active={active}
-      sky={['#7D76D6', '#D9CFF7']}
-      clouds={
-        <>
-          <Cloud x={110} y={92} color="#EFEAFD" />
-          <Cloud x={336} y={148} size={0.6} color="#E6DFFB" />
-        </>
-      }
-      walker={<Hiker x={128} y={396} size={1.25} />}
-    >
-      <Circle cx={300} cy={120} r={34} fill="#FFF3DC" />
-      <Peak x={70} y={196} left={150} right={140} lit="#B4ABE6" shade="#9F95DB" />
-      <Peak x={352} y={182} left={150} right={160} lit="#B4ABE6" shade="#9F95DB" />
-      <Peak x={214} y={130} left={168} right={176} lit="#8F83D6" shade="#6C5FBD" snow={snow} />
-      <Peak x={26} y={280} left={130} right={150} lit="#6A5DBB" shade="#54489F" />
-      <Peak x={392} y={262} left={150} right={120} lit="#6A5DBB" shade="#54489F" />
-      <Path d="M-600 366 Q80 322 210 350 T1000 330 V480 H-600 Z" fill="#CFC6F1" />
-      <Path
-        d="M206 350 Q170 366 214 382 T190 440 H262 Q270 404 238 384 T218 350 Z"
-        fill="#EDE8FC"
-      />
-      <Pine x={38} y={398} lit="#4A3F93" shade="#372E75" />
-      <Pine x={350} y={392} size={1.15} lit="#4A3F93" shade="#372E75" />
-      <Pine x={388} y={410} size={0.85} lit="#41377F" shade="#2F2765" />
-      <Path d="M-600 420 Q60 372 180 398 T1000 402 V480 H-600 Z" fill="#372E75" />
-    </Scene>
-  );
-}
 
 const marks = [
   [286, 372, 0.7],
@@ -48,19 +28,47 @@ const marks = [
   [252, 304, 0.42],
 ] as const;
 
+function Signpost({ index }: { index: number }) {
+  const [x, y, size] = marks[index];
+  return (
+    <Planted x={x} y={y} size={size} box={[-30, -72, 40, 4]} delay={700 + index * 450}>
+      <Rect x={-4} y={-66} width={8} height={68} rx={3} fill="#6B4630" />
+      <Polygon points="-26,-66 22,-66 36,-52 22,-38 -26,-38" fill="#8B62F0" />
+      <Path
+        d="M-14 -53 L-7 -46 L6 -59"
+        stroke="#FFFFFF"
+        strokeWidth={5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    </Planted>
+  );
+}
+
 /** Each step of the way leaves its mark. */
 export function TrailScene({ active }: SceneryProps) {
   return (
     <Scene
       active={active}
       sky={['#5CA7B8', '#DDF1E6']}
-      clouds={
+      front={
         <>
-          <Cloud x={92} y={110} size={0.9} color="#F1FAF6" />
-          <Cloud x={318} y={74} size={0.75} color="#E4F4EE" />
+          <DriftingCloud x={92} y={110} size={0.9} color="#F1FAF6" />
+          <DriftingCloud x={318} y={74} size={0.75} color="#E4F4EE" />
+          <Flock y={136} color="#2F6B63" />
+          <SwayingPine x={60} y={300} size={0.6} lit="#3F8578" shade="#2F6B63" />
+          <SwayingPine x={94} y={296} size={0.5} lit="#3F8578" shade="#2F6B63" />
+          <SwayingPine x={330} y={294} size={0.6} lit="#3F8578" shade="#2F6B63" />
+          <SwayingPine x={362} y={302} size={0.75} lit="#3F8578" shade="#2F6B63" />
+          <SwayingPine x={30} y={392} size={1.3} lit="#2F6B63" shade="#22524D" />
+          <SwayingPine x={380} y={396} size={1.2} lit="#2F6B63" shade="#22524D" />
+          <Signpost index={2} />
+          <Signpost index={1} />
+          <Signpost index={0} />
+          <Hiker x={196} y={414} from={{ x: -70, y: 58 }} />
         </>
       }
-      walker={<Hiker x={196} y={414} />}
     >
       <Peak
         x={120}
@@ -81,31 +89,11 @@ export function TrailScene({ active }: SceneryProps) {
         snow={['#FBFFFD', '#CFE8E3']}
       />
       <Path d="M-600 300 Q100 250 220 284 T1000 262 V480 H-600 Z" fill="#6DAE9B" />
-      <Pine x={60} y={300} size={0.6} lit="#3F8578" shade="#2F6B63" />
-      <Pine x={94} y={296} size={0.5} lit="#3F8578" shade="#2F6B63" />
-      <Pine x={330} y={294} size={0.6} lit="#3F8578" shade="#2F6B63" />
-      <Pine x={362} y={302} size={0.75} lit="#3F8578" shade="#2F6B63" />
       <Path d="M-600 356 Q40 300 190 330 T1000 316 V480 H-600 Z" fill="#4C9080" />
       <Path
         d="M228 282 Q270 292 226 306 Q150 326 196 346 Q300 368 254 398 Q206 424 120 480 H268 Q320 420 326 392 Q326 352 226 334 Q204 326 254 308 Q300 290 236 282 Z"
         fill="#F3E3BE"
       />
-      <Pine x={30} y={392} size={1.3} lit="#2F6B63" shade="#22524D" />
-      <Pine x={380} y={396} size={1.2} lit="#2F6B63" shade="#22524D" />
-      {marks.map(([x, y, size]) => (
-        <G key={x} transform={`translate(${x} ${y}) scale(${size})`}>
-          <Rect x={-4} y={-66} width={8} height={68} rx={3} fill="#6B4630" />
-          <Polygon points="-26,-66 22,-66 36,-52 22,-38 -26,-38" fill="#8B62F0" />
-          <Path
-            d="M-14 -53 L-7 -46 L6 -59"
-            stroke="#FFFFFF"
-            strokeWidth={5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-        </G>
-      ))}
     </Scene>
   );
 }
@@ -116,14 +104,25 @@ export function CampScene({ active }: SceneryProps) {
     <Scene
       active={active}
       sky={['#C58BC9', '#FFDCCB']}
-      clouds={
+      back={
+        <Rising x={118} y={214} reach={47}>
+          <Circle r={46} fill="#FFF0D6" />
+        </Rising>
+      }
+      front={
         <>
-          <Cloud x={296} y={98} color="#F9DCE6" />
-          <Cloud x={86} y={132} size={0.65} color="#F6D3E0" />
+          <DriftingCloud x={296} y={98} color="#F9DCE6" />
+          <DriftingCloud x={86} y={132} size={0.65} color="#F6D3E0" />
+          <Flock y={170} color="#7E5CAE" />
+          <SwayingPine x={34} y={330} size={0.9} lit="#5D438F" shade="#483377" />
+          <SwayingPine x={72} y={322} size={0.65} lit="#5D438F" shade="#483377" />
+          <SwayingPine x={368} y={330} size={1.05} lit="#5D438F" shade="#483377" />
+          <FillingCrate x={104} y={390} full={0.6} color="#8B62F0" delay={300} />
+          <FillingCrate x={200} y={394} full={0.28} color="#F0925E" delay={650} />
+          <FillingCrate x={296} y={390} full={1} color="#3E9C8B" delay={1000} />
         </>
       }
     >
-      <Circle cx={118} cy={214} r={46} fill="#FFF0D6" />
       <Peak x={26} y={232} left={150} right={150} lit="#C79AD2" shade="#B184C4" />
       <Peak
         x={268}
@@ -135,13 +134,7 @@ export function CampScene({ active }: SceneryProps) {
         snow={['#FFF7F3', '#E9CBE4']}
       />
       <Path d="M-600 322 Q60 288 200 314 T1000 296 V480 H-600 Z" fill="#7E5CAE" />
-      <Pine x={34} y={330} size={0.9} lit="#5D438F" shade="#483377" />
-      <Pine x={72} y={322} size={0.65} lit="#5D438F" shade="#483377" />
-      <Pine x={368} y={330} size={1.05} lit="#5D438F" shade="#483377" />
       <Path d="M-600 372 Q100 334 220 350 T1000 346 V480 H-600 Z" fill="#4A357D" />
-      <Crate x={104} y={390} full={0.6} color="#8B62F0" />
-      <Crate x={200} y={394} full={0.28} color="#F0925E" />
-      <Crate x={296} y={390} full={1} color="#3E9C8B" />
     </Scene>
   );
 }
@@ -152,10 +145,26 @@ export function NightScene({ active }: SceneryProps) {
     <Scene
       active={active}
       sky={['#1B1645', '#5A4BA6']}
-      clouds={<Cloud x={106} y={150} size={0.8} color="#4A3F93" />}
+      back={
+        <>
+          <TwinklingStars />
+          <Rising x={312} y={99} reach={56}>
+            <Path d="M0 -30 A30 30 0 1 0 21 9 A25 25 0 0 1 0 -30 Z" fill="#FFF0CC" />
+          </Rising>
+        </>
+      }
+      front={
+        <>
+          <DriftingCloud x={106} y={150} size={0.8} color="#4A3F93" />
+          <SwayingPine x={34} y={352} size={1.2} lit="#221B4F" shade="#18133C" />
+          <SwayingPine x={76} y={344} size={0.85} lit="#221B4F" shade="#18133C" />
+          <SwayingPine x={374} y={350} size={1.25} lit="#221B4F" shade="#18133C" />
+          {/* The light of the tent, and the one of the lantern. */}
+          <Flicker x={186} y={352} reach={62} />
+          <Flicker x={330} y={366} reach={44} />
+        </>
+      }
     >
-      <Stars />
-      <Path d="M312 69 A30 30 0 1 0 333 108 A25 25 0 0 1 312 69 Z" fill="#FFF0CC" />
       <Peak x={86} y={206} left={160} right={150} lit="#453B8C" shade="#382F77" />
       <Peak
         x={300}
@@ -167,13 +176,9 @@ export function NightScene({ active }: SceneryProps) {
         snow={['#C9C0F2', '#8F84CC']}
       />
       <Path d="M-600 330 Q90 290 210 322 T1000 300 V480 H-600 Z" fill="#2C2461" />
-      <Pine x={34} y={352} size={1.2} lit="#221B4F" shade="#18133C" />
-      <Pine x={76} y={344} size={0.85} lit="#221B4F" shade="#18133C" />
-      <Pine x={374} y={350} size={1.25} lit="#221B4F" shade="#18133C" />
       <Path d="M-600 376 Q80 340 220 356 T1000 352 V480 H-600 Z" fill="#17123A" />
       <Tent x={206} y={384} size={1.25} />
       {/* A lantern, to see what comes. */}
-      <Circle cx={330} cy={366} r={30} fill="#FBC765" opacity={0.18} />
       <Rect x={322} y={354} width={16} height={24} rx={4} fill="#FFE2A0" />
       <Path
         d="M320 354 H340 M320 379 H340 M324 353 Q330 338 336 353"
@@ -191,16 +196,22 @@ export function SummitScene({ active }: SceneryProps) {
     <Scene
       active={active}
       sky={['#6E5FD0', '#FFD9B8']}
-      clouds={
+      back={
+        <Rising x={200} y={236} reach={93}>
+          <Circle r={92} fill="#FFE9C2" opacity={0.45} />
+          <Circle r={56} fill="#FFF4DC" />
+        </Rising>
+      }
+      front={
         <>
-          <Cloud x={76} y={140} size={0.85} color="#EBDDF5" />
-          <Cloud x={336} y={112} size={0.7} color="#DCD0F3" />
+          <DriftingCloud x={76} y={140} size={0.85} color="#EBDDF5" />
+          <DriftingCloud x={336} y={112} size={0.7} color="#DCD0F3" />
+          <Flock y={176} color="#5B4EAE" />
+          <WavingFlag x={246} y={312} delay={2300} />
+          <Hiker x={204} y={308} size={0.8} from={{ x: -54, y: 44 }} />
         </>
       }
-      walker={<Hiker x={204} y={308} size={0.8} />}
     >
-      <Circle cx={200} cy={236} r={92} fill="#FFE9C2" opacity={0.45} />
-      <Circle cx={200} cy={236} r={56} fill="#FFF4DC" />
       <Peak x={52} y={272} left={130} right={130} lit="#A690D8" shade="#8C76C8" />
       <Peak x={352} y={262} left={130} right={140} lit="#A690D8" shade="#8C76C8" />
       <Cloud x={70} y={352} size={1.3} color="#F7E3E4" />
@@ -215,7 +226,6 @@ export function SummitScene({ active }: SceneryProps) {
       />
       <Polygon points="196,304 160,335 184,330 198,346 214,328 236,306" fill="#FBF9FF" />
       <Polygon points="236,306 214,328 228,342 240,330 256,338 262,322" fill="#D3CBF3" />
-      <Flag x={246} y={312} />
     </Scene>
   );
 }

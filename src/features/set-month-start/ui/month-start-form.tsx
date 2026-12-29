@@ -81,7 +81,7 @@ function Day({ day, chosen, onPress }: DayProps) {
     >
       <Pop
         active={chosen}
-        className={`size-10 items-center justify-center rounded-full ${chosen ? 'bg-foreground' : 'active:bg-secondary'}`}
+        className={`size-10 items-center justify-center rounded-full ${chosen ? 'bg-foreground' : 'hover:bg-secondary active:bg-secondary'}`}
       >
         <Text color={chosen ? 'onInk' : 'text'} className="tabular-nums">
           {day}

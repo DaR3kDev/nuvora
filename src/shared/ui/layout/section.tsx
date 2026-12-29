@@ -23,7 +23,7 @@ export function Section({ title, action, children }: Props) {
             accessibilityRole="button"
             accessibilityLabel={`${action.label}, ${title}`}
             onPress={action.onPress}
-            className="-my-3 -mr-3 min-h-12 justify-center rounded-xl px-3 active:bg-secondary"
+            className="-my-3 -mr-3 min-h-12 justify-center rounded-xl px-3 hover:bg-secondary active:bg-secondary"
           >
             <Text color="textSecondary">{action.label}</Text>
           </Pressable>

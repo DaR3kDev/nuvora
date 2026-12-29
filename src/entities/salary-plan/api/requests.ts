@@ -12,8 +12,8 @@ export const salaryMonthQuery = (month: string | null) =>
 export const useSalaryMonth = (month: string | null) => useQuery(salaryMonthQuery(month));
 
 /** For a month that is chosen on screen. */
-export const useChosenSalaryMonth = (month: string) =>
-  useQuery({ ...salaryMonthQuery(month), ...keepLastMonth });
+export const useChosenSalaryMonth = (month: string, enabled = true) =>
+  useQuery({ ...salaryMonthQuery(month), ...keepLastMonth, enabled });
 
 export async function saveSalaryPlan(plan: SalaryPlan) {
   await request(path, { method: 'PUT', body: plan });

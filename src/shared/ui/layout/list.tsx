@@ -62,14 +62,14 @@ export function ListRow({ title, detail, leading, trailing, footer, onPress }: R
       accessibilityRole={onPress && 'button'}
       disabled={!onPress}
       onPress={onPress}
-      className={`min-h-14 justify-center gap-2 rounded-xl px-4 active:bg-secondary ${footer ? 'py-3' : 'py-2'}`}
+      className={`min-h-14 justify-center gap-2 rounded-xl px-4 active:bg-secondary ${onPress ? 'hover:bg-secondary' : ''} ${footer ? 'py-3' : 'py-2'}`}
     >
       <View className="flex-row items-center gap-3">
         {leading}
         <View className="flex-1">
-          <Text numberOfLines={1}>{title}</Text>
+          <Text numberOfLines={2}>{title}</Text>
           {detail ? (
-            <Text variant="small" color="textSecondary" numberOfLines={1}>
+            <Text variant="small" color="textSecondary" numberOfLines={2}>
               {detail}
             </Text>
           ) : null}

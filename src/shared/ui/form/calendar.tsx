@@ -55,7 +55,11 @@ export function Calendar({ value, onChange }: Props) {
 type DayProps = { day: string; chosen: boolean; isToday: boolean; onPress: () => void };
 
 function Day({ day, chosen, isToday, onPress }: DayProps) {
-  const look = chosen ? 'bg-foreground' : isToday ? 'bg-secondary' : 'active:bg-secondary';
+  const look = chosen
+    ? 'bg-foreground'
+    : isToday
+      ? 'bg-secondary'
+      : 'hover:bg-secondary active:bg-secondary';
   return (
     <Pressable
       accessibilityRole="button"

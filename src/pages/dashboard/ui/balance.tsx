@@ -87,7 +87,7 @@ export function Balance({ balance, reserved, pockets }: Props) {
                 accessibilityRole={onPress && 'button'}
                 disabled={!onPress}
                 onPress={onPress}
-                className="min-h-11 flex-row items-center gap-3 px-4 active:bg-secondary"
+                className={`min-h-11 flex-row items-center gap-3 px-4 active:bg-secondary ${onPress ? 'hover:bg-secondary' : ''}`}
               >
                 <Mark id={key} tone={toneAt(index)} />
                 <Text numberOfLines={1} className="flex-1">

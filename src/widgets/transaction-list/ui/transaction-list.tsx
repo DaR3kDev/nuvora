@@ -5,7 +5,7 @@ import { type Transaction, TransactionRow } from '~/entities/transaction';
 import { type Transfer, TransferRow } from '~/entities/transfer';
 import { formatDay, newestFirst, useMoney, useToday } from '~/shared/lib';
 import { useAppNavigation } from '~/shared/navigation';
-import { List, Settling, TabListScreen, Text } from '~/shared/ui';
+import { Appear, List, Settling, TabListScreen, Text } from '~/shared/ui';
 
 type Movement = Transaction | Transfer;
 type Day = { key: string; items: Movement[] };
@@ -100,24 +100,32 @@ export function RecentTransactions({ transactions }: { transactions: Transaction
 type ScreenProps = {
   title: string;
   action?: ReactNode;
+  /** Next to the list, in a window with columns. */
+  aside?: ReactNode;
   transactions: Movement[];
+  /** Which list it is. With another one the rows change at once, instead of crossing the screen. */
+  view: string;
   /** They are from another month, until the chosen one arrives. */
   pending: boolean;
   children: ReactNode;
 };
 
 /** A whole month as a tab screen. Only the days near the ones on screen are drawn. */
-export function TransactionListScreen({ transactions, pending, ...props }: ScreenProps) {
+export function TransactionListScreen({ transactions, view, pending, ...props }: ScreenProps) {
   const today = useToday();
   return (
     <TabListScreen
       {...props}
-      items={byDay(transactions)}
-      renderItem={(day) => (
-        <Settling pending={pending}>
-          <DaySection day={day} today={today} />
-        </Settling>
-      )}
+      items={byDay(transactions).map((day, index) => ({ key: `${view} ${day.key}`, day, index }))}
+      renderItem={({ day, index }) => {
+        const section = (
+          <Settling pending={pending}>
+            <DaySection day={day} today={today} />
+          </Settling>
+        );
+        // The first ones are always drawn. The rest come and go, and would do it again.
+        return index < 6 ? <Appear>{section}</Appear> : section;
+      }}
     />
   );
 }

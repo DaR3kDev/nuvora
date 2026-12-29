@@ -6,6 +6,7 @@ import { PocketLookSetting } from '~/features/personalize';
 import type { ScreenProps } from '~/shared/navigation';
 import {
   Appear,
+  Columns,
   Disclosure,
   FormScreen,
   Loaded,
@@ -48,35 +49,49 @@ export function PocketPage({ route, navigation }: ScreenProps<'Pocket'>) {
     <FormScreen>
       <StaleNotice queries={[pocket, movements]} />
       <Loaded>
-        <PocketSummary pocket={pocket.data} />
-        <PocketActions receives={receives} hasMoney={balance > 0} onMove={move} />
-        <Section title="Historial">
-          {/* The pocket is already known. Only its history can be on its way. */}
-          {movements.data ? (
-            <Appear>
-              <MovementHistory pocketId={id} movements={movements.data} />
-            </Appear>
-          ) : (
-            <LoadStatus error={movements.error?.message} onRetry={movements.refetch} shape="rows" />
-          )}
-        </Section>
-        <View className="gap-3">
-          {editable && (
-            <Disclosure
-              title="Aspecto"
-              detail="Su color y su icono"
-              open={styling}
-              onToggle={() => setStyling(!styling)}
-            >
-              <PocketLookSetting pocketId={id} />
-            </Disclosure>
-          )}
-          <StatusActions
-            pocket={pocket.data}
-            hasHistory={movements.data?.length !== 0}
-            onDeleted={navigation.goBack}
-          />
-        </View>
+        <Columns
+          main={
+            <>
+              <PocketSummary pocket={pocket.data} />
+              <PocketActions receives={receives} hasMoney={balance > 0} onMove={move} />
+            </>
+          }
+          aside={
+            <Section title="Historial">
+              {/* The pocket is already known. Only its history can be on its way. */}
+              {movements.data ? (
+                <Appear>
+                  <MovementHistory pocketId={id} movements={movements.data} />
+                </Appear>
+              ) : (
+                <LoadStatus
+                  error={movements.error?.message}
+                  onRetry={movements.refetch}
+                  shape="rows"
+                />
+              )}
+            </Section>
+          }
+          end={
+            <View className="gap-3">
+              {editable && (
+                <Disclosure
+                  title="Aspecto"
+                  detail="Su color y su icono"
+                  open={styling}
+                  onToggle={() => setStyling(!styling)}
+                >
+                  <PocketLookSetting pocketId={id} />
+                </Disclosure>
+              )}
+              <StatusActions
+                pocket={pocket.data}
+                hasHistory={movements.data?.length !== 0}
+                onDeleted={navigation.goBack}
+              />
+            </View>
+          }
+        />
       </Loaded>
     </FormScreen>
   );

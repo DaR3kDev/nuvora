@@ -33,7 +33,7 @@ export function Part({ icon, title, detail, example, onPress }: PartProps) {
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="flex-row items-center gap-3 px-4 py-3 active:bg-secondary"
+      className="flex-row items-center gap-3 px-4 py-3 hover:bg-secondary active:bg-secondary"
     >
       <RowIcon>
         <Icon icon={icon} size={22} color="textSecondary" />

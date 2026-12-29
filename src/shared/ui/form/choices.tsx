@@ -139,7 +139,7 @@ function OptionButton({
           aria-checked={selected}
           onPress={onPress}
           {...handlers}
-          className={`items-center justify-center gap-2 active:opacity-70 ${box}`}
+          className={`items-center justify-center gap-2 hover:opacity-85 active:opacity-70 ${box}`}
         >
           {option.icon}
           {!iconsOnly && (

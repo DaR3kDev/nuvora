@@ -20,7 +20,17 @@ bun run test
 bunx steiger ./src
 ```
 
-`bun run test` prueba las reglas del dinero con una base de datos temporal, sin tocar la de tu `.env`.
+`bun run test` corre todas las pruebas. Las del servidor usan una base de datos temporal, sin tocar la de tu `.env`.
+Para correr solo un grupo, escribe su carpeta: `bun run test rules`.
+
+| Carpeta de `tests` | Qué comprueba                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| `rules`            | Los cálculos y textos que no necesitan base de datos: fechas, tarjetas, dinero, widgets |
+| `server/money`     | Lo que mueve dinero: cuentas, cajitas, deudas, presupuestos, transferencias             |
+| `server/movements` | Buscar, importar, exportar y el historial                                               |
+| `server/session`   | Entrar, recuperar el acceso y borrar los datos                                          |
+| `project`          | El propio proyecto: capas, archivos de los widgets y página de cada versión             |
+| `support`          | Lo que comparten las pruebas: un usuario nuevo, una cajita, comparaciones               |
 
 Steiger sugiere fusionar con su página los `features` que usa una sola. Se dejan aparte a propósito.
 
@@ -92,9 +102,11 @@ de `src/app/api` y no entra en la app. Para agregar una pantalla: su nombre y pa
   copia está en el almacenamiento privado de la app, fuera de las copias de seguridad, y se borra al
   cerrar sesión. Si cambia la forma de una respuesta, aumenta `VERSION` en `shared/api/queries/data-copy.native.ts`.
 - Las animaciones usan [Reanimated](https://docs.swmansion.com/react-native-reanimated/) y están en
-  `shared/ui/motion`. Ninguna se repite sin fin, y todas respetan la opción de reducir el movimiento.
+  `shared/ui/motion`. Ninguna se repite sin fin, salvo los
+  paisajes mientras se ven, y todas respetan la opción de reducir el movimiento.
 - Los paisajes se dibujan con las piezas de `shared/ui/art/scenery`: los de la bienvenida en su página, y los de las
-  pantallas vacías en `landscape.tsx`.
+  pantallas vacías en `landscape.tsx`. En `Scene`, lo quieto va dentro y lo que se mueve en `back` y `front`, cada cosa en su `Piece`.
+  Todas siguen el mismo reloj (`useClock`), que se detiene cuando la pantalla no se ve.
 - `LoadStatus` muestra la silueta de una lista. En un formulario, usa `shape="form"`. Si la pantalla espera varias
   consultas, usa `LoadQueries`.
 - Los movimientos van directo sobre la pantalla (`List flat`), y lo demás en tarjetas. Una lista que quita y pone sus
@@ -144,6 +156,9 @@ src/
   API, así que se escribe una sola vez.
 - Un botón o campo genérico: `shared/ui`, en su grupo: `actions`, `form`, `layout`, `feedback`, `text` o `art`. Por dentro usa [gluestack-ui](https://gluestack.io/ui), cuyos
   componentes están copiados y adaptados en `shared/ui/gluestack`. Las pantallas usan solo `shared/ui`.
+- Una pantalla para todos los tamaños: `useScreenSize` dice cuánto espacio hay, `Columns` pone dos partes lado a lado si
+  caben y `CardGrid` pone las tarjetas en pares. `FormScreen` es angosta para que se lea bien, salvo en las pantallas
+  de `isWideScreen`, en `shared/navigation`.
 - Antes de escribir algo que quizá ya existe, mira estas piezas:
   - `shared/lib/fields.ts`: valor, nombre, nota y fecha, para los esquemas de Zod.
   - `shared/lib/lists.ts`: contar en singular y plural, quitar y poner en una lista, ordenar por fecha.
@@ -157,7 +172,7 @@ src/
   Una función propia que use APIs de Android: un módulo de Expo en Kotlin. Hoy no hace falta ninguno.
 
 La app sigue [Feature-Sliced Design](https://feature-sliced.design/): cada capa importa solo de las
-que tiene debajo y a través del `index.ts` de cada módulo. `tests/architecture.test.ts` lo comprueba, y
+que tiene debajo y a través del `index.ts` de cada módulo. `tests/project/architecture.test.ts` lo comprueba, y
 también que ninguna carpeta junte demasiados archivos.
 
 `server` queda fuera de esas capas. Solo la importan las rutas de `app/api` (Biome lo comprueba) y

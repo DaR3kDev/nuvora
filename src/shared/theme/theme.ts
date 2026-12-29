@@ -9,7 +9,7 @@ import { type Accent, accents, usePreferences } from '../preferences';
  * values match `global.css`: change both.
  *
  * Almost gray, with what belongs together on a lighter `surface`, and ink for text and buttons. The
- * accent, which the user chooses, is left for the money: the bars that measure it and the button that records it. `raised` is the neutral step for
+ * accent, which the user chooses, is left for the money: the bars that measure it, the button that records it, and the open section. `raised` is the neutral step for
  * the buttons and the empty part of what fills.
  */
 const colors = {

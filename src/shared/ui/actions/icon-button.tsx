@@ -16,7 +16,7 @@ export function IconButton({ label, icon, size = 22, color, onPress }: Props) {
     <Press
       accessibilityLabel={label}
       onPress={onPress}
-      className="size-12 items-center justify-center rounded-full active:bg-secondary"
+      className="size-12 items-center justify-center rounded-full hover:bg-secondary active:bg-secondary"
     >
       <Icon icon={icon} size={size} color={color} />
     </Press>

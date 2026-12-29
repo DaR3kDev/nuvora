@@ -2,10 +2,11 @@ import { globSync } from 'node:fs';
 
 /** Joins each test with the code it uses, in the folder it receives. Run by `run.mjs`. */
 const { success, logs } = await Bun.build({
-  entrypoints: globSync('tests/*.test.ts'),
+  entrypoints: globSync('tests/**/*.test.ts'),
   target: 'node',
   packages: 'external',
-  naming: '[name].mjs',
+  root: 'tests',
+  naming: '[dir]/[name].mjs',
   outdir: process.argv[2],
   plugins: [
     {
