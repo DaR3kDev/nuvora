@@ -8,6 +8,7 @@ import {
   debts,
   pocketMovements,
   pockets,
+  quietDays,
   recoveryCodes,
   recurring,
   salaryParts,
@@ -30,6 +31,7 @@ const tables = [
   pockets,
   categories,
   accounts,
+  quietDays,
   recoveryCodes,
 ];
 

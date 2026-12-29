@@ -1,14 +1,20 @@
 import { useEffect } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState } from 'react-native';
 
-import { checkForUpdate, postponeUpdate, useAppUpdate } from '~/entities/app-update';
+import { checkForUpdate, postponeUpdate, useAppUpdate, watchUpdates } from '~/entities/app-update';
 import { useAppNavigation } from '~/shared/navigation';
-import { Appear, Button, Card, Text } from '~/shared/ui';
+import { usePreferences } from '~/shared/preferences';
+import { RabbitCard } from '~/shared/ui';
 
 /** Says that there is a new version, on the first screen. It looks for it by itself. */
 export function UpdateNotice() {
   const navigation = useAppNavigation();
   const { release, postponed } = useAppUpdate();
+  const announceUpdates = usePreferences((preferences) => preferences.announceUpdates);
+  useEffect(() => {
+    // Without it, the first screen still says it.
+    watchUpdates(announceUpdates).catch(() => {});
+  }, [announceUpdates]);
   useEffect(() => {
     checkForUpdate();
     const subscription = AppState.addEventListener('change', (state) => {
@@ -18,25 +24,14 @@ export function UpdateNotice() {
   }, []);
   if (!release || release.version === postponed) return null;
   return (
-    <Appear>
-      <Card>
-        <View className="gap-4">
-          <View>
-            <Text variant="strong">Hay una versión nueva de Nuvora</Text>
-            <Text variant="small" color="textSecondary">
-              Mira qué trae la {release.version} e instálala desde aquí
-            </Text>
-          </View>
-          <View className="flex-row gap-3">
-            <View className="flex-1">
-              <Button label="Ahora no" variant="secondary" onPress={postponeUpdate} />
-            </View>
-            <View className="flex-1">
-              <Button label="Ver" onPress={() => navigation.navigate('Update')} />
-            </View>
-          </View>
-        </View>
-      </Card>
-    </Appear>
+    <RabbitCard
+      face="party"
+      title="Hay una versión nueva de Nuvora"
+      detail={`Mira qué trae la ${release.version} e instálala desde aquí`}
+      actions={[
+        { label: 'Ahora no', secondary: true, onPress: postponeUpdate },
+        { label: 'Ver', onPress: () => navigation.navigate('Update') },
+      ]}
+    />
   );
 }

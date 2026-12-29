@@ -15,8 +15,32 @@ export const accents = [
 ] as const;
 export type Accent = (typeof accents)[number];
 
+/** The drawing that stands for the app, inside of it. */
+export const logos = [
+  'rabbit',
+  'fox',
+  'owl',
+  'mountain',
+  'sunset',
+  'forest',
+  'balloon',
+  'plant',
+] as const;
+export type LogoLook = (typeof logos)[number];
+
+/** How thick the lines of the icons are. */
+export const iconLines = ['thin', 'normal', 'thick'] as const;
+export type IconLine = (typeof iconLines)[number];
+
 /** Parts of the first screen that can be left out. The balance and the month always show. */
-export const homeSections = ['shortcuts', 'salary', 'budgets', 'categories', 'recent'] as const;
+export const homeSections = [
+  'streak',
+  'shortcuts',
+  'salary',
+  'budgets',
+  'categories',
+  'recent',
+] as const;
 export type HomeSection = (typeof homeSections)[number];
 
 /** Where the first screen can take to in one touch. */
@@ -48,15 +72,18 @@ export type PocketLook = z.infer<typeof pocketLookSchema>;
 export const schema = z.object({
   mode: z.enum(themeModes).catch('system'),
   accent: z.enum(accents).catch('violet'),
+  logo: z.enum(logos).catch('rabbit'),
+  iconLine: z.enum(iconLines).catch('normal'),
   hideAmounts: z.boolean().catch(false),
   hiddenSections: z.array(z.enum(homeSections)).catch([]),
-  /** From top to bottom. The shortcuts go first in the orders saved before they existed. */
+  /** From top to bottom. The newer ones go first in the orders saved before they existed. */
   sectionOrder: z
     .array(z.enum(homeSections))
     .catch([])
     .transform((order) => [
       ...new Set([
-        ...(order.includes('shortcuts') ? order : homeSections.slice(0, 1).concat(order)),
+        ...homeSections.slice(0, 2).filter((section) => !order.includes(section)),
+        ...order,
         ...homeSections,
       ]),
     ]),
@@ -71,6 +98,12 @@ export const schema = z.object({
   welcomeSeen: z.boolean().catch(false),
   /** The first steps, which the person hid or finished. */
   guideHidden: z.boolean().catch(false),
+  /** Whether the phone looks for new versions with the app closed. */
+  announceUpdates: z.boolean().catch(true),
+  /** The offer to turn on the reminders, answered. */
+  remindersOffered: z.boolean().catch(false),
+  /** The last month whose summary was seen or left aside. */
+  summarySeen: z.string().catch(''),
   /** Of the last movement, to offer it in the next one. */
   lastAccountId: z.string().catch(''),
   /** The one a new movement starts with. Empty for the last one used. */

@@ -12,5 +12,5 @@ export {
   transactionsRelations,
 } from './relations';
 export { salaryParts, salaryPlans } from './salary-plans';
-export { transactions } from './transactions';
+export { quietDays, transactions } from './transactions';
 export { transfers } from './transfers';

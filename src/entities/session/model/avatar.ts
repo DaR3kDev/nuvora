@@ -1,14 +1,24 @@
+/** What each account keeps is one of these names: a drawing can change, but its name stays. */
+export const avatarGroups = {
+  animals: ['rabbit', 'deer', 'cat', 'dog', 'fox', 'bear', 'owl', 'frog', 'penguin'],
+  places: ['mountain', 'sunset', 'beach', 'night', 'forest'],
+  things: [
+    'plant',
+    'rocket',
+    'bike',
+    'ball',
+    'music',
+    'coffee',
+    'star',
+    'camera',
+    'book',
+    'balloon',
+  ],
+} as const;
 export const avatarSymbols = [
-  'cat',
-  'dog',
-  'plant',
-  'mountain',
-  'rocket',
-  'bike',
-  'ball',
-  'music',
-  'coffee',
-  'star',
+  ...avatarGroups.animals,
+  ...avatarGroups.places,
+  ...avatarGroups.things,
 ] as const;
 export type AvatarSymbol = (typeof avatarSymbols)[number];
 

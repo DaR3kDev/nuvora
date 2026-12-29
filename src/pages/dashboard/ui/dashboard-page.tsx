@@ -3,9 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { useChosenBudgets } from '~/entities/budget';
 import { usePockets } from '~/entities/pocket';
 import { useChosenSalaryMonth } from '~/entities/salary-plan';
+import { useSession } from '~/entities/session';
 import { useChosenSummary } from '~/entities/summary';
 import { useTransactions } from '~/entities/transaction';
 import { useMonth } from '~/features/select-month';
+import { ReminderOffer } from '~/features/set-reminders';
 import { UpdateNotice } from '~/features/update-app';
 import { type HomeSection, usePreferences } from '~/shared/preferences';
 import {
@@ -24,19 +26,21 @@ import {
 import { WaitingList } from '~/widgets/outbox';
 
 import { Balance } from './balance';
-import { DashboardSection } from './dashboard-section';
 import { FirstSteps } from './first-steps';
+import { MonthClosed } from './month-closed';
 import { MonthTotals } from './month-totals';
 import { Presentation } from './presentation';
 import { ProfileButton } from './profile-button';
+import { DashboardSection } from './sections/dashboard-section';
 
 /** Useful also in a month without movements. */
-const always: HomeSection[] = ['shortcuts', 'salary', 'budgets'];
+const always: HomeSection[] = ['streak', 'shortcuts', 'salary', 'budgets'];
 
 /** In two columns, these stay under the totals, so both are about as tall. */
-const underTotals: HomeSection[] = ['shortcuts', 'recent'];
+const underTotals: HomeSection[] = ['streak', 'shortcuts', 'recent'];
 
 export function DashboardPage() {
+  const { user } = useSession();
   const { month, setMonth } = useMonth();
   const summary = useChosenSummary(month);
   const transactions = useTransactions(month);
@@ -53,7 +57,7 @@ export function DashboardPage() {
   const error = summary.error ?? transactions.error;
   const header = framed
     ? { title }
-    : { title, leading: <Logo size={24} />, action: <ProfileButton /> };
+    : { title, leading: <Logo size={30} />, action: <ProfileButton /> };
 
   if (!summary.data || !transactions.data) {
     return (
@@ -109,6 +113,9 @@ export function DashboardPage() {
       <StaleNotice queries={[summary, transactions, pockets]} />
       <WaitingList />
       <UpdateNotice />
+      <MonthClosed />
+      {/* One thing at a time: first, learning to use the app. */}
+      {guideHidden && user && <ReminderOffer userId={user.id} />}
       <Loaded>
         <Columns
           main={

@@ -10,6 +10,7 @@ import {
 import { Glide, IconButton, SwitchRow, Text } from '~/shared/ui';
 
 export const homeSectionLabels: Record<HomeSection, string> = {
+  streak: 'Racha de días',
   shortcuts: 'Accesos directos',
   salary: 'Reparto del salario',
   budgets: 'Presupuestos',

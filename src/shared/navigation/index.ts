@@ -22,6 +22,8 @@ export type RootParams = {
   RecurringList: undefined;
   Recurring: { id: string };
   Compare: undefined;
+  /** How the last month that ended went. */
+  MonthSummary: undefined;
   Account: { id: string };
   AccountDetail: { id: string };
   Debts: undefined;
@@ -44,6 +46,7 @@ export type RootParams = {
   /** The day each month starts on. */
   MonthStart: undefined;
   RecoveryCode: undefined;
+  Devices: undefined;
   Personalize: undefined;
   Reminders: undefined;
   ExportData: undefined;

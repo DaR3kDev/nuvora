@@ -90,7 +90,7 @@ export function WelcomePage({ navigation }: ScreenProps<'Welcome'>) {
         className="absolute h-10 flex-row items-center gap-2 self-center rounded-full bg-background px-4"
         style={{ top: insets.top + 20, pointerEvents: 'none' }}
       >
-        <Logo size={18} />
+        <Logo size={24} />
         <Text variant="strong">Nuvora</Text>
       </View>
       <View

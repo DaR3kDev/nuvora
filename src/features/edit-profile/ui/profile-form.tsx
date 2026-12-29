@@ -4,8 +4,9 @@ import { View } from 'react-native';
 
 import {
   Avatar,
+  AvatarDrawing,
+  avatarGroups,
   avatarOptions,
-  avatarSymbols,
   MAX_USERNAME,
   namedProfileSchema,
   profileSchema,
@@ -13,7 +14,7 @@ import {
   toSymbol,
   updateProfile,
 } from '~/entities/session';
-import { Appear, Choices, Field, FormActions, FormTextField, Icon, Text } from '~/shared/ui';
+import { Appear, Choices, Field, FormActions, FormTextField } from '~/shared/ui';
 
 type Props = {
   user: { name: string; username?: string | null; image?: string | null };
@@ -23,10 +24,20 @@ type Props = {
 /** Stands for `null`, which cannot be an option. */
 const INITIAL = '';
 
-const symbolOptions = avatarSymbols.map((value) => ({
-  value,
-  label: avatarOptions[value].label,
-  icon: <Icon icon={avatarOptions[value].icon} size={22} />,
+/** Five fit in a line of a phone, big enough to tell them apart. */
+const DRAWING = 48;
+
+const groups = [
+  { title: 'Animales', symbols: avatarGroups.animals },
+  { title: 'Paisajes', symbols: avatarGroups.places },
+  { title: 'Objetos', symbols: avatarGroups.things },
+].map(({ title, symbols }) => ({
+  title,
+  options: symbols.map((value) => ({
+    value,
+    label: avatarOptions[value].label,
+    icon: <AvatarDrawing symbol={value} size={DRAWING} />,
+  })),
 }));
 
 export function ProfileForm({ user, onDone }: Props) {
@@ -37,7 +48,6 @@ export function ProfileForm({ user, onDone }: Props) {
   const { control } = form;
   const name = useWatch({ control, name: 'name' });
   const { field: symbol } = useController({ control, name: 'symbol' });
-  const initial = ([...name.trim()][0] ?? 'A').toUpperCase();
 
   return (
     <>
@@ -46,22 +56,28 @@ export function ProfileForm({ user, onDone }: Props) {
           <Avatar name={name} image={toImage(symbol.value)} size={96} />
         </Appear>
       </View>
-      <Field label="Tu imagen">
-        <Choices
-          label="Tu imagen"
-          iconsOnly
-          options={[
-            {
-              value: INITIAL,
-              label: 'Inicial del nombre',
-              icon: <Text variant="strong">{initial}</Text>,
-            },
-            ...symbolOptions,
-          ]}
-          value={symbol.value ?? INITIAL}
-          onChange={(value) => symbol.onChange(value === INITIAL ? null : value)}
-        />
-      </Field>
+      {groups.map(({ title, options }, index) => (
+        <Field key={title} label={title}>
+          <Choices
+            label={title}
+            iconsOnly
+            options={
+              index === 0
+                ? [
+                    {
+                      value: INITIAL,
+                      label: 'Inicial del nombre',
+                      icon: <Avatar name={name || 'A'} size={DRAWING} />,
+                    },
+                    ...options,
+                  ]
+                : options
+            }
+            value={symbol.value ?? INITIAL}
+            onChange={(value) => symbol.onChange(value === INITIAL ? null : value)}
+          />
+        </Field>
+      ))}
       <FormTextField
         control={control}
         name="name"

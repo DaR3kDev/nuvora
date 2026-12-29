@@ -22,7 +22,7 @@ export function LockScreen({ biometrics }: { biometrics: boolean }) {
       ]}
     >
       <View style={styles.header}>
-        <Logo size={48} />
+        <Logo size={64} />
         <Text variant="heading" accessibilityRole="header">
           Nuvora está bloqueada
         </Text>
