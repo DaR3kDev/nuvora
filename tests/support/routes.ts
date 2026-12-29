@@ -24,6 +24,8 @@ const modules = {
   'debts/[id]/index': await import('~/app/api/debts/[id]/index+api'),
   'debts/[id]/payments/index': await import('~/app/api/debts/[id]/payments/index+api'),
   'debts/[id]/payments/[paymentId]': await import('~/app/api/debts/[id]/payments/[paymentId]+api'),
+  'devices/index': await import('~/app/api/devices/index+api'),
+  'devices/[id]': await import('~/app/api/devices/[id]+api'),
   export: await import('~/app/api/export+api'),
   history: await import('~/app/api/history+api'),
   'import/index': await import('~/app/api/import/index+api'),
@@ -50,7 +52,13 @@ type Handler = (request: Request, params?: Record<string, string>) => Promise<Re
 
 const query = 'month=2026-05&day=2026-05-10&text=mercado';
 /** They write or delete, but only something of who asks for it. */
-const harmless = ['DELETE salary-plan', 'POST pocket-schedule', 'POST import/undo', 'POST streak'];
+const harmless = [
+  'DELETE salary-plan',
+  'POST pocket-schedule',
+  'POST import/undo',
+  'POST streak',
+  'DELETE devices/index',
+];
 
 /** Every operation of every route. `own` when asking for it never touches anybody else. */
 export const requests = Object.entries(modules).flatMap(([file, routes]) =>
@@ -64,6 +72,23 @@ export const requests = Object.entries(modules).flatMap(([file, routes]) =>
     own: method === 'GET' || harmless.includes(`${method} ${file}`),
   })),
 );
+
+/** Of someone who is not here to sign in. */
+async function openSession(userId: string) {
+  const id = newId();
+  const now = new Date();
+  await getDb()
+    .insert(schema.sessions)
+    .values({
+      id,
+      token: newId(),
+      userId,
+      expiresAt: new Date(now.getTime() + 86_400_000),
+      createdAt: now,
+      updatedAt: now,
+    });
+  return id;
+}
 
 type User = Awaited<ReturnType<typeof newUser>>;
 
@@ -115,6 +140,7 @@ export async function records({ userId, bank, cash, category, spend }: User) {
     budgets: food,
     categories: food,
     debts: debtId,
+    devices: await openSession(userId),
     pockets: pocketId,
     recurring: recurringId,
     transactions: expense,
@@ -163,7 +189,7 @@ export async function records({ userId, bank, cash, category, spend }: User) {
     'transfers/index': { ...transfer, id: newId() },
     'transfers/[id]': transfer,
   };
-  const { users, sessions, credentials, verifications, rateLimits, quietDays, ...all } = schema;
+  const { users, credentials, verifications, rateLimits, quietDays, ...all } = schema;
   const tables = Object.values(all).filter((one) => 'userId' in one);
   const rowsOf = (owner: string) =>
     Promise.all(
@@ -180,10 +206,10 @@ export async function records({ userId, bank, cash, category, spend }: User) {
     bodyOf: (file: string, method: string) =>
       method === 'POST' || method === 'PUT' ? bodies[file] : undefined,
     everything: () => rowsOf(userId),
-    /** Without the categories, which everybody starts with. */
+    /** Without the categories, which everybody starts with, or where they are signed in. */
     async ownedBy(other: string) {
-      const rows = (await rowsOf(other)).flat() as { icon?: string }[];
-      return rows.filter(({ icon }) => icon === undefined).length;
+      const rows = (await rowsOf(other)).flat() as { icon?: string; token?: string }[];
+      return rows.filter(({ icon, token }) => icon === undefined && token === undefined).length;
     },
   };
 }

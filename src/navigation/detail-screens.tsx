@@ -11,7 +11,7 @@ import { ExportPage, ImportPage, ProfilePage } from '~/pages/profile';
 import { RecurringListPage } from '~/pages/recurring';
 import { RemindersPage } from '~/pages/reminders';
 import { SalaryPage } from '~/pages/salary';
-import { SecurityPage } from '~/pages/security';
+import { DevicesPage, SecurityPage } from '~/pages/security';
 import { SearchPage } from '~/pages/transactions';
 import { UpdatePage } from '~/pages/update';
 import { WelcomePage } from '~/pages/welcome';
@@ -83,6 +83,11 @@ export const detailScreens = (
       name="Security"
       getComponent={() => SecurityPage}
       options={{ title: 'Bloqueo de la app' }}
+    />
+    <Stack.Screen
+      name="Devices"
+      getComponent={() => DevicesPage}
+      options={{ title: 'Dispositivos' }}
     />
     <Stack.Screen name="Widgets" getComponent={() => WidgetsPage} options={{ title: 'Widgets' }} />
     <Stack.Screen

@@ -7,6 +7,7 @@ import {
   signUpSchema,
   storedUserSchema,
 } from '~/entities/session/model/credentials';
+import { describeDevice } from '~/entities/session/model/device';
 import { foldCode, isCode, newCode } from '~/entities/session/model/recovery-code';
 import { foldUsername, isUsername } from '~/entities/session/model/username';
 
@@ -70,4 +71,24 @@ test('knows the passwords that are tried first, and lets the others pass', () =>
     '28041993',
   ];
   expect(good.filter(isCommonPassword)).toEqual([]);
+});
+
+const CHROME = 'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+
+test('says where a session is open', () => {
+  const cases: [string | null, string][] = [
+    [`Mozilla/5.0 (Windows NT 10.0; Win64; x64) ${CHROME}`, 'Chrome en Windows'],
+    [`Mozilla/5.0 (Windows NT 10.0; Win64; x64) ${CHROME} Edg/140.0.0.0`, 'Edge en Windows'],
+    [`Mozilla/5.0 (Linux; Android 10; K) ${CHROME}`, 'Chrome en Android'],
+    [
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Version/18.5 Mobile/15E148 Safari/604.1',
+      'Safari en iPhone',
+    ],
+    ['Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0', 'Firefox en Linux'],
+    ['okhttp/4.12.0', 'App en Android'],
+    ['curl/8.0', 'Dispositivo desconocido'],
+    [null, 'Dispositivo desconocido'],
+  ];
+  expect(cases.map(([text]) => describeDevice(text).name)).toEqual(cases.map(([, name]) => name));
+  expect(describeDevice('okhttp/4.12.0').isApp).toBe(true);
 });

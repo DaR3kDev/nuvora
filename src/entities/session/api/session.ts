@@ -23,6 +23,8 @@ const messages: Record<string, string> = {
   USERNAME_TOO_LONG: 'El usuario o la contraseña no coinciden.',
   INVALID_RECOVERY_CODE: 'El usuario o el código no coinciden.',
   COMMON_PASSWORD,
+  TOO_MANY_ATTEMPTS:
+    'Hubo demasiados intentos con este usuario. Espera una hora o entra con tu código de recuperación.',
   USERNAME_IS_ALREADY_TAKEN: 'Ese usuario ya está en uso. Prueba con otro.',
 };
 

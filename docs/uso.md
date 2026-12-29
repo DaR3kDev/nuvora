@@ -28,6 +28,18 @@ Nuvora no pide correo, así que una contraseña olvidada solo se cambia con el *
   volver a entrar, y Nuvora entrega otro código, porque cada uno sirve una vez.
 - Crear uno nuevo anula el anterior. **Sin la contraseña ni el código no hay forma de entrar.**
 
+Después de 20 intentos en una hora con el mismo usuario, hay que esperar a que pase esa hora. No se aplica desde una red donde
+ya tienes la sesión abierta, y con el código de recuperación se puede entrar siempre.
+
+## Dispositivos
+
+Está en Perfil › Dispositivos. Muestra dónde está abierta tu cuenta, desde qué día y cuándo se usó por última vez.
+
+- «Cerrar» saca de tu cuenta a ese dispositivo, por ejemplo un teléfono perdido. Ya no puede cambiar nada, pero puede ver tus datos
+  hasta cinco minutos más.
+- Si no reconoces alguno, ciérralo y cambia tu contraseña.
+- Dice el navegador y el sistema, no el modelo. El último uso puede tener un día de atraso.
+
 ## Inicio del mes
 
 En Perfil › Inicio del mes se elige el día en que empieza cada mes, del 1 al 31. Si te pagan el 25, va del 25 al 24.

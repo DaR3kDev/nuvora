@@ -4,6 +4,7 @@ import IconCalendar from '@tabler/icons-react-native/IconCalendar';
 import IconChartBar from '@tabler/icons-react-native/IconChartBar';
 import IconChartPie from '@tabler/icons-react-native/IconChartPie';
 import IconDeviceMobileDown from '@tabler/icons-react-native/IconDeviceMobileDown';
+import IconDevices from '@tabler/icons-react-native/IconDevices';
 import IconDownload from '@tabler/icons-react-native/IconDownload';
 import IconFileImport from '@tabler/icons-react-native/IconFileImport';
 import IconHeartHandshake from '@tabler/icons-react-native/IconHeartHandshake';
@@ -77,6 +78,7 @@ export const optionGroups: { title: string; items: Option[] }[] = [
       { icon: IconLock, title: 'Bloqueo de la app', screen: 'Security', shown: canLock },
       { icon: IconKey, title: 'Contraseña', screen: 'Password' },
       { icon: IconLifebuoy, title: 'Código de recuperación', screen: 'RecoveryCode' },
+      { icon: IconDevices, title: 'Dispositivos', screen: 'Devices' },
       { icon: IconFileImport, title: 'Importar movimientos', screen: 'ImportData' },
       { icon: IconDownload, title: 'Descargar datos', screen: 'ExportData' },
       { icon: IconTrash, title: 'Eliminar cuenta', screen: 'DeleteAccount' },

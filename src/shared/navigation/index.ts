@@ -46,6 +46,7 @@ export type RootParams = {
   /** The day each month starts on. */
   MonthStart: undefined;
   RecoveryCode: undefined;
+  Devices: undefined;
   Personalize: undefined;
   Reminders: undefined;
   ExportData: undefined;

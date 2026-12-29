@@ -43,7 +43,8 @@ function readMonth(month: string) {
 export const withStart = (month: string, start: number) =>
   start === 1 ? month.slice(0, 7) : `${month.slice(0, 7)}~${String(start).padStart(2, '0')}`;
 
-function toDay(date: Date) {
+/** The day of a moment, in the device's time zone. */
+export function toDay(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;

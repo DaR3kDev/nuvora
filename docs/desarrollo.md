@@ -89,10 +89,14 @@ los datos de ese usuario.
   o descargar los datos busca la sesión en la base de datos.
 - **Intentos de contraseña:** diez cada cinco minutos por dirección, contados en `auth_rate_limits`. Solo en
   producción.
+  `server/auth/user-attempts.ts` cuenta además los de cada usuario, veinte por hora desde cualquier dirección, exista o no. No
+  frena a quien entra desde una dirección donde ya tiene una sesión.
 - **Contraseñas comunes:** `entities/session/model/common-password.ts` las reconoce. Lo usan los formularios y, al crear o
   cambiar una, el servidor. Al entrar no se revisa.
 - **Pruebas:** `tests/server/http/routes.test.ts` recorre todas las rutas sin sesión, y con la de otra persona que conoce los
   identificadores.
+- **Dispositivos:** `server/auth/devices.ts` lista y cierra las sesiones sin entregar sus claves. La lista de Better Auth sí
+  las da, y por eso está apagada en `disabledPaths`.
 - **Código de recuperación:** `server/auth/recovery-code.ts` es un complemento de Better Auth. Solo se guarda la
   huella del código, y usarlo lo reemplaza y cierra todas las sesiones. Tiene el mismo límite de intentos.
 - **Fallos del servidor:** `server/http/log-failure.ts` los deja en el registro de Expo Hosting. De una consulta que

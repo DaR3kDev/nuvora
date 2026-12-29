@@ -19,6 +19,7 @@ import { logFailure } from '../http/log-failure';
 import { deleteUserData } from './delete-user-data';
 import { recoveryCode } from './recovery-code';
 import { setUpUser } from './set-up-user';
+import { countAttempt, forgetAttempts } from './user-attempts';
 
 const development = process.env.NODE_ENV !== 'production';
 
@@ -36,14 +37,14 @@ async function checkUser(user: { name?: string; image?: string | null }) {
 }
 
 /** Only the new ones: whoever already has a common password can still sign in. */
-const checkNewPassword = createAuthMiddleware(async ({ path, body }) => {
+function checkNewPassword({ path, body }: { path: string; body?: Record<string, unknown> }) {
   const password = { '/sign-up/email': body?.password, '/change-password': body?.newPassword }[
     path
   ];
   if (typeof password === 'string' && isCommonPassword(password)) {
     throw new APIError('BAD_REQUEST', { code: 'COMMON_PASSWORD', message: 'Common password' });
   }
-});
+}
 
 function createAuth() {
   const baseURL = process.env.BETTER_AUTH_URL;
@@ -85,7 +86,16 @@ function createAuth() {
     // For five minutes the signed cookie is enough to read: see `route.ts`.
     session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
-    hooks: { before: checkNewPassword },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        checkNewPassword(ctx);
+        // Like the ones of each address, only for the real server.
+        if (!development) await countAttempt(ctx);
+      }),
+      after: createAuthMiddleware(async (ctx) => {
+        if (!development && ctx.context.newSession) await forgetAttempts(ctx);
+      }),
+    },
     onAPIError: {
       // The others are answers for the user, such as a wrong password.
       onError: async (error) => {
@@ -103,8 +113,9 @@ function createAuth() {
       },
       deleteUser: { enabled: true, beforeDelete: (user) => deleteUserData(user.id) },
     },
-    // The app does not use it, and it would tell anyone who has an account.
-    disabledPaths: ['/is-username-available'],
+    // The app does not use them. One would tell anyone who has an account, and the other gives the
+    // keys of all the sessions to whoever has one: see `devices.ts`.
+    disabledPaths: ['/is-username-available', '/list-sessions'],
     plugins: [
       expo(),
       recoveryCode(),

@@ -21,6 +21,8 @@ Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale 
 - El botón «Probar aviso», en Perfil › Recordatorios, te muestra al momento cómo llegan. Los avisos ahora también se ven con
   Nuvora abierta.
 - Al crear la cuenta o cambiar la contraseña, Nuvora rechaza las más usadas, como 12345678. La que ya tienes sigue sirviendo.
+- En Perfil › Dispositivos ves dónde está abierta tu cuenta y puedes cerrar una sesión o todas las demás.
+- Si alguien prueba muchas contraseñas con tu usuario, Nuvora lo detiene durante una hora, aunque lo haga desde varios sitios.
 - Los saldos cargan más rápido, sobre todo si tienes muchos movimientos.
 - Muchos más iconos: 105 para las categorías y 81 para las cajitas.
 - En iPhone, al agregar la página a la pantalla de inicio, Nuvora queda con su icono y se abre como una app.

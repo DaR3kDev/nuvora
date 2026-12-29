@@ -62,7 +62,7 @@ La misma cuenta funciona en el teléfono y en el navegador.
 | **Recordatorios**              | Recibir los avisos de un conejo: anotar tus gastos, tus pagos y tus presupuestos. Solo en Android. [Recordatorios](docs/uso.md#recordatorios) |
 | **Widgets de Android**         | Tener en la pantalla de inicio tu saldo, tus metas o un acceso para anotar. [Widgets](docs/widgets.md)                                        |
 | **Personalizar**               | Elegir el color, el tema, el logo, los iconos y qué se ve en Inicio. [Personalizar](docs/uso.md#personalizar)                                 |
-| **Perfil**                     | Elegir tu dibujo entre 24 animales, paisajes y objetos, y cambiar tu usuario o tu contraseña.                                                 |
+| **Perfil**                     | Elegir tu dibujo entre 24 animales, paisajes y objetos, cambiar tu contraseña y ver tus dispositivos.                                         |
 
 ### Privacidad
 

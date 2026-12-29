@@ -71,6 +71,7 @@ export const linking: LinkingOptions<RootParams> = {
       Password: 'profile/password',
       MonthStart: 'profile/month',
       RecoveryCode: 'profile/recovery-code',
+      Devices: 'profile/devices',
       Personalize: 'personalize',
       Reminders: 'reminders',
       ExportData: 'profile/export',

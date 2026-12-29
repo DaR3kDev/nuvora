@@ -1,3 +1,4 @@
+export { closeDevice, useDevices } from './api/devices';
 export {
   changePassword,
   createRecoveryCode,
@@ -22,6 +23,7 @@ export {
   signInSchema,
   signUpSchema,
 } from './model/credentials';
+export type { Device } from './model/device';
 export { forgetCode, useRecoveryStore } from './model/recovery-store';
 export { useCurrentMonth, useMonthStart } from './model/use-current-month';
 export { MAX_USERNAME } from './model/username';
