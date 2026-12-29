@@ -1,6 +1,7 @@
 #!/bin/sh
 # Escribe la página de una versión en GitHub: descarga y lo que cuenta CHANGELOG.md.
 # Uso: sh .github/release.sh 1.3.0
+# La app lee el título «Novedades» y su lista: ver src/entities/app-update.
 # GitHub respeta aquí cada salto de línea: los párrafos van en una sola.
 set -eu
 cd "$(dirname "$0")/.."

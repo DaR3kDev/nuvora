@@ -12,6 +12,7 @@ import { RemindersPage } from '~/pages/reminders';
 import { SalaryPage } from '~/pages/salary';
 import { SecurityPage } from '~/pages/security';
 import { SearchPage } from '~/pages/transactions';
+import { UpdatePage } from '~/pages/update';
 import { WelcomePage } from '~/pages/welcome';
 import { WidgetsPage } from '~/pages/widgets';
 
@@ -83,6 +84,11 @@ export const detailScreens = (
       options={{ title: 'Bloqueo de la app' }}
     />
     <Stack.Screen name="Widgets" getComponent={() => WidgetsPage} options={{ title: 'Widgets' }} />
+    <Stack.Screen
+      name="Update"
+      getComponent={() => UpdatePage}
+      options={{ title: 'Actualizar Nuvora' }}
+    />
     <Stack.Screen name="Search" getComponent={() => SearchPage} options={{ title: 'Buscar' }} />
     <Stack.Screen
       name="RecurringList"

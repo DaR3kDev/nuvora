@@ -1,7 +1,6 @@
 import type { ComponentType } from 'react';
-
+import { ViewpointScene } from '~/shared/ui';
 import { FreeSum, story } from '~/widgets/example-story';
-
 import {
   type ExampleProps,
   LimitExample,
@@ -9,14 +8,7 @@ import {
   PocketExample,
   StartExample,
 } from './examples';
-import {
-  CampScene,
-  NightScene,
-  type SceneryProps,
-  SummitScene,
-  TrailScene,
-  ViewpointScene,
-} from './scenes';
+import { CampScene, NightScene, type SceneryProps, SummitScene, TrailScene } from './scenes';
 
 export type Part = {
   title: string;

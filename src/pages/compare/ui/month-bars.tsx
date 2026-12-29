@@ -27,7 +27,7 @@ export function MonthBars({ months, chosen, onChoose }: Props) {
             accessibilityState={{ checked: selected }}
             aria-checked={selected}
             onPress={() => onChoose(index)}
-            className="flex-1 items-center gap-2 rounded-xl py-2 active:bg-secondary"
+            className="flex-1 items-center gap-2 rounded-xl py-2 hover:bg-secondary active:bg-secondary"
           >
             <View style={styles.track}>
               <View style={{ flexGrow: 1 - share }} />

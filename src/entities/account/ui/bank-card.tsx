@@ -51,7 +51,7 @@ export function BankCard({ account: { name, balance, creditLimit } }: Props) {
               <View style={styles.used} />
             </FillTo>
           </View>
-          <Text variant="small" numberOfLines={1} adjustsFontSizeToFit style={soft}>
+          <Text variant="small" style={soft}>
             {used > creditLimit
               ? `Te pasaste del cupo por ${money(used - creditLimit)}`
               : `Te quedan ${money(creditLimit - used)} de ${money(creditLimit)}`}
@@ -79,7 +79,7 @@ function Chip() {
 const styles = StyleSheet.create({
   card: {
     minHeight: 196,
-    maxWidth: 400,
+    maxWidth: 520,
     width: '100%',
     borderRadius: 20,
     padding: 20,

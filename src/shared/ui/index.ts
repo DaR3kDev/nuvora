@@ -8,7 +8,24 @@ export { SwitchRow } from './actions/switch-row';
 export { Icon, type IconComponent } from './art/icon';
 export { Landscape } from './art/landscape';
 export { Logo } from './art/logo';
-export { Cloud, Crate, Flag, Hiker, Peak, Pine, Scene, Stars, Tent } from './art/scenery';
+export {
+  Cloud,
+  DriftingCloud,
+  FillingCrate,
+  Flag,
+  Flicker,
+  Flock,
+  Hiker,
+  Peak,
+  Planted,
+  Rising,
+  Scene,
+  SwayingPine,
+  Tent,
+  TwinklingStars,
+  WavingFlag,
+} from './art/scenery';
+export { ViewpointScene } from './art/viewpoint';
 export { ProgressBar } from './feedback/progress-bar';
 export { EmptyState, FormError, LoadQueries, LoadStatus, StaleNotice } from './feedback/status';
 export { Toaster, toast } from './feedback/toast';
@@ -24,14 +41,17 @@ export { FormPasswordField } from './form/password-field';
 export { toOptions } from './form/to-options';
 export { useSave } from './form/use-save';
 export { GluestackProvider } from './gluestack/provider';
+export { CardGrid, Columns } from './layout/columns';
 export { Disclosure } from './layout/disclosure';
 export { Card, List, ListRow, RowIcon } from './layout/list';
 export { FormScreen, Loaded, TabListScreen, TabScreen } from './layout/screen';
+export { SideWidth, useScreenSize } from './layout/screen-size';
 export { Section } from './layout/section';
 export { useRecordHeader } from './layout/use-record-header';
 export {
   Appear,
   Arrive,
+  Enter,
   Falling,
   FillTo,
   Glide,
@@ -41,6 +61,7 @@ export {
   Raised,
   RiseTo,
   Settling,
+  SlideTo,
   useCounted,
   usePressScale,
 } from './motion';
