@@ -2,6 +2,28 @@
 
 Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale de aquí.
 
+## 2.1.0
+
+- Nuvora se actualiza desde la app: avisa en Inicio cuando sale una versión, cuenta qué trae, la descarga y abre el
+  instalador de Android. Ya no hay que entrar a GitHub. También está en Perfil › Actualizar Nuvora.
+- Los widgets de Android son más fáciles de leer: cada valor a la derecha de su nombre, letra más clara y el color que
+  elegiste en Personalizar.
+- El widget de lo libre para gastar muestra qué parte de tu dinero es, y tiene un botón para anotar un gasto.
+- El de gastos dice cuánto te queda en las categorías con presupuesto.
+- Nuevo widget de próximos pagos: lo que se repite, tus deudas y tus tarjetas, por fecha.
+- Si ocultas los valores en la app, los widgets también los ocultan.
+- Nuvora aprovecha toda la pantalla en tabletas y computadores: en el computador las secciones quedan a la izquierda, y
+  Inicio, Cuentas, Movimientos, Presupuestos y otras se reparten en dos columnas.
+- La barra del teléfono y la tableta ahora flota sobre la pantalla, y la sección abierta va con tu color.
+- En el computador, Presupuestos, Deudas, lo que se repite, Salario y Comparar están a un clic, en la barra de la
+  izquierda.
+- En teléfonos pequeños ya no se cortan los textos de las listas.
+- Inicio ya no se mueve mientras cargan sus partes, y al filtrar Movimientos la lista cambia al instante.
+- La bienvenida cobra vida: quien viaja camina paso a paso con su bastón, los pájaros aletean, el sol sale y las nubes pasan. Cada parte tiene lo suyo: las cajitas se llenan, el farol titila y la bandera ondea.
+- Los paisajes de las pantallas vacías también se mueven: un venado pasta en el del salario y un conejo pasa a saltos por el camino.
+- La marca de la sección abierta se desliza de una a otra.
+- En el computador, lo que se puede tocar responde al pasar el ratón y se ve dónde estás al usar el teclado.
+
 ## 2.0.0
 
 - Crea tu usuario solo con un nombre y una contraseña, sin correo. Si ya tenías cuenta, entras con tu correo como

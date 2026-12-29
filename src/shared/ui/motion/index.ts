@@ -10,13 +10,15 @@ export {
 } from './entering';
 export { Falling, Landed, Lid, Raised, RiseTo } from './pocket';
 export {
-  Drift,
   FillTo,
   HalfTurn,
   Pop,
+  Revealed,
   Settling,
   Shake,
+  SlideTo,
   SlidingSegment,
   useCounted,
   usePressScale,
 } from './reactions';
+export { Enter, useArrival, useClock } from './scenery';

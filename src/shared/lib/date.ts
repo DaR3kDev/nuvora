@@ -56,7 +56,7 @@ export function today(offset = 0) {
   return toDay(date);
 }
 
-function dayBefore(day: string) {
+export function dayBefore(day: string) {
   const [year, month, date] = day.split('-').map(Number);
   return toDay(new Date(year, month - 1, date - 1));
 }
@@ -147,10 +147,15 @@ export function monthGrid(month: string) {
 export function formatDay(day: string, now: string) {
   if (day === now) return 'Hoy';
   if (day === dayBefore(now)) return 'Ayer';
+  const name = formatWeekday(day);
+  return day.slice(0, 4) === now.slice(0, 4) ? name : `${name} de ${day.slice(0, 4)}`;
+}
+
+/** "2026-12-25" → "Viernes 25 de diciembre". For what is read on another day, such as a widget. */
+export function formatWeekday(day: string) {
   const [year, month, date] = day.split('-').map(Number);
   const weekday = weekdays[new Date(year, month - 1, date).getDay()];
-  const name = `${weekday} ${date} de ${months[month - 1]}`;
-  return day.slice(0, 4) === now.slice(0, 4) ? name : `${name} de ${year}`;
+  return `${weekday} ${date} de ${months[month - 1]}`;
 }
 
 /** Milliseconds since 1970 → "26 de diciembre, 14:05" */

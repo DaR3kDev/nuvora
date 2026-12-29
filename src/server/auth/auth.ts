@@ -77,7 +77,7 @@ function createAuth() {
     onAPIError: {
       // The others are answers for the user, such as a wrong password.
       onError: async (error) => {
-        if (!isAPIError(error) || error.statusCode >= 500) await logFailure(error);
+        if (!isAPIError(error) || error.statusCode >= 500) logFailure(error);
       },
     },
     user: {

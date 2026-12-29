@@ -1,4 +1,5 @@
 export {
+  dayBefore,
   daysLeftIn,
   formatDate,
   formatDay,
@@ -6,6 +7,7 @@ export {
   formatMoment,
   formatMonth,
   formatRange,
+  formatWeekday,
   isDay,
   monthAt,
   monthOf,

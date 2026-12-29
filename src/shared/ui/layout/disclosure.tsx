@@ -24,7 +24,7 @@ export function Disclosure({ title, detail, open, onToggle, children }: Props) {
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
         onPress={onToggle}
-        className="min-h-14 flex-row items-center gap-3 rounded-2xl bg-popover px-4 py-3 active:bg-secondary"
+        className="min-h-14 flex-row items-center gap-3 rounded-2xl bg-popover px-4 py-3 hover:bg-secondary active:bg-secondary"
       >
         <View className="flex-1">
           <Text>{title}</Text>
