@@ -15,17 +15,24 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -149,7 +157,7 @@ fun Choice(label: String, selected: Boolean, modifier: Modifier = Modifier, onCl
 @Composable
 fun MoneyRow(
     title: String,
-    amount: String,
+    amount: String?,
     modifier: Modifier = Modifier,
     detail: String? = null,
     @DrawableRes icon: Int? = null,
@@ -172,7 +180,69 @@ fun MoneyRow(
             Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (detail != null) Quiet(detail)
         }
-        Text(amount, color = amountColor, maxLines = 1, style = MaterialTheme.typography.labelLarge)
+        if (amount != null) {
+            Text(amount, color = amountColor, maxLines = 1, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** What it is and its value, one at each end. */
+@Composable
+fun Line(label: String, value: String, color: Color = MaterialTheme.colorScheme.onSurface) {
+    Row(
+        Modifier.heightIn(min = 40.dp).padding(horizontal = 16.dp, vertical = 4.dp),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, color = color)
+    }
+}
+
+/** What takes a while. */
+@Composable
+fun Loading(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().padding(vertical = 96.dp), Alignment.Center) {
+        CircularProgressIndicator(Modifier.semantics { contentDescription = "Cargando" })
+    }
+}
+
+@Composable
+fun SwitchRow(label: String, on: Boolean, detail: String? = null, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth()
+            .toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label)
+            if (detail != null) Quiet(detail)
+        }
+        Switch(on, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+/** What is less used, folded under its name. */
+@Composable
+fun Folded(title: String, detail: String? = null, open: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    var open by rememberSaveable { mutableStateOf(open) }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(ControlShape)
+                .clickable(role = Role.Button, onClickLabel = if (open) "Cerrar" else "Abrir") { open = !open }
+                .heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Title(title)
+                if (detail != null) Quiet(detail)
+            }
+            Symbol(if (open) Icons.Close else Icons.Open, MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (open) content()
     }
 }
 

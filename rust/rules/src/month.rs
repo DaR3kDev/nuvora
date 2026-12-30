@@ -122,6 +122,33 @@ pub fn format_range(month: String) -> Option<String> {
     Some(format!("Del {} al {}", write(first), write(last)))
 }
 
+/// Of a month, counting today. 0 for the ones that are not the current one.
+#[uniffi::export]
+pub fn days_left(month: String, today: String) -> i32 {
+    let (Some(month), Some(today)) = (Month::read(&month), Day::read(&today)) else {
+        return 0;
+    };
+    let next = month.shift(1).first_day();
+    if today < month.first_day() || today >= next {
+        return 0;
+    }
+    (next.number() - today.number()) as i32
+}
+
+/// "26 de diciembre". Adds any year that is not the one of `today`.
+#[uniffi::export]
+pub fn format_day_of_month(day: String, today: String) -> String {
+    let Some(one) = Day::read(&day) else {
+        return day;
+    };
+    let text = format!("{} de {}", one.day, month_name(one.month));
+    if Day::read(&today).is_some_and(|today| today.year == one.year) {
+        text
+    } else {
+        format!("{text} de {}", one.year)
+    }
+}
+
 /// "Viernes 25 de diciembre". Adds any year that is not the one of `today`.
 #[uniffi::export]
 pub fn format_day(day: String, today: String) -> String {

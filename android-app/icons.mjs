@@ -25,21 +25,49 @@ const others = {
   card: 'IconCreditCard',
   savings: 'IconPigMoney',
   signout: 'IconLogout',
+  clear: 'IconX',
+  check: 'IconCheck',
+  open: 'IconChevronDown',
+  close: 'IconChevronUp',
+  budget: 'IconTarget',
+  debt: 'IconHeartHandshake',
+  repeat: 'IconRepeat',
+  salary: 'IconChartPie',
+  compare: 'IconChartBar',
+  category: 'IconTags',
+  report: 'IconReportMoney',
+  help: 'IconHelpCircle',
+  palette: 'IconPalette',
+  bell: 'IconBell',
+  widget: 'IconAppWindow',
+  update: 'IconDeviceMobileDown',
+  lock: 'IconLock',
+  key: 'IconKey',
+  rescue: 'IconLifebuoy',
+  devices: 'IconDevices',
+  import: 'IconFileImport',
+  download: 'IconDownload',
+  show: 'IconEye',
+  hide: 'IconEyeOff',
+  fingerprint: 'IconFingerprint',
+  erase: 'IconKeyboardBackspace',
 };
 
 const symbols = read('src/entities/category/ui/category-symbol.tsx');
 const categories = Object.fromEntries(
-  [...symbols.matchAll(/^ {2}(\w+): \{ label: .*icon: \(\) => (Icon\w+) \}/gm)].map((match) => [
-    match[1],
-    match[2],
-  ]),
+  [...symbols.matchAll(/^ {2}(\w+): \{ label: '(.*?)', .*icon: \(\) => (Icon\w+) \}/gm)].map(
+    ([, name, label, icon]) => [name, { label, icon }],
+  ),
 );
 
 const resource = (icon) =>
   `ic${icon.slice(4).replace(/[A-Z]|\d+/g, (part) => `_${part.toLowerCase()}`)}`;
 
 mkdirSync(new URL('android-app/app/src/main/res/drawable/', root), { recursive: true });
-for (const icon of new Set([...Object.values(categories), ...Object.values(others)])) {
+for (const icon of new Set([
+  ...Object.values(categories).map(({ icon }) => icon),
+  ...Object.values(others),
+])) {
   const source = read(`node_modules/@tabler/icons-react-native/dist/esm/icons/${icon}.mjs`);
   const paths = [...source.matchAll(/\["(\w+)", \{ "d": "([^"]+)"/g)].map((match) => match[2]);
   const shapes = source.match(/\["(path|circle|rect|line|polyline|ellipse)",/g).length;
@@ -50,7 +78,7 @@ for (const icon of new Set([...Object.values(categories), ...Object.values(other
         android:strokeColor="#FF000000"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="1.75" />`,
+        android:strokeWidth="?attr/iconLine" />`,
   );
   writeFileSync(
     new URL(`android-app/app/src/main/res/drawable/${resource(icon)}.xml`, root),
@@ -80,14 +108,20 @@ ${Object.entries(others)
   .join('\n')}
 }
 
-private val categories = mapOf(
+class CategoryLook(val label: String, val icon: Int)
+
+/** By the name that is saved. The most common ones go first. */
+val categoryLooks = mapOf(
 ${Object.entries(categories)
-  .map(([name, icon]) => `    "${name}" to R.drawable.${resource(icon)},`)
+  .map(
+    ([name, { label, icon }]) =>
+      `    "${name}" to CategoryLook("${label}", R.drawable.${resource(icon)}),`,
+  )
   .join('\n')}
 )
 
 /** One from a newer version of the app is not known here yet. */
-fun categoryIcon(name: String): Int = categories[name] ?: R.drawable.${resource(categories.other)}
+fun categoryIcon(name: String): Int = (categoryLooks[name] ?: categoryLooks.getValue("other")).icon
 `,
 );
 console.log(Object.keys(categories).length, 'categorías');

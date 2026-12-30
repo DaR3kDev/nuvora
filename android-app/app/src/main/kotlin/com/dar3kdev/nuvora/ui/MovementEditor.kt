@@ -33,10 +33,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dar3kdev.nuvora.Book
 import com.dar3kdev.nuvora.core.AccountType
+import com.dar3kdev.nuvora.core.Budget
 import com.dar3kdev.nuvora.core.Category
+import com.dar3kdev.nuvora.core.Month
 import com.dar3kdev.nuvora.core.MovementType
+import com.dar3kdev.nuvora.core.PartKind
+import com.dar3kdev.nuvora.core.SalaryMonth
+import com.dar3kdev.nuvora.core.Transaction
 import com.dar3kdev.nuvora.core.TransactionInput
 import com.dar3kdev.nuvora.core.TransferInput
+import com.dar3kdev.nuvora.core.Waiting
 import com.dar3kdev.nuvora.rules.checkMovement
 import com.dar3kdev.nuvora.rules.checkTransfer
 import com.dar3kdev.nuvora.rules.formatMoney
@@ -49,11 +55,16 @@ private val installmentChoices = listOf(1, 2, 3, 6, 12, 24, 36)
 fun MovementEditor(
     screen: Screen.Movement,
     book: Book,
-    lastAccountId: String?,
+    usualAccountIds: List<String>,
     form: FormState,
     write: Write,
+    create: Create,
     onAccountUsed: (String) -> Unit,
     onBack: () -> Unit,
+    /** What limits the expenses of a month. */
+    limits: @Composable (day: String) -> Limits = { Limits() },
+    /** After writing a new one. */
+    onCreated: (Kind) -> Unit = { onBack() },
 ) {
     // As they were when it opened: reading them again after saving must not change the form.
     val saved = remember { book.transactions.find { it.id == screen.id } }
@@ -73,7 +84,7 @@ fun MovementEditor(
     var kind by rememberSaveable { mutableStateOf(savedKind) }
     var amount by rememberSaveable { mutableLongStateOf(before?.amount ?: 0) }
     var categoryId by rememberSaveable { mutableStateOf(saved?.categoryId.orEmpty()) }
-    var accountId by rememberSaveable { mutableStateOf(saved?.accountId ?: usualAccount(open, lastAccountId)) }
+    var accountId by rememberSaveable { mutableStateOf(saved?.accountId ?: usualAccount(open, usualAccountIds)) }
     var installments by rememberSaveable { mutableIntStateOf(saved?.installments ?: 1) }
     var fromId by rememberSaveable {
         mutableStateOf(savedTransfer?.fromAccountId ?: onlyOther(open.map { it.id }, screen.accountId.orEmpty()))
@@ -93,16 +104,24 @@ fun MovementEditor(
 
     fun save() {
         if (kind == Kind.Transfer) {
-            write("Transferencia guardada", onBack) {
-                save(record, TransferInput(amount, fromId, toId, date, note.trim()))
+            val input = TransferInput(amount, fromId, toId, date, note.trim())
+            val said = "Transferencia guardada"
+            if (record.isNew) {
+                create(said, { onCreated(kind) }, Waiting(record.id, input.note.ifEmpty { "Transferencia" }, transfer = input))
+            } else {
+                write(said, onBack) { save(record, input) }
             }
         } else {
             onAccountUsed(accountId)
             val input = TransactionInput(
                 type, amount, categoryId, accountId, date, note.trim(), if (withCard) installments else 1,
             )
-            write(if (type == MovementType.Income) "Ingreso guardado" else "Gasto guardado", onBack) {
-                save(record, input)
+            val said = if (type == MovementType.Income) "Ingreso guardado" else "Gasto guardado"
+            if (record.isNew) {
+                val title = input.note.ifEmpty { book.categories.find { it.id == categoryId }?.name.orEmpty() }
+                create(said, { onCreated(kind) }, Waiting(record.id, title, transaction = input))
+            } else {
+                write(said, onBack) { save(record, input) }
             }
         }
     }
@@ -149,8 +168,26 @@ fun MovementEditor(
                 for (one in accounts) if (one.id != fromId) Choice(one.name, one.id == toId) { toId = one.id }
             }
         } else {
-            val usual = remember(type) { byUse(book, type) }
+            val frequent = remember { frequentExpenses(book.transactions) }
+            if (record.isNew && kind == Kind.Expense && frequent.isNotEmpty()) {
+                Choices("Lo de siempre") {
+                    for (one in frequent) {
+                        val same = amount == one.amount && categoryId == one.categoryId && note == one.note
+                        Choice("${one.note.ifEmpty { one.categoryName }}, ${money(one.amount)}", same) {
+                            amount = one.amount
+                            categoryId = one.categoryId
+                            accountId = one.accountId
+                            note = one.note
+                            installments = 1
+                        }
+                    }
+                }
+            }
+            val usual = categoriesFor(book, type)
             CategoryGrid(usual, categoryId) { categoryId = it }
+            if (kind == Kind.Expense && categoryId.isNotEmpty()) {
+                Hints(limits(date), limits(saved?.date ?: date), saved, book.categories, categoryId, amount)
+            }
             Choices("Cuenta") {
                 for (one in accounts) Choice(one.name, one.id == accountId) { accountId = one.id }
             }
@@ -173,11 +210,50 @@ fun MovementEditor(
 private fun onlyOther(ids: List<String>, chosen: String): String =
     if (chosen.isEmpty()) "" else ids.filter { it != chosen }.singleOrNull().orEmpty()
 
-/** The most used of the month go first. */
-private fun byUse(book: Book, type: MovementType): List<Category> {
-    val uses = book.transactions.groupingBy { it.categoryId }.eachCount()
-    return book.categories.filter { it.type == type }.sortedByDescending { uses[it.id] ?: 0 }
+/** The most used of the month go first, unless the person prefers them by name. */
+@Composable
+fun categoriesFor(book: Book, type: MovementType): List<Category> {
+    val byName = LocalPreferences.current.categoriesByName
+    // They do not change place while a form is open.
+    return remember(type, byName) {
+        val own = book.categories.filter { it.type == type }
+        val uses = book.transactions.groupingBy { it.categoryId }.eachCount()
+        if (byName) own else own.sortedByDescending { uses[it.id] ?: 0 }
+    }
 }
+
+class Limits(val month: Month? = null, val budgets: List<Budget> = emptyList(), val salary: SalaryMonth? = null)
+
+/** What an expense leaves in its budget and in its part of the salary, before saving it. */
+@Composable
+private fun Hints(limits: Limits, before: Limits, saved: Transaction?, categories: List<Category>, categoryId: String, amount: Long) {
+    // The saved amount is already counted. It is being replaced, not added.
+    val counted = saved?.amount?.takeIf { saved.type == MovementType.Expense && limits.month == before.month } ?: 0
+    fun partOf(id: String?) = categories.find { it.id == id }?.salaryPartId
+    val part = limits.salary?.takeIf { it.total > 0 }?.parts?.find { it.id == partOf(categoryId) }
+    if (part != null) {
+        val left = part.left + (if (partOf(saved?.categoryId) == part.id) counted else 0) - amount
+        val text = when {
+            part.kind == PartKind.Save ->
+                if (left > 0) "te faltarían ${formatMoney(left)} este mes para tu meta." else "con esto cumples la meta del mes."
+            left < 0 -> "te pasarías por ${formatMoney(-left)} de los ${formatMoney(part.assigned)} del mes."
+            else -> "te quedarían ${formatMoney(left)} de ${formatMoney(part.assigned)} del mes."
+        }
+        Hint("${part.name}: $text", left < 0 && part.kind == PartKind.Spend)
+    }
+    val budget = limits.budgets.find { it.id == categoryId } ?: return
+    val next = budget.copy(spent = budget.spent - (if (saved?.categoryId == categoryId) counted else 0) + amount)
+    val text = if (next.exceeded) "te pasarías por ${money(-next.left)}"
+    else "te quedarían ${money(next.left)}" + if (next.near) ", ya cerca del tope" else ""
+    Hint("Presupuesto de ${budget.name}: $text", next.exceeded)
+}
+
+@Composable
+private fun Hint(text: String, alert: Boolean) = Text(
+    text,
+    color = MaterialTheme.colorScheme.run { if (alert) error else onSurfaceVariant },
+    style = MaterialTheme.typography.bodyMedium,
+)
 
 @Composable
 fun <T> Segments(options: List<T>, chosen: T, label: (T) -> String, onChoose: (T) -> Unit) {
@@ -202,7 +278,7 @@ fun <T> Segments(options: List<T>, chosen: T, label: (T) -> String, onChoose: (T
 }
 
 @Composable
-private fun CategoryGrid(categories: List<Category>, chosen: String, onChoose: (String) -> Unit) {
+fun CategoryGrid(categories: List<Category>, chosen: String, onChoose: (String) -> Unit) {
     Column(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
         Quiet("Categoría")
         for (row in categories.chunked(3)) {

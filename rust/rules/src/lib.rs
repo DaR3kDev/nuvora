@@ -3,13 +3,17 @@
 
 mod checks;
 mod day;
+mod icon;
 mod money;
 mod month;
 mod percent;
+mod repeat;
 
 pub use checks::*;
+pub use icon::*;
 pub use money::*;
 pub use month::*;
 pub use percent::*;
+pub use repeat::*;
 
 uniffi::setup_scaffolding!();

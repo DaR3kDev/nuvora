@@ -27,12 +27,20 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.dar3kdev.nuvora.Book
 import com.dar3kdev.nuvora.State
 import com.dar3kdev.nuvora.core.Month
+import com.dar3kdev.nuvora.core.MovementType
 import kotlinx.coroutines.launch
 
 enum class Section(val label: String, @DrawableRes val icon: Int) {
@@ -61,15 +70,20 @@ fun Sections(
     pager: PagerState,
     onOpen: (Screen) -> Unit,
     onMonth: (Month?) -> Unit,
-    onSignOut: () -> Unit,
+    onHide: () -> Unit,
+    waiting: WaitingActions,
+    extras: HomeExtras = HomeExtras(),
+    onRefresh: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
+    val preferences = LocalPreferences.current
+    var filter by rememberSaveable { mutableStateOf<MovementType?>(null) }
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(pager, key = { it }) { page ->
-            SectionList(state, onRetry = { onMonth(null) }) { book ->
+            SectionList(state, onRefresh, onRetry = { onMonth(null) }) { book ->
                 when (Section.entries[page]) {
-                    Section.Home -> home(state, book, onOpen, onMonth, onSignOut)
-                    Section.Movements -> movements(book, state.loading, onOpen, onMonth)
+                    Section.Home -> home(state, book, onOpen, onMonth, onHide, waiting, preferences, extras)
+                    Section.Movements -> movements(state, book, onOpen, onMonth, waiting, filter) { filter = it }
                     Section.Pockets -> pockets(book, onOpen)
                     Section.Accounts -> accounts(book, onOpen)
                 }
@@ -87,27 +101,39 @@ fun Sections(
 }
 
 /** What the sections have in common: their margins, what went wrong and the wait for the first time. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SectionList(state: State, onRetry: () -> Unit, content: LazyListScope.(Book) -> Unit) {
-    LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
-        // The island covers the end of the screen.
-        contentPadding = PaddingValues(start = Margin, end = Margin, top = 12.dp, bottom = 112.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+private fun SectionList(state: State, onRefresh: () -> Unit, onRetry: () -> Unit, content: LazyListScope.(Book) -> Unit) {
+    var pulled by remember { mutableStateOf(false) }
+    if (!state.loading) LaunchedEffect(Unit) { pulled = false }
+    PullToRefreshBox(
+        isRefreshing = pulled && state.loading,
+        onRefresh = {
+            pulled = true
+            onRefresh()
+        },
+        Modifier.fillMaxSize().statusBarsPadding(),
     ) {
-        if (state.loadError != null) {
-            item("error") {
-                CardBox {
-                    ErrorText(state.loadError, Modifier.padding(16.dp, 12.dp, 16.dp, 0.dp))
-                    TextButton(onClick = onRetry, Modifier.padding(horizontal = 4.dp)) { Text("Reintentar") }
+        LazyColumn(
+            Modifier.fillMaxSize().navigationBarsPadding(),
+            // The island covers the end of the screen.
+            contentPadding = PaddingValues(start = Margin, end = Margin, top = 12.dp, bottom = 112.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            if (state.loadError != null) {
+                item("error") {
+                    CardBox {
+                        ErrorText(state.loadError, Modifier.padding(16.dp, 12.dp, 16.dp, 0.dp))
+                        TextButton(onClick = onRetry, Modifier.padding(horizontal = 4.dp)) { Text("Reintentar") }
+                    }
                 }
             }
-        }
-        if (state.book != null) content(state.book)
-        else if (state.loadError == null) {
-            item("loading") {
-                Box(Modifier.fillMaxWidth().padding(top = 160.dp), Alignment.Center) {
-                    CircularProgressIndicator(Modifier.semantics { contentDescription = "Cargando" })
+            if (state.book != null) content(state.book)
+            else if (state.loadError == null) {
+                item("loading") {
+                    Box(Modifier.fillMaxWidth().padding(top = 160.dp), Alignment.Center) {
+                        CircularProgressIndicator(Modifier.semantics { contentDescription = "Cargando" })
+                    }
                 }
             }
         }

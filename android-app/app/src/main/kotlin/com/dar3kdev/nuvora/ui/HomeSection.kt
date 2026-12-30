@@ -1,6 +1,5 @@
 package com.dar3kdev.nuvora.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,34 +11,34 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dar3kdev.nuvora.Book
-import com.dar3kdev.nuvora.R
+import com.dar3kdev.nuvora.HomePart
+import com.dar3kdev.nuvora.Preferences
 import com.dar3kdev.nuvora.State
 import com.dar3kdev.nuvora.core.CategoryTotal
 import com.dar3kdev.nuvora.core.Month
 import com.dar3kdev.nuvora.core.Pocket
 import com.dar3kdev.nuvora.core.Summary
+import com.dar3kdev.nuvora.core.User
 import com.dar3kdev.nuvora.rules.formatDay
-import com.dar3kdev.nuvora.rules.formatMoney
 import java.time.LocalDate
 
 fun LazyListScope.home(
@@ -47,60 +46,80 @@ fun LazyListScope.home(
     book: Book,
     onOpen: (Screen) -> Unit,
     onMonth: (Month?) -> Unit,
-    onSignOut: () -> Unit,
+    onHide: () -> Unit,
+    waiting: WaitingActions,
+    preferences: Preferences,
+    extras: HomeExtras,
 ) {
-    item("header") { Header(state.user?.name, onSignOut) }
-    if (book.accounts.isEmpty()) {
-        item("start") {
-            Empty(
-                "Empieza por tus cuentas",
-                "Crea una por cada lugar donde guardas dinero: efectivo, banco o tarjeta.",
-                "Crear cuenta",
-            ) { onOpen(Screen.AccountEditor()) }
-        }
-        return
+    item("header") { Header(state.user, preferences, onOpen, onHide) }
+    offline(state, waiting)
+    if (extras.newVersion != null) item("version") { UpdateNotice(extras.newVersion, extras.onVersionLater, onOpen) }
+    if (extras.guide || book.accounts.isEmpty()) {
+        item("start") { FirstSteps(book, extras.onGuideHidden, onOpen) }
+        if (book.accounts.isEmpty()) return
     }
+    if (extras.offersReminders) item("reminders") { ReminderOffer(extras.onReminders) }
+    if (extras.closed != null) item("closed") { ClosedMonth(extras.closed, extras.onClosedSeen, onOpen) }
     item("balance") { Balance(book.summary, book.pockets) { onOpen(Screen.Pocket(it)) } }
     item("month") {
         MonthTotals(book.month, book.summary.income, book.summary.expense, state.loading, onMonth)
+    }
+    for (part in preferences.homeParts) {
+        if (part !in preferences.hiddenParts) part(part, state, book, onOpen, preferences, extras)
     }
     if (book.movements.isEmpty()) {
         item("empty") {
             Empty("Sin movimientos este mes", "Cuando registres un ingreso o un gasto, verás aquí el resumen.")
         }
-        return
     }
-    if (book.summary.expensesByCategory.isNotEmpty()) {
-        item("categories") { Categories(book.summary.expensesByCategory, book.summary.expense) }
-    }
-    item("recent") {
-        val today = "${LocalDate.now()}"
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Title("Últimos movimientos")
-            CardBox {
-                for (one in book.movements.take(5)) MovementRow(one, formatDay(one.date, today), onOpen)
+}
+
+private fun LazyListScope.part(
+    part: HomePart,
+    state: State,
+    book: Book,
+    onOpen: (Screen) -> Unit,
+    preferences: Preferences,
+    extras: HomeExtras,
+) {
+    when (part) {
+        HomePart.Streak -> if (extras.streak != null && !extras.guide) {
+            item(part) { StreakCard(extras.streak, !state.saving, extras.onQuietDay) }
+        }
+        HomePart.Shortcuts -> if (preferences.shortcuts.isNotEmpty()) {
+            item(part) { Shortcuts(preferences.shortcuts, onOpen) }
+        }
+        HomePart.Salary -> if (extras.salary != null) item(part) { HomeSalary(extras.salary, onOpen) }
+        HomePart.Budgets -> if (!extras.budgets.isNullOrEmpty()) {
+            item(part) { HomeBudgets(extras.budgets, book.month, onOpen) }
+        }
+        HomePart.Categories -> if (book.summary.expensesByCategory.isNotEmpty()) {
+            item(part) { Categories(book.summary.expensesByCategory, book.summary.expense, onOpen) }
+        }
+        HomePart.Recent -> if (book.movements.isNotEmpty()) {
+            item(part) {
+                val today = "${LocalDate.now()}"
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Title("Últimos movimientos")
+                    CardBox {
+                        for (one in book.movements.take(5)) MovementRow(one, formatDay(one.date, today), onOpen)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun Header(name: String?, onSignOut: () -> Unit) {
-    var asking by remember { mutableStateOf(false) }
+private fun Header(user: User?, preferences: Preferences, onOpen: (Screen) -> Unit, onHide: () -> Unit) {
     Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-        Image(
-            painterResource(R.drawable.logo),
-            contentDescription = null,
-            Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)),
-        )
-        PageTitle(name ?: "Nuvora", Modifier.weight(1f).padding(start = 12.dp))
-        SymbolButton(Icons.Signout, "Cerrar sesión") { asking = true }
-    }
-    if (asking) {
-        Confirm(
-            "¿Cerrar la sesión?", "Tus datos siguen guardados en tu cuenta.", "Cerrar sesión",
-            { asking = false }, onSignOut,
-        )
+        Logo(32.dp)
+        PageTitle(preferences.homeTitle.ifBlank { "Nuvora" }, Modifier.weight(1f).padding(start = 12.dp))
+        val hidden = preferences.hideAmounts
+        SymbolButton(if (hidden) Icons.Hide else Icons.Show, if (hidden) "Mostrar valores" else "Ocultar valores", onClick = onHide)
+        IconButton({ onOpen(Screen.Profile) }, Modifier.semantics { contentDescription = "Perfil" }) {
+            Avatar(user?.name ?: "N", user?.image, 36.dp)
+        }
     }
 }
 
@@ -113,7 +132,7 @@ private fun Balance(summary: Summary, pockets: List<Pocket>, onPocket: (String) 
         Column {
             Text("Libre para gastar", color = colors.onSurfaceVariant)
             Text(
-                formatMoney(summary.available),
+                money(summary.available),
                 color = if (summary.available < 0) colors.error else colors.onBackground,
                 style = MaterialTheme.typography.displayMedium,
             )
@@ -126,16 +145,16 @@ private fun Balance(summary: Summary, pockets: List<Pocket>, onPocket: (String) 
                     .fillMaxWidth().height(32.dp).clearAndSetSemantics {},
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (summary.available > 0) Block(summary.available, 1f)
-                own.forEachIndexed { index, pocket -> Block(pocket.balance, toneAt(index)) }
+                if (summary.available > 0) Block(summary.available, colors.primary)
+                own.forEachIndexed { index, pocket -> Block(pocket.balance, pocketColor(pocket.id, toneAt(index))) }
             }
             own.forEachIndexed { index, pocket ->
-                val mark = colors.primary.copy(alpha = toneAt(index))
-                MoneyRow(pocket.name, formatMoney(pocket.balance), mark = mark) { onPocket(pocket.id) }
+                val mark = pocketColor(pocket.id, toneAt(index))
+                MoneyRow(pocket.name, money(pocket.balance), mark = mark) { onPocket(pocket.id) }
             }
             Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Total en tus cuentas", Modifier.weight(1f), color = colors.onSurfaceVariant)
-                Text(formatMoney(summary.balance), color = colors.onSurfaceVariant)
+                Text(money(summary.balance), color = colors.onSurfaceVariant)
             }
         }
     }
@@ -144,9 +163,9 @@ private fun Balance(summary: Summary, pockets: List<Pocket>, onPocket: (String) 
 private fun toneAt(index: Int) = maxOf(0.2f, 0.7f - index * 0.12f)
 
 @Composable
-private fun RowScope.Block(amount: Long, tone: Float) = Box(
+private fun RowScope.Block(amount: Long, color: Color) = Box(
     Modifier.weight(amount.toFloat()).fillMaxSize().clip(RoundedCornerShape(6.dp))
-        .background(MaterialTheme.colorScheme.primary.copy(alpha = tone)),
+        .background(color),
 )
 
 @Composable
@@ -166,8 +185,8 @@ private fun MonthTotals(month: Month, income: Long, expense: Long, loading: Bool
         if (income > 0 || expense > 0) {
             val left = income - expense
             Quiet(
-                if (left >= 0) "Entraron ${formatMoney(left)} más de lo que salió"
-                else "Salieron ${formatMoney(-left)} más de lo que entró",
+                if (left >= 0) "Entraron ${money(left)} más de lo que salió"
+                else "Salieron ${money(-left)} más de lo que entró",
             )
         }
     }
@@ -177,15 +196,14 @@ private fun MonthTotals(month: Month, income: Long, expense: Long, loading: Bool
 private fun Figure(label: String, amount: Long, modifier: Modifier = Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}) {
         Quiet(label)
-        Text(formatMoney(amount), style = MaterialTheme.typography.titleLarge)
+        Text(money(amount), style = MaterialTheme.typography.titleLarge)
     }
 }
 
 @Composable
-private fun Categories(totals: List<CategoryTotal>, expense: Long) {
+private fun Categories(totals: List<CategoryTotal>, expense: Long, onOpen: (Screen) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Title("En qué gastaste")
+    Part("En qué gastaste", "Comparar", { onOpen(Screen.Compare) }) {
         CardBox {
             totals.take(5).forEachIndexed { index, one ->
                 Row(
@@ -197,7 +215,7 @@ private fun Categories(totals: List<CategoryTotal>, expense: Long) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(one.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(formatMoney(one.total), style = MaterialTheme.typography.labelLarge)
+                            Text(money(one.total), style = MaterialTheme.typography.labelLarge)
                         }
                         Bar(
                             if (expense > 0) one.total.toFloat() / expense else 0f,

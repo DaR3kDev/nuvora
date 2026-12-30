@@ -7,6 +7,11 @@ fn text(value: &Value) -> String {
     value.as_str().unwrap_or_default().to_owned()
 }
 
+fn numbers(value: &Value) -> Vec<f64> {
+    let list = value.as_array().unwrap().iter();
+    list.map(|one| one.as_f64().unwrap()).collect()
+}
+
 fn run(rule: &str, input: &[Value]) -> Value {
     let word = |index: usize| text(&input[index]);
     let number = |index: usize| input[index].as_i64().unwrap_or_default();
@@ -26,6 +31,31 @@ fn run(rule: &str, input: &[Value]) -> Value {
         "formatPercent" => json!(format_percent(input[0].as_f64().unwrap())),
         "shareOf" => json!(share_of(number(0), input[1].as_f64().unwrap())),
         "goalPercent" => json!(goal_percent(number(0), number(1))),
+        "daysLeft" => json!(days_left(word(0), word(1))),
+        "formatDayOfMonth" => json!(format_day_of_month(word(0), word(1))),
+        "suggestIcon" => json!(suggest_icon(word(0))),
+        "sumPercents" => json!(sum_percents(numbers(&input[0]))),
+        "splitSalary" => json!(split_salary(number(0), numbers(&input[1]))),
+        "nextDate" => json!(next_date(word(0), word(1), word(2))),
+        "nextDay" => json!(next_day(number(0) as i32, word(1))),
+        "category" => json!(check_category(field("name"))),
+        "budget" => json!(check_budget(maybe("limit").unwrap())),
+        "debt" => json!(check_debt(
+            field("person"),
+            maybe("amount").unwrap(),
+            field("date"),
+            input[0]["dueDate"].as_str().map(str::to_owned),
+            field("note"),
+        )),
+        "plan" => json!(check_plan(
+            input[0].as_array().unwrap().iter().map(text).collect(),
+            input[1]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(Value::as_f64)
+                .collect(),
+        )),
         "movement" => json!(check_movement(
             maybe("amount").unwrap(),
             field("categoryId"),

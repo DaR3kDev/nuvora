@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.dar3kdev.nuvora.core.DebtKind
 import com.dar3kdev.nuvora.core.PocketMoveType
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -25,6 +26,37 @@ sealed interface Screen {
     @Serializable data class Pocket(val id: String) : Screen
     @Serializable data class PocketEditor(val id: String? = null) : Screen
     @Serializable data class PocketMove(val id: String, val type: PocketMoveType) : Screen
+    @Serializable data object Search : Screen
+    @Serializable data object Categories : Screen
+    @Serializable data class CategoryEditor(val id: String? = null) : Screen
+    @Serializable data object RecurringList : Screen
+    @Serializable data class RecurringEditor(val id: String? = null) : Screen
+    @Serializable data object Budgets : Screen
+    @Serializable data class BudgetEditor(val id: String? = null) : Screen
+    @Serializable data object Debts : Screen
+    @Serializable data class Debt(val id: String) : Screen
+    @Serializable data class DebtEditor(val id: String? = null, val kind: DebtKind = DebtKind.Owe) : Screen
+    @Serializable data class Payment(val debtId: String, val id: String? = null) : Screen
+    @Serializable data object Salary : Screen
+    @Serializable data object SalaryEditor : Screen
+    @Serializable data object Compare : Screen
+    @Serializable data object Help : Screen
+    @Serializable data object Profile : Screen
+    @Serializable data object Welcome : Screen
+    @Serializable data object ProfileEditor : Screen
+    @Serializable data object Password : Screen
+    @Serializable data object RecoveryCode : Screen
+    @Serializable data object DeleteAccount : Screen
+    @Serializable data object MonthStart : Screen
+    @Serializable data object Devices : Screen
+    @Serializable data object Security : Screen
+    @Serializable data object Personalize : Screen
+    @Serializable data object Reminders : Screen
+    @Serializable data object Widgets : Screen
+    @Serializable data object Update : Screen
+    @Serializable data object ImportData : Screen
+    @Serializable data object ExportData : Screen
+    @Serializable data object MonthSummary : Screen
 }
 
 /** `key` is only of this time it was open: opening a form again starts with it empty. */

@@ -83,6 +83,42 @@ impl Day {
         }
     }
 
+    pub fn plus(self, days: i64) -> Self {
+        let last = last_day(self.year, self.month);
+        if self.day + days <= last {
+            return Self {
+                day: self.day + days,
+                ..self
+            };
+        }
+        let rest = self.day + days - last - 1;
+        let first = if self.month < 12 {
+            Self {
+                month: self.month + 1,
+                day: 1,
+                ..self
+            }
+        } else {
+            Self {
+                year: self.year + 1,
+                month: 1,
+                day: 1,
+            }
+        };
+        first.plus(rest)
+    }
+
+    /// How many have passed since a fixed one.
+    pub fn number(self) -> i64 {
+        // Counting the years from March leaves the leap day at the end.
+        let (year, month) = if self.month > 2 {
+            (self.year, self.month - 3)
+        } else {
+            (self.year - 1, self.month + 9)
+        };
+        365 * year + year / 4 - year / 100 + year / 400 + (153 * month + 2) / 5 + self.day
+    }
+
     /// Sakamoto's method.
     pub fn weekday(self) -> &'static str {
         const SHIFTS: [i64; 12] = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];

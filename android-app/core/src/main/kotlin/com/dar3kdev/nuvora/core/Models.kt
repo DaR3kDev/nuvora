@@ -1,5 +1,8 @@
 package com.dar3kdev.nuvora.core
 
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -11,6 +14,30 @@ data class User(
     val name: String,
     /** Day of the month on which it starts for them. */
     val monthStart: Int? = null,
+    /** Who registered with an email may not have one. */
+    val username: String? = null,
+    val email: String? = null,
+    /** The name of a drawing. Nothing for the initial of the name. */
+    val image: String? = null,
+    val createdAt: String? = null,
+) {
+    val since: LocalDate? get() = createdAt?.let {
+        runCatching { Instant.parse(it).atZone(ZoneId.systemDefault()).toLocalDate() }.getOrNull()
+    }
+}
+
+/** Where someone is signed in. The times are milliseconds since 1970. */
+@Serializable
+data class Device(
+    val id: String,
+    /** "Chrome en Windows" */
+    val name: String,
+    /** Whether it is a phone with the app. */
+    val isApp: Boolean,
+    /** The one that is asking. */
+    val current: Boolean,
+    val since: Long,
+    val lastUsed: Long,
 )
 
 @Serializable
@@ -38,7 +65,14 @@ enum class MovementType {
 }
 
 @Serializable
-data class Category(val id: String, val name: String, val type: MovementType, val icon: String)
+data class Category(
+    val id: String,
+    val name: String,
+    val type: MovementType,
+    val icon: String,
+    /** The part of the salary where its expenses count. */
+    val salaryPartId: String? = null,
+)
 
 /** What the list of a month has: incomes, expenses and transfers. */
 sealed interface Movement {

@@ -42,3 +42,22 @@ pub fn goal_percent(balance: i64, goal: i64) -> i32 {
     }
     (balance.max(0).saturating_mul(100) / goal).min(100) as i32
 }
+
+#[uniffi::export]
+pub fn sum_percents(percents: Vec<f64>) -> f64 {
+    percents.into_iter().map(to_hundredths).sum::<i64>() as f64 / 100.0
+}
+
+/// Whole pesos for each percentage, in order. When they add up to 100, the last one takes what
+/// rounding leaves over, so the amounts add up to `total`.
+#[uniffi::export]
+pub fn split_salary(total: i64, percents: Vec<f64>) -> Vec<i64> {
+    let mut amounts: Vec<i64> = percents.iter().map(|one| share_of(total, *one)).collect();
+    let shared: i64 = amounts.iter().sum();
+    if sum_percents(percents) == 100.0
+        && let Some(last) = amounts.last_mut()
+    {
+        *last += total - shared;
+    }
+    amounts
+}

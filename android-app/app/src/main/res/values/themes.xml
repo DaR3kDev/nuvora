@@ -3,5 +3,6 @@
     <!-- Only what is seen before the first screen is drawn. -->
     <style name="Nuvora" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#F5F4F7</item>
+        <item name="iconLine">1.75</item>
     </style>
 </resources>

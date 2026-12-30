@@ -16,31 +16,30 @@ private const val KEY = "nuvora.session"
 private const val CIPHER = "AES/GCM/NoPadding"
 private const val IV_BYTES = 12
 
-/** The session, encrypted with a key that never leaves the secure storage of the phone. */
-class SecureSessionStore(context: Context) : SessionStore {
-    private val file = context.getSharedPreferences("session", Context.MODE_PRIVATE)
+/** Small texts, encrypted with a key that never leaves the secure storage of the phone. */
+class Vault(context: Context, name: String) {
+    private val file = context.getSharedPreferences(name, Context.MODE_PRIVATE)
 
-    override fun read(): List<String> {
-        val saved = file.getString(KEY, null) ?: return emptyList()
-        return try {
+    /** Fails when something was saved but it can no longer be read. */
+    @Throws(GeneralSecurityException::class)
+    fun read(name: String): String? {
+        val saved = file.getString(name, null) ?: return null
+        try {
             val bytes = Base64.decode(saved, Base64.NO_WRAP)
             val cipher = Cipher.getInstance(CIPHER)
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes, 0, IV_BYTES))
-            String(cipher.doFinal(bytes, IV_BYTES, bytes.size - IV_BYTES)).split('\n')
-        } catch (_: GeneralSecurityException) {
-            // The key is gone, for example after restoring the phone: they sign in again.
-            emptyList()
-        } catch (_: IllegalArgumentException) {
-            emptyList()
+            return String(cipher.doFinal(bytes, IV_BYTES, bytes.size - IV_BYTES))
+        } catch (reason: IllegalArgumentException) {
+            throw GeneralSecurityException(reason)
         }
     }
 
-    override fun write(cookies: List<String>) {
-        if (cookies.isEmpty()) return file.edit().remove(KEY).apply()
+    fun write(name: String, text: String?) {
+        if (text == null) return file.edit().remove(name).apply()
         val cipher = Cipher.getInstance(CIPHER)
         cipher.init(Cipher.ENCRYPT_MODE, key())
-        val text = cipher.iv + cipher.doFinal(cookies.joinToString("\n").toByteArray())
-        file.edit().putString(KEY, Base64.encodeToString(text, Base64.NO_WRAP)).apply()
+        val bytes = cipher.iv + cipher.doFinal(text.toByteArray())
+        file.edit().putString(name, Base64.encodeToString(bytes, Base64.NO_WRAP)).apply()
     }
 
     private fun key(): SecretKey {
@@ -55,4 +54,18 @@ class SecureSessionStore(context: Context) : SessionStore {
             .apply { init(spec) }
             .generateKey()
     }
+}
+
+class SecureSessionStore(context: Context) : SessionStore {
+    private val vault = Vault(context, "session")
+
+    override fun read(): List<String> = try {
+        vault.read(KEY)?.split('\n').orEmpty()
+    } catch (_: GeneralSecurityException) {
+        // The key is gone, for example after restoring the phone: they sign in again.
+        emptyList()
+    }
+
+    override fun write(cookies: List<String>) =
+        vault.write(KEY, cookies.joinToString("\n").ifEmpty { null })
 }

@@ -50,8 +50,8 @@ android {
         applicationId = "com.dar3kdev.nuvora.next"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "3.0.0-prueba.2"
+        versionCode = 3
+        versionName = "3.0.0-prueba.3"
         // Another server only to try things: ./gradlew assembleDebug -Pserver=http://10.0.2.2:8124
         val server = providers.gradleProperty("server").getOrElse("https://nuvora.expo.app")
         buildConfigField("String", "SERVER", "\"$server\"")
@@ -79,9 +79,15 @@ android {
     testOptions.unitTests {
         isIncludeAndroidResources = true
         all { test ->
+            test.maxParallelForks = 2
             test.systemProperty("jna.library.path", rust.resolve("target/debug").path)
             // The whole app with a server of this computer: see WholeAppTest.
-            providers.environmentVariable("NUVORA_TEST_SERVER").orNull?.let { test.environment("NUVORA_TEST_SERVER", it) }
+            providers.environmentVariable("NUVORA_TEST_SERVER").orNull?.let {
+                test.environment("NUVORA_TEST_SERVER", it)
+                // Gradle does not see what changes in the server.
+                test.outputs.upToDateWhen { false }
+                test.outputs.doNotCacheIf("it uses a server") { true }
+            }
         }
     }
 
@@ -102,9 +108,11 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.tooling.preview)
     implementation(libs.coroutines.android)
+    implementation(libs.glance)
     implementation(variantOf(libs.jna) { artifactType("aar") })
     implementation(libs.lifecycle.runtime)
     implementation(libs.lifecycle.viewmodel)
+    implementation(libs.work)
     debugImplementation(libs.compose.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))

@@ -5,8 +5,10 @@ import com.dar3kdev.nuvora.rules.formatRange
 import com.dar3kdev.nuvora.rules.monthAt
 import com.dar3kdev.nuvora.rules.shiftMonth
 import java.time.LocalDate
+import kotlinx.serialization.Serializable
 
 /** As the server asks for it: "2026-12", or "2026-12~25" for who starts it on another day. */
+@Serializable
 @JvmInline
 value class Month(val key: String) {
     /** "Diciembre 2026" */

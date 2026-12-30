@@ -23,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.dar3kdev.nuvora.core.Record
 import com.dar3kdev.nuvora.rules.formatDay
+import com.dar3kdev.nuvora.rules.formatDayOfMonth
 import com.dar3kdev.nuvora.rules.readMoney
 import java.time.Instant
 import java.time.LocalDate
@@ -57,6 +59,9 @@ fun rememberRecord(id: String?): Record {
     return Record(chosen, isNew = id == null)
 }
 
+/** What to know about everything in a screen, such as how old it is. */
+val LocalNote = compositionLocalOf<String?> { null }
+
 /** A screen over the sections: its name, how to go back, and what it has. */
 @Composable
 fun Page(
@@ -76,8 +81,10 @@ fun Page(
             Modifier.weight(1f).verticalScroll(rememberScrollState())
                 .padding(horizontal = Margin, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
-            content = content,
-        )
+        ) {
+            LocalNote.current?.let { Quiet(it) }
+            content()
+        }
         if (footer != null) {
             Column(Modifier.padding(horizontal = Margin, vertical = 12.dp), Arrangement.spacedBy(8.dp), content = footer)
         }
@@ -156,6 +163,8 @@ fun TextField(
     max: Int,
     hint: String? = null,
     number: Boolean = false,
+    decimal: Boolean = false,
+    capitals: Boolean = false,
     focused: Boolean = false,
 ) {
     val focus = remember { FocusRequester() }
@@ -170,8 +179,8 @@ fun TextField(
         singleLine = true,
         shape = ControlShape,
         keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Sentences,
-            keyboardType = if (number) KeyboardType.Number else KeyboardType.Text,
+            capitalization = if (capitals) KeyboardCapitalization.Characters else KeyboardCapitalization.Sentences,
+            keyboardType = if (number) KeyboardType.Number else if (decimal) KeyboardType.Decimal else KeyboardType.Text,
         ),
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
     )
@@ -194,32 +203,55 @@ fun Choices(label: String, hint: String? = null, choices: @Composable () -> Unit
     }
 }
 
-/** Almost always today or yesterday. Any other day comes from a calendar. */
+/** `near` are the most usual ones. Any other day comes from a calendar. */
+@Composable
+fun DateField(
+    date: String,
+    label: String = "Fecha",
+    near: List<Pair<String, String>> = lastDays(),
+    onChange: (String) -> Unit,
+) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    Choices(label) {
+        for ((day, name) in near) Choice(name, day == date) { onChange(day) }
+        val other = near.none { it.first == date }
+        Choice(if (other) formatDay(date, "${LocalDate.now()}") else "Otra fecha", other) { asking = true }
+    }
+    if (asking) Calendar(date, { asking = false }, onChange)
+}
+
+private fun lastDays() = LocalDate.now().let { listOf("$it" to "Hoy", "${it.minusDays(1)}" to "Ayer") }
+
+/** For what is still to come. */
+fun nextDays() = LocalDate.now().let { listOf("$it" to "Hoy", "${it.plusDays(1)}" to "Mañana") }
+
+@Composable
+fun OptionalDateField(label: String, date: String?, none: String = "Sin fecha", onChange: (String?) -> Unit) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val today = "${LocalDate.now()}"
+    Choices(label) {
+        Choice(none, date == null) { onChange(null) }
+        Choice(date?.let { formatDayOfMonth(it, today) } ?: "Elegir fecha", date != null) { asking = true }
+    }
+    if (asking) Calendar(date ?: today, { asking = false }, onChange)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DateField(date: String, onChange: (String) -> Unit) {
-    val today = LocalDate.now()
-    val near = listOf("$today", "${today.minusDays(1)}")
-    var asking by rememberSaveable { mutableStateOf(false) }
-    Choices("Fecha") {
-        for (day in near) Choice(formatDay(day, "$today"), day == date) { onChange(day) }
-        val other = date !in near
-        Choice(if (other) formatDay(date, "$today") else "Otra fecha", other) { asking = true }
-    }
-    if (!asking) return
+private fun Calendar(date: String, onDismiss: () -> Unit, onChoose: (String) -> Unit) {
     val chosen = rememberDatePickerState(
         LocalDate.parse(date).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
         yearRange = 2000..2099,
     )
     DatePickerDialog(
-        onDismissRequest = { asking = false },
-        dismissButton = { TextButton(onClick = { asking = false }) { Text("Cancelar") } },
+        onDismissRequest = onDismiss,
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
         confirmButton = {
             TextButton(
                 onClick = {
-                    asking = false
+                    onDismiss()
                     chosen.selectedDateMillis?.let {
-                        onChange("${Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()}")
+                        onChoose("${Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()}")
                     }
                 },
             ) { Text("Elegir") }

@@ -2,6 +2,7 @@ package com.dar3kdev.nuvora.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -10,17 +11,25 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dar3kdev.nuvora.Book
 import com.dar3kdev.nuvora.core.Account
 import com.dar3kdev.nuvora.core.AccountInput
 import com.dar3kdev.nuvora.core.AccountType
+import com.dar3kdev.nuvora.core.CardStatus
+import com.dar3kdev.nuvora.core.Debt
 import com.dar3kdev.nuvora.core.Month
 import com.dar3kdev.nuvora.core.Movement
 import com.dar3kdev.nuvora.core.Transaction
 import com.dar3kdev.nuvora.core.Transfer
+import com.dar3kdev.nuvora.core.entriesIn
 import com.dar3kdev.nuvora.rules.checkAccount
+import com.dar3kdev.nuvora.rules.formatDay
+import com.dar3kdev.nuvora.rules.formatDayOfMonth
 import com.dar3kdev.nuvora.rules.formatMoney
+import com.dar3kdev.nuvora.rules.rangeOf
+import java.time.LocalDate
 import kotlin.math.abs
 
 private val Account.icon: Int
@@ -33,9 +42,9 @@ private val Account.icon: Int
 
 /** Something about it that its name and its balance do not say. */
 private val Account.detail: String?
-    get() = when {
-        reserved > 0 -> "Disponible ${formatMoney(available)}"
-        creditLimit != null -> "Te quedan ${formatMoney(creditLimit!! + balance)}"
+    @Composable get() = when {
+        reserved > 0 -> "Disponible ${money(available)}"
+        creditLimit != null -> "Te quedan ${money(creditLimit!! + balance)}"
         // Many people name an account after its type: once is enough.
         type.label == name -> null
         else -> type.label
@@ -81,7 +90,7 @@ private fun AccountList(accounts: List<Account>, onOpen: (Screen) -> Unit) {
         for (one in accounts) {
             MoneyRow(
                 one.name,
-                formatMoney(one.balance),
+                money(one.balance),
                 detail = one.detail,
                 icon = one.icon,
                 amountColor = if (one.balance < 0) colors.error else colors.onSurface,
@@ -100,6 +109,8 @@ fun AccountScreen(
     onOpen: (Screen) -> Unit,
     write: Write,
     onBack: () -> Unit,
+    cardStatus: CardStatus? = null,
+    debts: List<Debt> = emptyList(),
 ) {
     if (account == null) {
         Page("Cuenta", onBack) { Empty("Esa cuenta ya no existe", "Vuelve a la lista de cuentas.") }
@@ -123,12 +134,13 @@ fun AccountScreen(
             account.balance,
             when {
                 account.reserved > 0 ->
-                    "${formatMoney(account.reserved)} en cajitas, ${formatMoney(account.available)} disponible"
+                    "${money(account.reserved)} en cajitas, ${money(account.available)} disponible"
                 account.creditLimit != null ->
-                    "Te quedan ${formatMoney(account.creditLimit!! + account.balance)} de ${formatMoney(account.creditLimit!!)}"
+                    "Te quedan ${money(account.creditLimit!! + account.balance)} de ${money(account.creditLimit!!)}"
                 else -> null
             },
         )
+        if (card) CardDetails(account, cardStatus)
         if (!account.archived && book.openAccounts.size > 1) {
             SecondButton(if (card) "Pagar tarjeta" else "Transferir a esta cuenta") {
                 onOpen(Screen.Movement(Kind.Transfer, accountId = id))
@@ -137,7 +149,51 @@ fun AccountScreen(
         MonthPicker(book.month, !loading, onMonth)
         if (movements.isEmpty()) Quiet("Sin movimientos en esta cuenta este mes.")
         for ((day, list) in movements.groupBy(Movement::date)) Day(day, list, onOpen)
+        val (first, last) = rangeOf(book.month.key)
+        val entries = debts.entriesIn(id, first..last)
+        if (entries.isNotEmpty()) {
+            val today = "${LocalDate.now()}"
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Title("Deudas y préstamos")
+                CardBox {
+                    for (one in entries) {
+                        MoneyRow(
+                            one.title,
+                            (if (one.change > 0) "+" else "") + money(one.change),
+                            detail = formatDay(one.date, today),
+                            amountColor = MaterialTheme.colorScheme.run { if (one.change > 0) tertiary else onSurface },
+                        ) { onOpen(Screen.Debt(one.debtId)) }
+                    }
+                }
+            }
+        }
         Archive(account, form, write)
+    }
+}
+
+/** What to pay and when. */
+@Composable
+private fun CardDetails(account: Account, status: CardStatus?) {
+    if (account.creditLimit == null && account.cutoffDay == null) {
+        Quiet("Edita la tarjeta y escribe su cupo y sus días de corte y pago. Nuvora te dirá cuánto pagar y cuándo.")
+    }
+    if (status == null) return
+    val today = "${LocalDate.now()}"
+    val late = status.toPay > 0 && status.paymentDate < today
+    val day = formatDayOfMonth(status.paymentDate, today)
+    val colors = MaterialTheme.colorScheme
+    CardBox {
+        Line(if (late) "Pago vencido" else "Para pagar ahora", money(status.toPay), if (late) colors.error else colors.onSurface)
+        val margin = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+        Quiet(
+            if (status.toPay == 0L) "Estás al día con el último extracto" else "${if (late) "Vencía" else "Vence"} el $day",
+            margin,
+        )
+        Line("En el próximo extracto", money(status.next))
+        Quiet(
+            "Corta el ${formatDayOfMonth(status.nextCutoff, today)}. Son los valores de tus compras, sin intereses ni cuota de manejo.",
+            margin,
+        )
     }
 }
 

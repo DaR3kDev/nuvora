@@ -30,8 +30,10 @@ import com.dar3kdev.nuvora.core.PocketMovement
 import com.dar3kdev.nuvora.core.PocketStatus
 import com.dar3kdev.nuvora.core.Summary
 import com.dar3kdev.nuvora.core.Transaction
+import com.dar3kdev.nuvora.core.TransactionInput
 import com.dar3kdev.nuvora.core.Transfer
 import com.dar3kdev.nuvora.core.User
+import com.dar3kdev.nuvora.core.Waiting
 import java.io.File
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -89,7 +91,10 @@ class ScreensTest {
 
     private var opened: Screen? = null
     private var written: String? = null
+    private var sent = false
+    private var discarded: String? = null
     private val write: Write = { notice, _, _ -> written = notice }
+    private val create: Create = { notice, _, _ -> written = notice }
 
     private fun show(content: @Composable () -> Unit) = screen.setContent {
         NuvoraTheme { Surface(color = MaterialTheme.colorScheme.background, content = content) }
@@ -102,13 +107,13 @@ class ScreensTest {
     }
 
     private fun sections(state: State = signedIn, first: Section = Section.Home, onMonth: (Month?) -> Unit = {}) = show {
-        Sections(state, rememberPagerState(first.ordinal) { 4 }, { opened = it }, onMonth, {})
+        Sections(state, rememberPagerState(first.ordinal) { 4 }, { opened = it }, onMonth, {}, WaitingActions({ sent = true }, { discarded = it }))
     }
 
     @Test
     fun `signs in with what was written`() {
         var sent: Pair<String, String>? = null
-        show { SignInScreen(busy = false, error = null) { user, password -> sent = user to password } }
+        show { SignInScreen(busy = false, error = null, SignInActions({ user, password -> sent = user to password })) }
         screen.onNodeWithText("Usuario").performTextInput("camila")
         screen.onNodeWithText("Contraseña").performTextInput("clave-de-prueba")
         picture("entrar")
@@ -131,6 +136,23 @@ class ScreensTest {
         picture("movimientos")
         screen.onNodeWithText("Transferencia").performClick()
         assertEquals(Screen.Movement(Kind.Transfer, "f1"), opened)
+    }
+
+    @Test
+    fun `tells what is waiting for a connection`() {
+        val taxi = TransactionInput(MovementType.Expense, 12_000, "c2", "a1", today, "Taxi")
+        val waiting = listOf(
+            Waiting("w1", "Taxi", taxi),
+            Waiting("w2", "Pan", taxi.copy(note = "Pan"), problem = "Esa cuenta ya no existe."),
+        )
+        sections(signedIn.copy(offline = true, readOn = today, waiting = waiting))
+        screen.onNodeWithText("Sin conexión. Lo que ves es de hoy.").assertIsDisplayed()
+        picture("inicio-sin-conexion")
+        screen.onNodeWithText("Enviar ahora").performScrollTo().performClick()
+        assertEquals(true, sent)
+        screen.onNodeWithText("Descartar").performScrollTo().performClick()
+        screen.onAllNodesWithText("Descartar")[1].performClick()
+        assertEquals("w2", discarded)
     }
 
     @Test
@@ -175,7 +197,7 @@ class ScreensTest {
 
     @Test
     fun `writes an expense down only when it is complete`() {
-        show { MovementEditor(Screen.Movement(), book, null, FormState(), write, {}, {}) }
+        show { MovementEditor(Screen.Movement(), book, emptyList(), FormState(), write, create, {}, {}) }
         screen.onNodeWithText("Guardar").performClick()
         screen.onNodeWithText("Escribe un valor mayor que cero.").assertIsDisplayed()
         screen.onNodeWithText("Valor").performTextInput("35000")
@@ -193,7 +215,7 @@ class ScreensTest {
 
     @Test
     fun `transfers between accounts`() {
-        show { MovementEditor(Screen.Movement(Kind.Transfer, accountId = "a3"), book, null, FormState(), write, {}, {}) }
+        show { MovementEditor(Screen.Movement(Kind.Transfer, accountId = "a3"), book, emptyList(), FormState(), write, create, {}, {}) }
         screen.onNodeWithText("Valor").performTextInput("100000")
         // First where it comes from, and then where it goes.
         screen.onAllNodesWithText("Efectivo")[0].performClick()
@@ -209,7 +231,7 @@ class ScreensTest {
             PocketMovement("m1", PocketMoveType.Deposit, "manual", 500_000, "p1", note = "Prima", date = today),
             PocketMovement("m2", PocketMoveType.Withdrawal, "manual", 50_000, null, note = "", date = "2026-12-10"),
         )
-        show { PocketScreen(book.pockets[0], history, FormState(), { opened = it }, write, {}) }
+        show { PocketScreen(book.pockets[0], history, false, FormState(), { opened = it }, write, {}) }
         picture("cajita")
         screen.onNodeWithText("Retirar").performClick()
         assertEquals(Screen.PocketMove("p1", PocketMoveType.Withdrawal), opened)

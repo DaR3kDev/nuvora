@@ -47,5 +47,10 @@ tasks.test {
     useJUnitPlatform()
     systemProperty("jna.library.path", built.path)
     // A server to try the real answers with: see LocalServerTest.
-    providers.environmentVariable("NUVORA_TEST_SERVER").orNull?.let { environment("NUVORA_TEST_SERVER", it) }
+    providers.environmentVariable("NUVORA_TEST_SERVER").orNull?.let {
+        environment("NUVORA_TEST_SERVER", it)
+        // Gradle does not see what changes in the server.
+        outputs.upToDateWhen { false }
+        outputs.doNotCacheIf("it uses a server") { true }
+    }
 }

@@ -38,6 +38,7 @@ import com.dar3kdev.nuvora.rules.formatDay
 import com.dar3kdev.nuvora.rules.formatMoney
 import com.dar3kdev.nuvora.rules.formatPercent
 import com.dar3kdev.nuvora.rules.goalPercent
+import com.dar3kdev.nuvora.rules.parsePercent
 import java.time.LocalDate
 
 fun LazyListScope.pockets(book: Book, onOpen: (Screen) -> Unit) {
@@ -67,7 +68,7 @@ fun LazyListScope.pockets(book: Book, onOpen: (Screen) -> Unit) {
                 Title("Archivadas")
                 CardBox {
                     for (one in archived) {
-                        MoneyRow(one.name, formatMoney(one.balance), detail = one.accountName) {
+                        MoneyRow(one.name, money(one.balance), detail = one.accountName) {
                             onOpen(Screen.Pocket(one.id))
                         }
                     }
@@ -87,6 +88,7 @@ private fun PocketCard(pocket: Pocket, onOpen: (Screen) -> Unit) {
     ) {
         Column(Modifier.padding(16.dp), Arrangement.spacedBy(10.dp)) {
             Row(Modifier, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Symbol(pocketIcon(pocket.id), pocketColor(pocket.id))
                 Column(Modifier.weight(1f)) {
                     Text(
                         pocket.name, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -95,7 +97,7 @@ private fun PocketCard(pocket: Pocket, onOpen: (Screen) -> Unit) {
                     val status = pocket.status.label.takeIf { pocket.status != PocketStatus.Active }
                     Quiet(listOfNotNull(pocket.accountName, status).joinToString(", "))
                 }
-                Text(formatMoney(pocket.balance), style = MaterialTheme.typography.titleMedium)
+                Text(money(pocket.balance), style = MaterialTheme.typography.titleMedium)
             }
             Goal(pocket)
         }
@@ -107,8 +109,8 @@ private fun Goal(pocket: Pocket) {
     val goal = pocket.goalAmount ?: return
     val percent = goalPercent(pocket.balance, goal)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Bar(percent / 100f, MaterialTheme.colorScheme.primary)
-        Quiet("$percent % de ${formatMoney(goal)}")
+        Bar(percent / 100f, pocketColor(pocket.id))
+        Quiet("$percent % de ${money(goal)}")
     }
 }
 
@@ -136,6 +138,7 @@ fun PocketScreen(
     pocket: Pocket?,
     /** Nothing while it is on its way. */
     history: List<PocketMovement>?,
+    offline: Boolean,
     form: FormState,
     onOpen: (Screen) -> Unit,
     write: Write,
@@ -169,7 +172,7 @@ fun PocketScreen(
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Title("Historial")
-            if (history == null) Quiet("Cargando…")
+            if (history == null) Quiet(if (offline) "Sin conexión no se puede ver el historial." else "Cargando…")
             else if (history.isEmpty()) Quiet("Aquí verás cada aporte, retiro y traslado.")
             else CardBox { for (one in history) HistoryRow(one, id) }
         }
@@ -202,8 +205,8 @@ private fun Details(pocket: Pocket) {
     val goal = pocket.goalAmount
     val rows = listOfNotNull(
         pocket.deadline?.let { "Fecha límite" to formatDay(it, "${LocalDate.now()}") },
-        if (goal != null && pocket.balance < goal) "Falta" to formatMoney(goal - pocket.balance) else null,
-        pocket.autoAmount?.let { "Aporte del día ${pocket.autoDay}" to formatMoney(it) },
+        if (goal != null && pocket.balance < goal) "Falta" to money(goal - pocket.balance) else null,
+        pocket.autoAmount?.let { "Aporte del día ${pocket.autoDay}" to money(it) },
         if (pocket.incomePercent > 0) "De cada ingreso" to "${formatPercent(pocket.incomePercent)} %" else null,
     )
     if (rows.isEmpty()) return
@@ -252,7 +255,7 @@ private fun HistoryRow(movement: PocketMovement, pocketId: String) {
     val day = formatDay(movement.date, "${LocalDate.now()}")
     MoneyRow(
         title,
-        formatMoney(if (received) movement.amount else -movement.amount),
+        money(if (received) movement.amount else -movement.amount),
         detail = if (movement.note.isEmpty()) day else "$day, ${movement.note}",
         amountColor = MaterialTheme.colorScheme.run { if (received) tertiary else onSurface },
     )
@@ -269,15 +272,26 @@ fun PocketEditor(pocket: Pocket?, accounts: List<Account>, form: FormState, writ
     var goal by rememberSaveable { mutableLongStateOf(pocket?.goalAmount ?: 0) }
     var description by rememberSaveable { mutableStateOf(pocket?.description.orEmpty()) }
     val goalAmount = goal.takeIf { it > 0 }
+    var deadline by rememberSaveable { mutableStateOf(pocket?.deadline) }
+    var auto by rememberSaveable { mutableLongStateOf(pocket?.autoAmount ?: 0) }
+    var autoDay by rememberSaveable { mutableStateOf(pocket?.autoDay?.toString() ?: "1") }
+    var part by rememberSaveable {
+        mutableStateOf(pocket?.incomePercent?.takeIf { it > 0 }?.let(::formatPercent).orEmpty())
+    }
+    val day = autoDay.toIntOrNull()
+    val percent = if (part.isBlank()) 0.0 else parsePercent(part)
     FormPage(
         if (record.isNew) "Nueva cajita" else "Editar cajita",
         form,
-        problem = checkPocket(name, accountId, goalAmount),
+        problem = checkPocket(name, accountId, goalAmount) ?: when {
+            auto > 0 && day !in 1..28 -> "Escribe un día entre 1 y 28."
+            percent == null || percent !in 0.0..100.0 -> "Escribe un porcentaje entre 0 y 100, con máximo dos decimales."
+            else -> null
+        },
         onSave = {
-            // What this form does not show stays as it was.
             val input = PocketInput(
                 name.trim(), accountId, goalAmount, description.trim(),
-                pocket?.deadline, pocket?.autoAmount, pocket?.autoDay, pocket?.incomePercent ?: 0.0,
+                deadline, auto.takeIf { it > 0 }, day.takeIf { auto > 0 }, percent ?: 0.0,
             )
             write(if (record.isNew) "Cajita creada" else "Cajita actualizada", onBack) { save(record, input) }
         },
@@ -293,7 +307,16 @@ fun PocketEditor(pocket: Pocket?, accounts: List<Account>, form: FormState, writ
             }
         }
         MoneyField("Meta (opcional)", goal, { goal = it }, hint = "Cuánto quieres reunir")
+        OptionalDateField("Fecha límite (opcional)", deadline) { deadline = it }
         TextField("Descripción (opcional)", description, { description = it }, max = 200)
+        Folded("Más opciones", "Aportes automáticos") {
+            MoneyField("Aporte fijo cada mes", auto, { auto = it }, hint = null)
+            if (auto > 0) TextField("Día del aporte", autoDay, { autoDay = it }, max = 2, number = true, hint = "Entre 1 y 28. Se hace al abrir Nuvora ese día o después, si la cuenta tiene saldo")
+            TextField(
+                "Porcentaje de cada ingreso", part, { part = it }, max = 5, decimal = true,
+                hint = "De cada ingreso que registres en la cuenta, esta parte pasa a la cajita",
+            )
+        }
     }
 }
 

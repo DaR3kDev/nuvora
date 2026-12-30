@@ -1,11 +1,13 @@
 # Nuvora para Android, en Kotlin y Rust
 
-Prueba de la versión 3.0.0. Usa el mismo servidor que la app actual y se instala a su lado, con otro
-nombre. Tiene Inicio, movimientos, cajitas y cuentas; lo demás sigue solo en la app actual.
+Prueba de la versión 3.0.0. Hace lo mismo que la app actual, usa su mismo servidor y se instala a su
+lado, con otro nombre. No se actualiza sola: eso empieza cuando tome el lugar de la actual.
 
 - `../rust/rules`: las reglas del dinero, los meses y lo que se puede guardar.
-- `core`: la conexión con el servidor. No depende de Android.
-- `app`: las pantallas, con Jetpack Compose.
+- `core`: la conexión con el servidor, lo que espera por enviar y la lectura de archivos CSV. No depende
+  de Android.
+- `app`: las pantallas, con Jetpack Compose. En `notices` están los avisos y en `widgets` los de la
+  pantalla de inicio, con Glance.
 - `icons.mjs`: vuelve a crear los iconos a partir de los de la web.
 
 Las reglas del servidor siguen en TypeScript. `rust/rules/tests/cases.json` tiene los mismos casos
@@ -26,4 +28,4 @@ cargo install cargo-ndk
 ```
 
 `LocalServerTest` y `WholeAppTest` solo corren con `NUVORA_TEST_SERVER=http://localhost:<puerto>`.
-Crean usuarios: úsalos con una base de datos de prueba.
+Crean usuarios: úsalos con una base de datos de prueba y sin compilar nada más a la vez.

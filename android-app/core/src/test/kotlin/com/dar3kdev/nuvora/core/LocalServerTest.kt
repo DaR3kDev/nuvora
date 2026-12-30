@@ -80,6 +80,99 @@ class LocalServerTest {
         assertFailsWith<SignedOutException> { api.accounts() }
     }
 
+    @Test
+    fun `plans, and brings and takes what is written down`() = runBlocking<Unit> {
+        assumeTrue(server.startsWith("http://localhost:"), "NUVORA_TEST_SERVER is not set")
+        val api = NuvoraApi(server, MemoryStore())
+        api.signUp("kt${UUID.randomUUID().toString().take(8)}", "clave-de-prueba")
+        val month = Month.of(LocalDate.now(), api.user().monthStart ?: 1)
+        val (bank, visa) = new() to new()
+        api.save(bank, AccountInput("Banco", AccountType.Bank, 1_000_000))
+        api.save(visa, AccountInput("Visa", AccountType.Card, -50_000, 1_000_000, 15, 30))
+        assertEquals(50_000, api.card(visa.id).status?.run { toPay + next })
+
+        // Categories, budgets and the salary.
+        val pets = new()
+        api.save(pets, CategoryInput("Peces", MovementType.Expense, "pets", null))
+        assertEquals("pets", api.categories().single { it.id == pets.id }.icon)
+        api.saveBudget(pets.id, 100_000)
+        api.save(new(), TransactionInput(MovementType.Expense, 90_000, pets.id, bank.id, today, "Pecera"))
+        assertEquals(true, api.budgets(month).single().near)
+        api.save(SalaryPlan(2_000_000, listOf(SalaryPart(new().id, "Casa", 60.0, PartKind.Spend, listOf(pets.id), null))))
+        assertEquals(1_200_000L to 90_000L, api.salary(month).parts.single().run { assigned to used })
+        api.deleteSalaryPlan()
+        assertEquals(null, api.salary(month).plan)
+        api.deleteBudget(pets.id)
+        assertEquals(0, api.budgets(month).size)
+
+        // What repeats, and the debts.
+        val later = "${LocalDate.now().plusDays(3)}"
+        val repeat = new()
+        api.save(repeat, RecurringInput(MovementType.Expense, 1_000, pets.id, bank.id, later, "Comida", Frequency.Monthly, true))
+        assertEquals(later to later, api.recurring().single().run { date to startDate })
+        api.deleteRecurring(repeat.id)
+        val debt = new()
+        api.save(debt, DebtInput(DebtKind.Owe, "Laura", 20_000, bank.id, today, later, ""))
+        val payment = new()
+        api.save(debt.id, payment, PaymentInput(5_000, bank.id, today))
+        assertEquals(15_000, api.debts().single().left)
+        api.deletePayment(debt.id, payment.id)
+        api.deleteDebt(debt.id)
+        assertEquals(0, api.debts().size)
+
+        // Looking back.
+        assertEquals(1, api.search(SearchQuery("pecera", "expense", min = 1)).count)
+        assertEquals(90_000, api.history(month).months.last().expense)
+        assertEquals(Streak(1, true), api.streak(today))
+        api.markQuiet(today)
+
+        // A file, twice: the second time there is nothing new.
+        val rows = List(120) { ImportedRow(MovementType.Expense, 10L + it, today, "Fila $it", bank.id, pets.id) }
+        val added = mutableListOf<String>()
+        api.importRows(rows) { added += it }
+        api.importRows(rows) { assertEquals(0, it.size) }
+        assertEquals(120, added.size)
+        api.export().run {
+            assertEquals(121, count)
+            assertEquals(true, "Pecera" in csv)
+        }
+        api.undoImport(added)
+        assertEquals(1, api.transactions(month).size)
+        assertEquals(0, api.recordScheduled())
+    }
+
+    @Test
+    fun `looks after the account of a person`() = runBlocking<Unit> {
+        assumeTrue(server.startsWith("http://localhost:"), "NUVORA_TEST_SERVER is not set")
+        val name = "kt${UUID.randomUUID().toString().take(8)}"
+        val api = NuvoraApi(server, MemoryStore())
+        api.signUp(name, "clave-de-prueba")
+        assertFailsWith<ApiException> { NuvoraApi(server, MemoryStore()).signUp(name, "clave-de-prueba") }
+        api.updateProfile("Ana María", name, "symbol:fox")
+        api.saveMonthStart(15)
+        api.user().run { assertEquals(listOf("Ana María", name, "symbol:fox", 15), listOf(this.name, username, image, monthStart)) }
+
+        val other = NuvoraApi(server, MemoryStore())
+        other.signIn(name, "clave-de-prueba")
+        assertEquals(2, api.devices().size)
+        api.closeDevice(api.devices().single { !it.current }.id)
+        assertEquals(1, api.devices().size)
+
+        assertFailsWith<ApiException> { api.changePassword("otra-clave", "clave-nueva-1") }
+        api.changePassword("clave-de-prueba", "clave-nueva-1")
+        assertFailsWith<ApiException> { api.createRecoveryCode("clave-de-prueba") }
+        val code = api.createRecoveryCode("clave-nueva-1")
+        val lost = NuvoraApi(server, MemoryStore())
+        assertFailsWith<ApiException> { lost.recover(name, "AAAA-AAAA-AAAA-AAAA", "clave-nueva-2") }
+        val next = lost.recover(name, code, "clave-nueva-2")
+        assertEquals(false, next == code)
+        val back = NuvoraApi(server, MemoryStore())
+        back.signIn(name, "clave-nueva-2")
+        assertFailsWith<ApiException> { back.deleteUser("clave-de-prueba") }
+        back.deleteUser("clave-nueva-2")
+        assertFailsWith<ApiException> { NuvoraApi(server, MemoryStore()).signIn(name, "clave-nueva-2") }
+    }
+
     private fun signUp(name: String) {
         val connection = URI("$server/api/auth/sign-up/email").toURL().openConnection() as HttpURLConnection
         connection.requestMethod = "POST"
