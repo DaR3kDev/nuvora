@@ -10,5 +10,20 @@
   {
     "label": "Revisar formato",
     "command": "bun run lint"
+  },
+  {
+    "label": "Compilar Android",
+    "command": "./gradlew.bat :app:assembleRelease",
+    "cwd": "$ZED_WORKTREE_ROOT/android-app"
+  },
+  {
+    "label": "Probar Android",
+    "command": "./gradlew.bat :core:test :app:testDebugUnitTest",
+    "cwd": "$ZED_WORKTREE_ROOT/android-app"
+  },
+  {
+    "label": "Instalar en el teléfono",
+    "command": "./gradlew.bat :app:installRelease",
+    "cwd": "$ZED_WORKTREE_ROOT/android-app"
   }
 ]

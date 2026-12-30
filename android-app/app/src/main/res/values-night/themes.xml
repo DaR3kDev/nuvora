@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only what is seen before the first screen is drawn. -->
+    <style name="Nuvora" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#121214</item>
+    </style>
+</resources>
