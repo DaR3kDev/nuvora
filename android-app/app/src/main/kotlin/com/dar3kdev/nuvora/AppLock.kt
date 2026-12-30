@@ -68,6 +68,9 @@ fun checkPin(pin: String): String? {
     return if (step in listOf(0, 1, -1)) "Elige un PIN más difícil que 123456 o 111111." else null
 }
 
+/** Before version 3 the PIN was kept like this. The first time it is right, it is kept again as now. */
+const val OLD_HASH = "sha256:"
+
 /** The PIN of the app, apart from the one of the phone. */
 class AppLock(context: Context) {
     private val vault = Vault(context, "lock")
@@ -127,21 +130,35 @@ class AppLock(context: Context) {
         if (attempts.exhausted || now < attempts.blockedUntil) return false
         // Counted before checking, so closing the app halfway does not give free attempts.
         save(attempts.failed(now))
-        val right = saved.hash.isNotEmpty() &&
-            MessageDigest.isEqual(digest(pin, saved.salt).toByteArray(), saved.hash.toByteArray())
+        val isOld = saved.hash.startsWith(OLD_HASH)
+        suspend fun typed() = if (isOld) OLD_HASH + oldDigest(pin, saved.salt) else digest(pin, saved.salt)
+        val right = saved.hash.isNotEmpty() && MessageDigest.isEqual(typed().toByteArray(), saved.hash.toByteArray())
         if (right) save(Attempts())
+        if (right && isOld) {
+            val salt = newSalt()
+            val hash = digest(pin, salt)
+            change { saved.copy(salt = salt, hash = hash) }
+        }
         return right
     }
 
     /** Turns the lock on, or changes the PIN and keeps the other settings. */
     suspend fun setPin(userId: String, pin: String) {
-        val salt = Base64.encodeToString(ByteArray(16).also(SecureRandom()::nextBytes), Base64.NO_WRAP)
+        val salt = newSalt()
         val hash = digest(pin, salt)
         val kept = settings?.takeIf { it.userId == userId } ?: LockSettings(userId)
         change { kept.copy(salt = salt, hash = hash) }
         save(Attempts())
         // Any lock that belonged to someone else ended with this one.
         locked = false
+    }
+
+    /** The lock that the app had before this one. */
+    fun adopt(old: LockSettings, attempts: Attempts) {
+        settings = old
+        locked = true
+        change { old }
+        save(attempts)
     }
 
     fun update(change: LockSettings.() -> LockSettings) {
@@ -167,6 +184,11 @@ class AppLock(context: Context) {
         attempts = Attempts()
         locked = false
     }
+
+    private fun newSalt() = Base64.encodeToString(ByteArray(16).also(SecureRandom()::nextBytes), Base64.NO_WRAP)
+
+    private fun oldDigest(pin: String, salt: String) =
+        MessageDigest.getInstance("SHA-256").digest("$salt:$pin".toByteArray()).joinToString("") { "%02x".format(it) }
 
     /** Slow on purpose: there are only a million PINs. */
     private suspend fun digest(pin: String, salt: String): String = withContext(Dispatchers.Default) {

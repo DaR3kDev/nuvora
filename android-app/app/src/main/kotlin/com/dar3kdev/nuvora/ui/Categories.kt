@@ -88,7 +88,7 @@ fun CategoryEditor(category: Category?, parts: List<SalaryPart>, form: FormState
 }
 
 @Composable
-fun IconChoices(chosen: String, onChoose: (String) -> Unit) {
+fun IconChoices(chosen: String, icons: Map<String, SavedIcon> = categoryIcons, onChoose: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Quiet("Icono")
@@ -97,7 +97,7 @@ fun IconChoices(chosen: String, onChoose: (String) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            for ((name, look) in categoryLooks) {
+            for ((name, look) in icons) {
                 val selected = name == chosen
                 Surface(
                     shape = ControlShape,

@@ -1,19 +1,7 @@
 package com.dar3kdev.nuvora
 
 import android.app.Application
-import java.io.InputStream
-import java.io.OutputStream
-import java.security.Key
-import java.security.KeyStoreSpi
-import java.security.Provider
-import java.security.SecureRandom
 import java.security.Security
-import java.security.cert.Certificate
-import java.security.spec.AlgorithmParameterSpec
-import java.util.Collections
-import java.util.Date
-import javax.crypto.KeyGeneratorSpi
-import javax.crypto.SecretKey
 import javax.crypto.spec.SecretKeySpec
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -29,43 +17,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-private var phoneKey: SecretKey? = null
-
-/** The safe of the phone, that a computer does not have. */
-class FakeKeyStore : KeyStoreSpi() {
-    override fun engineGetKey(alias: String, password: CharArray?): Key? = phoneKey
-    override fun engineContainsAlias(alias: String) = phoneKey != null
-    override fun engineIsKeyEntry(alias: String) = phoneKey != null
-    override fun engineLoad(stream: InputStream?, password: CharArray?) = Unit
-    override fun engineStore(stream: OutputStream?, password: CharArray?) = Unit
-    override fun engineDeleteEntry(alias: String) { phoneKey = null }
-    override fun engineAliases() = Collections.enumeration(listOfNotNull(phoneKey?.let { "key" }))
-    override fun engineSize() = if (phoneKey == null) 0 else 1
-    override fun engineGetCertificate(alias: String): Certificate? = null
-    override fun engineGetCertificateAlias(cert: Certificate?): String? = null
-    override fun engineGetCertificateChain(alias: String): Array<Certificate>? = null
-    override fun engineGetCreationDate(alias: String) = Date(0)
-    override fun engineIsCertificateEntry(alias: String) = false
-    override fun engineSetCertificateEntry(alias: String, cert: Certificate?) = Unit
-    override fun engineSetKeyEntry(alias: String, key: Key?, password: CharArray?, chain: Array<out Certificate>?) = Unit
-    override fun engineSetKeyEntry(alias: String, key: ByteArray?, chain: Array<out Certificate>?) = Unit
-}
-
-class FakeKeyGenerator : KeyGeneratorSpi() {
-    override fun engineInit(random: SecureRandom?) = Unit
-    override fun engineInit(params: AlgorithmParameterSpec?, random: SecureRandom?) = Unit
-    override fun engineInit(size: Int, random: SecureRandom?) = Unit
-    override fun engineGenerateKey(): SecretKey =
-        SecretKeySpec(ByteArray(32).also(SecureRandom()::nextBytes), "AES").also { phoneKey = it }
-}
-
-private class FakeProvider : Provider("AndroidKeyStore", 1.0, "") {
-    init {
-        put("KeyStore.AndroidKeyStore", FakeKeyStore::class.java.name)
-        put("KeyGenerator.AES", FakeKeyGenerator::class.java.name)
-    }
-}
-
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class)
 class AppLockTest {
@@ -73,7 +24,7 @@ class AppLockTest {
 
     @Before
     fun putKeyStore() {
-        phoneKey = null
+        phoneKeys.clear()
         Security.addProvider(FakeProvider())
     }
 
@@ -105,7 +56,7 @@ class AppLockTest {
     @Test
     fun `stays closed if what was saved cannot be read`() = runBlocking {
         AppLock(app).setPin("ana", "481526")
-        phoneKey = SecretKeySpec(ByteArray(32), "AES")
+        phoneKeys.replaceAll { _, _ -> SecretKeySpec(ByteArray(32), "AES") }
         val lock = AppLock(app)
         assertTrue(lock.locked)
         assertNotNull(lock.settings)

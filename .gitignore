@@ -17,6 +17,10 @@ expo-env.d.ts
 *.p12
 *.key
 *.mobileprovision
+*.keystore
+# the key that signs the Android app
+/credentials.json
+/credentials/
 
 # Metro
 .metro-health-check*

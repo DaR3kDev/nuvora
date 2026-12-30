@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import javax.inject.Inject
 import org.gradle.process.ExecOperations
 
@@ -9,6 +10,12 @@ plugins {
 
 val rust = rootDir.resolveSibling("rust")
 val processors = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+
+/**
+ * The key of the published app, as `eas credentials` downloads it. With it this builds the app that
+ * takes its place; without it, another one that is installed next to it.
+ */
+val credentials = providers.gradleProperty("credentials").orNull?.let(rootDir::resolve)
 
 /** The rules in Rust, for the processor of each phone. */
 abstract class BuildRules @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
@@ -46,17 +53,18 @@ android {
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        // Another app next to the current one, to compare them. It takes its place when it is ready.
-        applicationId = "com.dar3kdev.nuvora.next"
+        applicationId = if (credentials == null) "com.dar3kdev.nuvora.next" else "com.dar3kdev.nuvora"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "3.0.0-prueba.3"
+        // Expo counted the versions before the third one by one: these are always higher.
+        versionCode = if (credentials == null) 4 else 3_00_00
+        versionName = if (credentials == null) "3.0.0-prueba.4" else "3.0.0"
         // Another server only to try things: ./gradlew assembleDebug -Pserver=http://10.0.2.2:8124
         val server = providers.gradleProperty("server").getOrElse("https://nuvora.expo.app")
         buildConfigField("String", "SERVER", "\"$server\"")
         // Phones, and the emulator of a computer.
         ndk.abiFilters += processors
+        manifestPlaceholders["label"] = if (credentials == null) "Nuvora 3" else "Nuvora"
         manifestPlaceholders["cleartext"] = server.startsWith("http://")
     }
 
@@ -65,13 +73,21 @@ android {
         buildConfig = true
     }
 
+    if (credentials != null) signingConfigs.create("published") {
+        val text = providers.fileContents(layout.projectDirectory.file(credentials.path)).asText.get()
+        val key = ((JsonSlurper().parseText(text) as Map<*, *>)["android"] as Map<*, *>)["keystore"] as Map<*, *>
+        storeFile = credentials.resolveSibling(key["keystorePath"] as String)
+        storePassword = key["keystorePassword"] as String
+        keyAlias = key["keyAlias"] as String
+        keyPassword = key["keyPassword"] as String
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed to be tried on a phone. The one to publish needs the key of the current app.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (credentials == null) "debug" else "published")
         }
     }
 
@@ -118,5 +134,6 @@ dependencies {
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test)
     testImplementation(libs.jna)
+    testImplementation(libs.okhttp)
     testImplementation(libs.robolectric)
 }

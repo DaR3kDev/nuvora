@@ -188,7 +188,7 @@ fun budgetNotices(
     val today = now.toLocalDate().atTime(MORNING, 0)
     val morning = millisOf(if (today > now) today else today.plusDays(1))
     val notices = budgets.filter { it.near || it.exceeded }.map {
-        val at = next.getOrPut("${month.key}:${it.id}:${if (it.exceeded) "over" else "near"}") { morning }
+        val at = next.getOrPut("${month.key}:${it.id.take(8)}:${if (it.exceeded) "over" else "near"}") { morning }
         val (title, body) =
             if (it.exceeded) "${it.name} pasó su tope" to "Mira en qué se fue y ajusta el resto del mes."
             else "${it.name} va llegando a su tope" to "Todavía estás a tiempo. Mira cuánto te queda por día."

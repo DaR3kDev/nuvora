@@ -7,6 +7,7 @@ import android.util.Base64
 import com.dar3kdev.nuvora.core.SessionStore
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -30,6 +31,8 @@ class Vault(context: Context, name: String) {
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes, 0, IV_BYTES))
             return String(cipher.doFinal(bytes, IV_BYTES, bytes.size - IV_BYTES))
         } catch (reason: IllegalArgumentException) {
+            throw GeneralSecurityException(reason)
+        } catch (reason: ProviderException) {
             throw GeneralSecurityException(reason)
         }
     }

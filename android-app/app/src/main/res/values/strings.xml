@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nuvora 3</string>
     <string name="widget_balance">Libre para gastar</string>
     <string name="widget_balance_detail">Lo libre para gastar y lo que hay en cada cajita.</string>
     <string name="widget_payments">Próximos pagos</string>

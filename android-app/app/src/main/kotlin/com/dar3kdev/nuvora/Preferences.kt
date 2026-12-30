@@ -38,6 +38,9 @@ enum class Shortcut(val label: String) {
 @Serializable
 data class PocketLook(val color: Accent? = null, val icon: String? = null)
 
+/** A part of the id is enough to tell pockets apart. */
+fun lookKey(pocketId: String) = pocketId.take(8)
+
 /** How this phone shows the app. It stays on it, also after signing out. */
 @Serializable
 data class Preferences(
@@ -75,6 +78,8 @@ data class Preferences(
     val keepAdding: Boolean = false,
     val pocketLooks: Map<String, PocketLook> = emptyMap(),
 ) {
+    fun lookOf(pocketId: String) = pocketLooks[lookKey(pocketId)] ?: PocketLook()
+
     /** The ones that are newer than the saved order go at the end. */
     val homeParts: List<HomePart> get() = (partOrder + HomePart.entries).distinct()
 

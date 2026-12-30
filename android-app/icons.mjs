@@ -53,19 +53,21 @@ const others = {
   erase: 'IconKeyboardBackspace',
 };
 
-const symbols = read('src/entities/category/ui/category-symbol.tsx');
-const categories = Object.fromEntries(
-  [...symbols.matchAll(/^ {2}(\w+): \{ label: '(.*?)', .*icon: \(\) => (Icon\w+) \}/gm)].map(
-    ([, name, label, icon]) => [name, { label, icon }],
-  ),
-);
+const looksOf = (path) =>
+  Object.fromEntries(
+    [...read(path).matchAll(/^ {2}(\w+): \{ label: '(.*?)', .*icon: \(\) => (Icon\w+) \}/gm)].map(
+      ([, name, label, icon]) => [name, { label, icon }],
+    ),
+  );
+const categories = looksOf('src/entities/category/ui/category-symbol.tsx');
+const pockets = looksOf('src/entities/pocket/ui/pocket-look.tsx');
 
 const resource = (icon) =>
   `ic${icon.slice(4).replace(/[A-Z]|\d+/g, (part) => `_${part.toLowerCase()}`)}`;
 
 mkdirSync(new URL('android-app/app/src/main/res/drawable/', root), { recursive: true });
 for (const icon of new Set([
-  ...Object.values(categories).map(({ icon }) => icon),
+  ...[...Object.values(categories), ...Object.values(pockets)].map(({ icon }) => icon),
   ...Object.values(others),
 ])) {
   const source = read(`node_modules/@tabler/icons-react-native/dist/esm/icons/${icon}.mjs`);
@@ -93,6 +95,14 @@ ${drawn.join('\n')}
   );
 }
 
+const list = (looks) =>
+  Object.entries(looks)
+    .map(
+      ([name, { label, icon }]) =>
+        `    "${name}" to SavedIcon("${label}", R.drawable.${resource(icon)}),`,
+    )
+    .join('\n');
+
 const capital = (name) => name[0].toUpperCase() + name.slice(1);
 writeFileSync(
   new URL('android-app/app/src/main/kotlin/com/dar3kdev/nuvora/ui/Icons.kt', root),
@@ -108,20 +118,19 @@ ${Object.entries(others)
   .join('\n')}
 }
 
-class CategoryLook(val label: String, val icon: Int)
+class SavedIcon(val label: String, val icon: Int)
 
 /** By the name that is saved. The most common ones go first. */
-val categoryLooks = mapOf(
-${Object.entries(categories)
-  .map(
-    ([name, { label, icon }]) =>
-      `    "${name}" to CategoryLook("${label}", R.drawable.${resource(icon)}),`,
-  )
-  .join('\n')}
+val categoryIcons = mapOf(
+${list(categories)}
+)
+
+val pocketIcons = mapOf(
+${list(pockets)}
 )
 
 /** One from a newer version of the app is not known here yet. */
-fun categoryIcon(name: String): Int = (categoryLooks[name] ?: categoryLooks.getValue("other")).icon
+fun categoryIcon(name: String): Int = (categoryIcons[name] ?: categoryIcons.getValue("other")).icon
 `,
 );
-console.log(Object.keys(categories).length, 'categorías');
+console.log(Object.keys(categories).length, 'categorías,', Object.keys(pockets).length, 'cajitas');

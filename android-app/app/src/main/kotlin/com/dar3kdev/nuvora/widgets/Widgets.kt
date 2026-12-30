@@ -44,6 +44,12 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.dar3kdev.nuvora.Accent
 import com.dar3kdev.nuvora.NuvoraApp
+import com.dar3kdev.nuvora.NuvoraBalanceProvider
+import com.dar3kdev.nuvora.NuvoraExpensesProvider
+import com.dar3kdev.nuvora.NuvoraFavoritesProvider
+import com.dar3kdev.nuvora.NuvoraGoalsProvider
+import com.dar3kdev.nuvora.NuvoraPaymentsProvider
+import com.dar3kdev.nuvora.NuvoraSalaryProvider
 import com.dar3kdev.nuvora.Place
 import com.dar3kdev.nuvora.R
 import com.dar3kdev.nuvora.core.PhoneFiles
@@ -93,7 +99,7 @@ class NuvoraWidget : GlanceAppWidget() {
         provideContent {
             val now by board.now.collectAsState()
             val topic = topics[receiver]
-            if (topic == null) Actions(now.accent) else Content(now.contents[topic] ?: signedOut(topic), now.accent)
+            if (topic == null) Actions(now.accent) else Content(now.contents[topic] ?: covered(topic), now.accent)
         }
     }
 }
@@ -102,22 +108,13 @@ abstract class NuvoraReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget = NuvoraWidget()
 }
 
-// Their names stay: a widget that is already on a phone is found by them.
-class BalanceWidget : NuvoraReceiver()
-class PaymentsWidget : NuvoraReceiver()
-class SalaryWidget : NuvoraReceiver()
-class ExpensesWidget : NuvoraReceiver()
-class GoalsWidget : NuvoraReceiver()
-class FavoritesWidget : NuvoraReceiver()
-class ActionsWidget : NuvoraReceiver()
-
 private val topics = mapOf(
-    BalanceWidget::class.java.name to Topic.Balance,
-    PaymentsWidget::class.java.name to Topic.Payments,
-    SalaryWidget::class.java.name to Topic.Salary,
-    ExpensesWidget::class.java.name to Topic.Expenses,
-    GoalsWidget::class.java.name to Topic.Goals,
-    FavoritesWidget::class.java.name to Topic.Favorites,
+    NuvoraBalanceProvider::class.java.name to Topic.Balance,
+    NuvoraPaymentsProvider::class.java.name to Topic.Payments,
+    NuvoraSalaryProvider::class.java.name to Topic.Salary,
+    NuvoraExpensesProvider::class.java.name to Topic.Expenses,
+    NuvoraGoalsProvider::class.java.name to Topic.Goals,
+    NuvoraFavoritesProvider::class.java.name to Topic.Favorites,
 )
 
 /** Always dark, over any wallpaper. The preview in the app uses them too. */

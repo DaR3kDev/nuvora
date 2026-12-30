@@ -42,6 +42,7 @@ import com.dar3kdev.nuvora.ThemeMode
 import com.dar3kdev.nuvora.core.Account
 import com.dar3kdev.nuvora.core.Pocket
 import com.dar3kdev.nuvora.core.PocketStatus
+import com.dar3kdev.nuvora.lookKey
 
 private enum class Panel(val label: String) { Look("Aspecto"), Home("Inicio"), Pockets("Cajitas"), Adding("Anotar") }
 
@@ -194,13 +195,13 @@ private fun ColumnScope.PocketsPanel(now: Preferences, pockets: List<Pocket>, ch
             Symbol(pocketIcon(one.id), pocketColor(one.id), 28.dp)
         }
     }
-    val look = now.pocketLooks[chosen.id] ?: PocketLook()
+    val look = now.lookOf(chosen.id)
     fun set(next: PocketLook) = change {
-        copy(pocketLooks = if (next == PocketLook()) pocketLooks - chosen.id else pocketLooks + (chosen.id to next))
+        copy(pocketLooks = if (next == PocketLook()) pocketLooks - lookKey(chosen.id) else pocketLooks + (lookKey(chosen.id) to next))
     }
     Part(chosen.name) {
         Colors(look.color) { set(look.copy(color = it)) }
-        IconChoices(look.icon.orEmpty()) { set(look.copy(icon = it)) }
+        IconChoices(look.icon.orEmpty(), pocketIcons) { set(look.copy(icon = it)) }
         if (look != PocketLook()) SecondButton("Volver al aspecto automático") { set(PocketLook()) }
     }
 }
@@ -225,10 +226,10 @@ private fun AddingPanel(now: Preferences, accounts: List<Account>, change: Chang
 
 @Composable
 fun pocketIcon(id: String) =
-    LocalPreferences.current.pocketLooks[id]?.icon?.let { categoryIcon(it) } ?: Icons.Pocket
+    pocketIcons[LocalPreferences.current.lookOf(id).icon]?.icon ?: Icons.Pocket
 
 /** The one the person chose for it, or a tone of the color of the money. */
 @Composable
 fun pocketColor(id: String, tone: Float = 1f) =
-    LocalPreferences.current.pocketLooks[id]?.color?.let { accentColor(it) }
+    LocalPreferences.current.lookOf(id).color?.let { accentColor(it) }
         ?: MaterialTheme.colorScheme.primary.copy(alpha = tone)
