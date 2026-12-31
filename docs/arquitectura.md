@@ -129,5 +129,5 @@ Cada paso se publica solo y deja la app funcionando.
    [ADR 0003](adr/0003-mvvm-con-stateflow.md#resultado-con-deudas).
 5. **Sacar el estado de Compose (hecho)** de `Saved`, `Answers`, `AppLock` y `Updater`. Quedan `ImportDraft` y `ExportDraft`, los
    archivos que entran y salen, y `arriving`, en `NuvoraViewModel`: solo los usa la pantalla.
-6. **Las demás funcionalidades, de a una.** Cajitas (hecho): usa `FeatureViewModel`, igual que Deudas. Siguen las que guardan con
+6. **Las demás funcionalidades, de a una.** Cajitas y Cuentas (hecho) usan `FeatureViewModel`, igual que Deudas. Siguen las que guardan con
    `Write`, que recibe a `NuvoraApi` en la pantalla.

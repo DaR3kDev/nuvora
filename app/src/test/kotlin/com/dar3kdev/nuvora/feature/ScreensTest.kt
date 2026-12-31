@@ -34,6 +34,7 @@ import com.dar3kdev.nuvora.design.FormState
 import com.dar3kdev.nuvora.design.Landscape
 import com.dar3kdev.nuvora.design.Scenery
 import com.dar3kdev.nuvora.domain.Account
+import com.dar3kdev.nuvora.domain.AccountInput
 import com.dar3kdev.nuvora.domain.AccountType
 import com.dar3kdev.nuvora.domain.CardStatus
 import com.dar3kdev.nuvora.domain.Category
@@ -224,7 +225,7 @@ class ScreensTest {
     @Test
     fun `pays what is due of a card`() {
         val due = CardStatus(120_000, "2027-01-05", 300_000, "2027-01-20")
-        show { AccountScreen(accounts[2], book, FormState(), false, {}, { opened = it }, write, {}, due) }
+        show { AccountScreen(accounts[2], book, FormState(), false, {}, { opened = it }, {}, {}, due) }
         picture("cuenta-tarjeta")
         screen.onNodeWithText("Pagar tarjeta").performClick()
         assertEquals(Screen.Movement(Kind.Transfer, accountId = "a3", amount = 120_000), opened)
@@ -417,7 +418,7 @@ class ScreensTest {
 
     @Test
     fun `shows an account`() {
-        show { AccountScreen(accounts[1], book, FormState(), false, {}, { opened = it }, write, {}) }
+        show { AccountScreen(accounts[1], book, FormState(), false, {}, { opened = it }, {}, {}) }
         picture("cuenta")
         screen.onNodeWithContentDescription("Editar cuenta").performClick()
         assertEquals(Screen.AccountEditor("a2"), opened)
@@ -425,7 +426,8 @@ class ScreensTest {
 
     @Test
     fun `creates a credit card`() {
-        show { AccountEditor(null, FormState(), write, {}, {}) }
+        var saved: AccountInput? = null
+        show { AccountEditor(null, FormState(), { _, input -> saved = input }, {}, {}) }
         screen.onNodeWithText("Nombre").performTextInput("Visa")
         screen.onNodeWithText("Tarjeta de crédito").performClick()
         screen.onNodeWithText("Día de corte (opcional)").performScrollTo().performTextInput("15")
@@ -434,6 +436,6 @@ class ScreensTest {
         screen.onNodeWithText("Escribe los dos días, el de corte y el de pago, o ninguno.").assertIsDisplayed()
         screen.onNodeWithText("Día de pago (opcional)").performScrollTo().performTextInput("30")
         screen.onNodeWithText("Guardar").performClick()
-        assertEquals("Cuenta creada: Visa", written)
+        assertEquals(AccountInput("Visa", AccountType.Card, 0, null, 15, 30), saved)
     }
 }

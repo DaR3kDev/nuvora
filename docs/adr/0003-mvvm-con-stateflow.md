@@ -58,6 +58,11 @@ necesita del resto de la app va junto en `AppLink`.
 - **Las cajitas siguen en el `Book`**, porque Inicio, Cuentas y los widgets también las usan. `PocketsViewModel` solo lee el
   historial y guarda los cambios.
 
+## Resultado con Cuentas
+
+Una cuenta muestra dos respuestas: qué pagar de la tarjeta y las deudas. `AccountsViewModel` (20 líneas) lee la primera, que
+solo usa Cuentas. Las deudas son de otra funcionalidad: `AccountsRoute` las toma de `Answers` con `ask`, como lo ya leído.
+
 ## Cuándo revisarla
 
-Si una funcionalidad necesita leer dos respuestas a la vez: `FeatureViewModel` solo lleva una.
+Si una funcionalidad necesita leer dos respuestas suyas a la vez: `FeatureViewModel` solo lleva una.

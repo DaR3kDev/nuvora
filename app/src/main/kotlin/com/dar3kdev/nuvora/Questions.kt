@@ -2,6 +2,7 @@ package com.dar3kdev.nuvora
 
 import com.dar3kdev.nuvora.data.NuvoraApi
 import com.dar3kdev.nuvora.domain.Budget
+import com.dar3kdev.nuvora.domain.CardAnswer
 import com.dar3kdev.nuvora.domain.Debt
 import com.dar3kdev.nuvora.domain.Month
 import com.dar3kdev.nuvora.domain.PocketMovement
@@ -23,6 +24,7 @@ object Questions {
     val recurring: Question<List<Recurring>> = question("recurring") { recurring() }
     val debts: Question<List<Debt>> = question("debts") { debts() }
     fun pocketHistory(id: String): Question<List<PocketMovement>> = question("pocket-$id") { pocketMovements(id) }
+    fun card(accountId: String): Question<CardAnswer> = question("card-$accountId") { card(accountId) }
     fun budgets(month: Month): Question<List<Budget>> = question("budgets-${month.key}") { budgets(month) }
     fun salary(month: Month): Question<SalaryMonth> = question("salary-${month.key}") { salary(month) }
     fun transactions(month: Month): Question<List<Transaction>> = question("transactions-${month.key}") { transactions(month) }

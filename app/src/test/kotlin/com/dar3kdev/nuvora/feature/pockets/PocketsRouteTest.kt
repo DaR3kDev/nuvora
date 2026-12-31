@@ -1,34 +1,17 @@
 package com.dar3kdev.nuvora.feature.pockets
 
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.ComposeTimeoutException
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.test.core.app.ActivityScenario
-import com.dar3kdev.nuvora.FakeServerApp
-import com.dar3kdev.nuvora.MainActivity
-import com.dar3kdev.nuvora.navigation.Place
+import com.dar3kdev.nuvora.feature.InsideApp
 import com.dar3kdev.nuvora.navigation.Screen
-import com.dar3kdev.nuvora.navigation.opening
 import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 
 private const val MOVE = "POST /api/pocket-movements"
 private const val STATUS = "PUT /api/pockets/p1/status"
@@ -41,13 +24,7 @@ private val moved =
     """[{"id":"m1","type":"deposit","origin":"manual","amount":20000,"toPocketId":"p1","note":"","date":"2026-12-01"}]"""
 
 /** The pockets inside the whole app, with a server that answers what the test says. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w393dp-h851dp-xhdpi", application = FakeServerApp::class)
-class PocketsRouteTest {
-    @get:Rule val screen = createEmptyComposeRule()
-    private val app = RuntimeEnvironment.getApplication() as FakeServerApp
-    private val server = app.server
-
+class PocketsRouteTest : InsideApp() {
     @Before
     fun signIn() {
         server.answers["GET /api/accounts"] =
@@ -55,37 +32,6 @@ class PocketsRouteTest {
         server.answers["GET /api/pockets"] = 200 to "[${pocket("p1", "Viaje", 20_000)}]"
         runBlocking { app.api.signIn("ana", "clave-de-prueba") }
     }
-
-    @After
-    fun stop() = server.close()
-
-    private fun open(place: Screen, test: (ActivityScenario<MainActivity>) -> Unit) =
-        ActivityScenario.launch<MainActivity>(app.opening(Place(screen = place))).use(test)
-
-    private fun until(what: String, done: () -> Boolean) = try {
-        screen.waitUntil(10_000, done)
-    } catch (_: ComposeTimeoutException) {
-        val texts = screen.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
-        throw AssertionError("«$what» is not in ${texts.map { it.config[SemanticsProperties.Text] }}")
-    }
-
-    private fun isSeen(text: String) = screen.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
-    private fun see(text: String) = until(text) { isSeen(text) }
-    private fun gone(text: String) = until("gone: $text") { !isSeen(text) }
-
-    private fun touch(text: String) {
-        see(text)
-        screen.onAllNodesWithText(text).onLast().performClick()
-        screen.waitForIdle()
-    }
-
-    private fun reach(text: String) {
-        see(text)
-        screen.onNodeWithText(text).performScrollTo().performClick()
-        screen.waitForIdle()
-    }
-
-    private fun sent(route: String) = server.bodies.single { it.startsWith("$route ") }
 
     private fun startMoving(amount: String) {
         touch("Aportar")

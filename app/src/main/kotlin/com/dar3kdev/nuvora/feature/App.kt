@@ -58,7 +58,7 @@ import com.dar3kdev.nuvora.domain.Month
 import com.dar3kdev.nuvora.domain.MovementType
 import com.dar3kdev.nuvora.domain.Streak
 import com.dar3kdev.nuvora.feature.accounts.AccountEditor
-import com.dar3kdev.nuvora.feature.accounts.AccountScreen
+import com.dar3kdev.nuvora.feature.accounts.AccountsRoute
 import com.dar3kdev.nuvora.feature.budgets.BudgetEditor
 import com.dar3kdev.nuvora.feature.budgets.BudgetsScreen
 import com.dar3kdev.nuvora.feature.categories.CategoriesScreen
@@ -317,20 +317,7 @@ private fun Opened(
                 )
             }
         }
-        is Screen.Account -> {
-            val account = book.accounts.find { it.id == screen.id }
-            val card = if (account?.cutoffDay == null) null
-            else model.ask("card-${account.id}") { card(account.id) }.value?.status
-            AccountScreen(
-                account, book, form, state.loading, model::load, open, write, back, card,
-                model.ask(Questions.debts).value.orEmpty(),
-            )
-        }
-        is Screen.AccountEditor -> AccountEditor(
-            book.accounts.find { it.id == screen.id }, form, write, back,
-            // The screen of that account has nothing left to show.
-            onDeleted = { if (navigator.close(key)) navigator.home() },
-        )
+        is Screen.Account, is Screen.AccountEditor -> AccountsRoute(screen, key, model, book, state.loading, navigator)
         is Screen.Pocket, is Screen.PocketEditor, is Screen.PocketMove -> PocketsRoute(screen, key, model, book, navigator)
         Screen.Search -> SearchScreen(
             { query -> model.ask("search-$query", keep = false) { search(query) } }, open, back,
