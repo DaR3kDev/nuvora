@@ -61,7 +61,6 @@ import com.dar3kdev.nuvora.feature.salary.SalaryEditor
 import com.dar3kdev.nuvora.feature.salary.SalaryScreen
 import com.dar3kdev.nuvora.feature.shared.Asked
 import com.dar3kdev.nuvora.feature.shared.NuvoraTheme
-import com.dar3kdev.nuvora.feature.shared.Write
 import com.dar3kdev.nuvora.navigation.Kind
 import com.dar3kdev.nuvora.navigation.Screen
 import java.io.File
@@ -118,7 +117,6 @@ class PlanningScreensTest {
     private var opened: Screen? = null
     private var written: String? = null
     private val open: (Screen) -> Unit = { opened = it }
-    private val write: Write = { notice, _, _ -> written = notice }
 
     private fun show(content: @Composable () -> Unit) = screen.setContent {
         NuvoraTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, content = content) }
@@ -159,11 +157,11 @@ class PlanningScreensTest {
 
     @Test
     fun `gives a new category the icon of its name`() {
-        show { CategoryEditor(null, plan.parts, FormState(), write, {}) }
+        show { CategoryEditor(null, plan.parts, FormState(), { _, input -> written = "${input.name}, ${input.icon}" }, {}, {}) }
         screen.onNodeWithText("Nombre").performTextInput("Gimnasio")
         picture("categoria")
         screen.onNodeWithText("Guardar").performClick()
-        assertEquals("Categoría creada: Gimnasio", written)
+        assertEquals("Gimnasio, gym", written)
     }
 
     @Test
@@ -176,12 +174,12 @@ class PlanningScreensTest {
 
     @Test
     fun `suggests a budget with what is usually spent`() {
-        show { BudgetEditor(null, budgets.drop(1), book, history, FormState(), write, open, {}) }
+        show { BudgetEditor(null, budgets.drop(1), book, history, FormState(), { id, limit -> written = "$limit en $id" }, {}, open, {}) }
         screen.onNodeWithText("Mercado").performClick()
         screen.onNodeWithText("En los últimos meses gastaste cerca de $\u00A0335.000 al mes").assertIsDisplayed()
         screen.onNodeWithText("Tope cada mes").performTextInput("400000")
         screen.onNodeWithText("Guardar").performClick()
-        assertEquals("Presupuesto creado: $\u00A0400.000 al mes", written)
+        assertEquals("400000 en c0", written)
     }
 
     @Test
@@ -232,11 +230,11 @@ class PlanningScreensTest {
 
     @Test
     fun `starts a plan from a template`() {
-        show { SalaryEditor(null, 3_800_000, categories.take(2), emptyList(), FormState(), write, {}) }
+        show { SalaryEditor(null, 3_800_000, categories.take(2), emptyList(), FormState(), { plan -> written = plan.parts.joinToString { it.name } }, {}, {}) }
         screen.onNodeWithText("Necesidades").performScrollTo().performClick()
         picture("reparto")
         screen.onNodeWithText("Guardar").performClick()
-        assertEquals("Reparto guardado", written)
+        assertEquals("Necesidades, Deseos, Ahorro y deudas", written)
     }
 
     @Test

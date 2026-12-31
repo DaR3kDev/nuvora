@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dar3kdev.nuvora.data.ApiException
-import com.dar3kdev.nuvora.data.NuvoraApi
 import com.dar3kdev.nuvora.data.OfflineException
 import com.dar3kdev.nuvora.data.Outbox
 import com.dar3kdev.nuvora.data.SignedOutException
@@ -125,6 +124,9 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
 
     /** For the features that have their own ViewModel. */
     val link = AppLink(api, answers, ::afterChange, ::ended, ::failedLate)
+
+    /** For what changes the user, who is read again too. */
+    val userLink = AppLink(api, answers, ::afterUserChange, ::ended, ::failedLate)
     private val mutable = MutableStateFlow(blank(signedIn = api.hasSession))
     val state = mutable.asStateFlow()
 
@@ -257,13 +259,6 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
 
     private suspend fun <T> onDisk(action: () -> T): T = disk.withLock { withContext(Dispatchers.IO) { action() } }
 
-    /** Changes something of the person, and with it maybe their month. */
-    fun change(notice: String, onSaved: () -> Unit, action: suspend NuvoraApi.() -> Unit) = save {
-        api.action()
-        loadedAt = null
-        finish(notice, onSaved)
-    }
-
     fun deleteUser(password: String) = save {
         loading?.cancelAndJoin()
         api.deleteUser(password)
@@ -383,12 +378,6 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
         load()
     }
 
-    /** Changes something on the server and then reads everything again. */
-    fun write(notice: String, onSaved: () -> Unit, action: suspend NuvoraApi.() -> Unit) = save {
-        api.action()
-        finish(notice, onSaved)
-    }
-
     /** A new movement. Without a connection it stays on the phone and is sent later: says whether it did. */
     suspend fun sendOrKeep(item: Waiting): Boolean = try {
         api.create(item)
@@ -438,6 +427,12 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
         save { file.ready = api.export() }
     }
 
+    /** A day without expenses also counts for the streak. */
+    fun markQuiet(day: String) = save {
+        api.markQuiet(day)
+        finish("Listo, hoy también cuenta") {}
+    }
+
     private fun changed() {
         answers.expire()
         load()
@@ -447,6 +442,11 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
     fun afterChange(notice: String) {
         // They can have left before the server answered.
         if (state.value.signedIn) finish(notice) {}
+    }
+
+    private fun afterUserChange(notice: String) {
+        loadedAt = null
+        afterChange(notice)
     }
 
     private fun finish(notice: String, onSaved: () -> Unit) {

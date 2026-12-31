@@ -34,7 +34,7 @@ Robolectric y MockWebServer. Sin Hilt, Room, Retrofit ni MockK.
 | 1 | **Resuelto.** Se escribía en disco, con `fsync`, en el hilo de la pantalla | `Answers`, `Outbox`, `Notifier`, `WidgetBoard` | La app podía trabarse un momento |
 | 2 | **Resuelto.** `NuvoraViewModel` no tenía pruebas en GitHub | `NuvoraViewModelTest`, `AnswersTest` | Un error al entrar, cargar o enviar podía pasar sin verse |
 | 3 | Un solo ViewModel de 475 líneas lleva la sesión, la carga, lo pendiente, la conexión, el CSV y los avisos | `NuvoraViewModel.kt` | Todo cambio pasa por él |
-| 4 | Las pantallas llaman a la red: `Write` recibe un `suspend NuvoraApi.() -> Unit` | `feature` | La interfaz conoce las rutas del servidor. Deudas ya no |
+| 4 | Las pantallas llamaban a la red (resuelto): `Write` recibía un `suspend NuvoraApi.() -> Unit` | `feature` | La interfaz conocía las rutas del servidor. Ahora solo los ViewModel |
 | 5 | **Resuelto.** Los avisos, los widgets y el ViewModel importaban `ui`, y `ui` los importaba a ellos | `navigation`, `design` | No se podía mover ni probar una parte sola |
 | 6 | **Resuelto.** Había dos formas de guardar estado: `StateFlow` y el estado de Compose fuera de la interfaz | `Saved`, `Answers`, `AppLock`, `Updater` | Los datos dependían de Compose |
 | 7 | **Resuelto.** `ui` tenía unos 35 archivos sin agrupar | `feature`, `design` | Costaba encontrar lo de cada tema |
@@ -130,5 +130,5 @@ Cada paso se publica solo y deja la app funcionando.
    [ADR 0003](adr/0003-mvvm-con-stateflow.md#resultado-con-deudas).
 5. **Sacar el estado de Compose (hecho)** de `Saved`, `Answers`, `AppLock` y `Updater`. Quedan `ImportDraft` y `ExportDraft`, los
    archivos que entran y salen, y `arriving`, en `NuvoraViewModel`: solo los usa la pantalla.
-6. **Las demás funcionalidades, de a una.** Cajitas, Cuentas y Movimientos (hecho) usan `FeatureViewModel`, igual que
-   Deudas. Siguen las que guardan con `Write`, que recibe a `NuvoraApi` en la pantalla.
+6. **Las demás funcionalidades (hecho):** todas las que guardan algo suyo usan `FeatureViewModel`, igual que Deudas. Lo que sigue
+   en `NuvoraViewModel`, y por qué, está en el [ADR 0003](adr/0003-mvvm-con-stateflow.md#resultado-con-las-demás).

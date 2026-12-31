@@ -152,11 +152,11 @@ class NuvoraViewModelTest {
     @Test
     fun `what fails late is not of the next form`() {
         signIn()
-        val route = "DELETE /api/transactions/t"
+        val route = "POST /api/streak"
         val answer = CountDownLatch(1)
         server.held[route] = answer
         server.answers[route] = 409 to """{"error":"No se puede."}"""
-        model.write("Listo", {}) { deleteTransaction("t") }
+        model.markQuiet("2026-12-30")
         until("saving") { saving }
         model.leaveForm()
         answer.countDown()
@@ -164,7 +164,7 @@ class NuvoraViewModelTest {
         assertNull(model.state.value.saveError)
         assertEquals("Lo último no se completó. No se puede.", model.state.value.notice)
 
-        model.write("Listo", {}) { deleteTransaction("t") }
+        model.markQuiet("2026-12-30")
         until("answered here") { saveError != null && !saving }
         assertEquals("No se puede.", model.state.value.saveError)
     }

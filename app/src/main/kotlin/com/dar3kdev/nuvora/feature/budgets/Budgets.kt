@@ -37,7 +37,6 @@ import com.dar3kdev.nuvora.feature.shared.Asked
 import com.dar3kdev.nuvora.feature.shared.BudgetProgress
 import com.dar3kdev.nuvora.feature.shared.CategoryGrid
 import com.dar3kdev.nuvora.feature.shared.Missing
-import com.dar3kdev.nuvora.feature.shared.Write
 import com.dar3kdev.nuvora.feature.shared.categoriesFor
 import com.dar3kdev.nuvora.feature.shared.money
 import com.dar3kdev.nuvora.navigation.Screen
@@ -91,7 +90,8 @@ fun BudgetEditor(
     /** Up to the month before: the current one has not ended. */
     history: History?,
     form: FormState,
-    write: Write,
+    onSave: (categoryId: String, limit: Long) -> Unit,
+    onDelete: (categoryId: String) -> Unit,
     onOpen: (Screen) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -118,15 +118,11 @@ fun BudgetEditor(
         title,
         form,
         problem = if (categoryId.isEmpty()) "Elige una categoría." else checkBudget(limit),
-        onSave = {
-            write(if (id == null) "Presupuesto creado: ${formatMoney(limit)} al mes" else "Presupuesto actualizado", onBack) {
-                saveBudget(categoryId, limit)
-            }
-        },
+        onSave = { onSave(categoryId, limit) },
         onBack = onBack,
         deletion = budget?.let {
             Deletion("¿Quitar el presupuesto de «${it.name}»?", "La categoría y sus movimientos se quedan igual.") {
-                write("Presupuesto eliminado", onBack) { deleteBudget(it.id) }
+                onDelete(it.id)
             }
         },
     ) {

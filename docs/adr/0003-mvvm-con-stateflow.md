@@ -69,6 +69,14 @@ Un movimiento nuevo sin conexión espera en el teléfono. Eso sigue en `NuvoraVi
 `MovementsViewModel` solo lo llama y dice si se guardó en el servidor o en el teléfono. Buscar no guarda nada, así que no tiene
 ViewModel.
 
+## Resultado con las demás
+
+Categorías, Presupuestos, lo que se repite, Salario y Perfil siguen el mismo patrón, y `Write` ya no existe: ninguna pantalla
+recibe a `NuvoraApi`. Lo que cambia al usuario usa `NuvoraViewModel.userLink`, que además vuelve a leer quién es.
+
+Siguen en `NuvoraViewModel` las acciones que tocan la sesión o lo que está guardado en el teléfono: entrar y salir, el código de
+recuperación, eliminar la cuenta, importar y descargar, y lo pendiente por enviar. También «Hoy no gasté», que es de Inicio.
+
 ## Cuándo revisarla
 
 Si una funcionalidad necesita leer dos respuestas suyas a la vez: `FeatureViewModel` solo lleva una.

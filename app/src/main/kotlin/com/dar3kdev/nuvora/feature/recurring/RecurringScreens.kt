@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.dar3kdev.nuvora.Book
+import com.dar3kdev.nuvora.data.Record
 import com.dar3kdev.nuvora.design.CardBox
 import com.dar3kdev.nuvora.design.Choice
 import com.dar3kdev.nuvora.design.Choices
@@ -40,7 +41,6 @@ import com.dar3kdev.nuvora.domain.rules.checkMovement
 import com.dar3kdev.nuvora.domain.rules.formatDayOfMonth
 import com.dar3kdev.nuvora.feature.shared.CategoryGrid
 import com.dar3kdev.nuvora.feature.shared.NoAccounts
-import com.dar3kdev.nuvora.feature.shared.Write
 import com.dar3kdev.nuvora.feature.shared.categoriesFor
 import com.dar3kdev.nuvora.feature.shared.money
 import com.dar3kdev.nuvora.feature.shared.rememberRecord
@@ -88,7 +88,15 @@ private fun RecurringList(items: List<Recurring>, onOpen: (Screen) -> Unit) {
 }
 
 @Composable
-fun RecurringEditor(recurring: Recurring?, book: Book, form: FormState, write: Write, onOpen: (Screen) -> Unit, onBack: () -> Unit) {
+fun RecurringEditor(
+    recurring: Recurring?,
+    book: Book,
+    form: FormState,
+    onSave: (Record, RecurringInput) -> Unit,
+    onDelete: (id: String) -> Unit,
+    onOpen: (Screen) -> Unit,
+    onBack: () -> Unit,
+) {
     val record = rememberRecord(recurring?.id)
     val accounts = book.accounts.filter { !it.archived || it.id == recurring?.accountId }
     if (accounts.isEmpty()) {
@@ -109,16 +117,11 @@ fun RecurringEditor(recurring: Recurring?, book: Book, form: FormState, write: W
         if (record.isNew) "Nuevo que se repite" else "Editar el que se repite",
         form,
         problem = checkMovement(amount, categoryId, accountId, date, note),
-        onSave = {
-            val input = RecurringInput(type, amount, categoryId, accountId, date, note.trim(), frequency, active)
-            write(if (active) "Movimiento guardado. Nuvora lo anotará en su fecha" else "Movimiento en pausa. No se anotará hasta que lo reanudes", onBack) {
-                save(record, input)
-            }
-        },
+        onSave = { onSave(record, RecurringInput(type, amount, categoryId, accountId, date, note.trim(), frequency, active)) },
         onBack = onBack,
         deletion = if (record.isNew) null else Deletion(
             "¿Dejar de repetir este movimiento?", "Lo que ya se anotó se queda en tus movimientos.",
-        ) { write("Ya no se repite", onBack) { deleteRecurring(record.id) } },
+        ) { onDelete(record.id) },
     ) {
         MoneyField("Valor", amount, { amount = it }, large = true, focused = record.isNew)
         Segments(listOf(MovementType.Expense, MovementType.Income), type, { if (it == MovementType.Income) "Ingreso" else "Gasto" }) {

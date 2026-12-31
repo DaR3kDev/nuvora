@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
+import com.dar3kdev.nuvora.data.Record
 import com.dar3kdev.nuvora.design.CardBox
 import com.dar3kdev.nuvora.design.Choice
 import com.dar3kdev.nuvora.design.Choices
@@ -28,7 +29,6 @@ import com.dar3kdev.nuvora.domain.MovementType
 import com.dar3kdev.nuvora.domain.SalaryPart
 import com.dar3kdev.nuvora.domain.rules.checkCategory
 import com.dar3kdev.nuvora.domain.rules.suggestIcon
-import com.dar3kdev.nuvora.feature.shared.Write
 import com.dar3kdev.nuvora.feature.shared.rememberRecord
 import com.dar3kdev.nuvora.navigation.Screen
 
@@ -53,7 +53,14 @@ fun CategoriesScreen(categories: List<Category>, onOpen: (Screen) -> Unit, onBac
 
 /** `parts` are the ones of the salary, if it is shared out. */
 @Composable
-fun CategoryEditor(category: Category?, parts: List<SalaryPart>, form: FormState, write: Write, onBack: () -> Unit) {
+fun CategoryEditor(
+    category: Category?,
+    parts: List<SalaryPart>,
+    form: FormState,
+    onSave: (Record, CategoryInput) -> Unit,
+    onDelete: (id: String) -> Unit,
+    onBack: () -> Unit,
+) {
     val record = rememberRecord(category?.id)
     var name by rememberSaveable { mutableStateOf(category?.name.orEmpty()) }
     var type by rememberSaveable { mutableStateOf(category?.type ?: MovementType.Expense) }
@@ -66,13 +73,10 @@ fun CategoryEditor(category: Category?, parts: List<SalaryPart>, form: FormState
         if (record.isNew) "Nueva categoría" else "Editar categoría",
         form,
         problem = checkCategory(name),
-        onSave = {
-            val input = CategoryInput(name.trim(), type, icon, partId.takeIf { expense })
-            write(if (record.isNew) "Categoría creada: ${input.name}" else "Categoría actualizada", onBack) { save(record, input) }
-        },
+        onSave = { onSave(record, CategoryInput(name.trim(), type, icon, partId.takeIf { expense })) },
         onBack = onBack,
         deletion = if (record.isNew) null else Deletion("¿Eliminar «${category?.name}»?", "Solo se puede si no tiene movimientos.") {
-            write("Categoría eliminada", onBack) { deleteCategory(record.id) }
+            onDelete(record.id)
         },
     ) {
         TextField("Nombre", name, { name = it }, max = 40, example = "Ej. Mascotas", focused = record.isNew)

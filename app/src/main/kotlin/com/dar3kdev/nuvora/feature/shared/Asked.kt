@@ -30,30 +30,26 @@ fun <T : Any> FeatureState<T>.asked(retry: () -> Unit) = Asked(value, loadError,
 
 val FeatureState<*>.form get() = FormState(saving, saveError)
 
-/** With `forForm`, an answer that may have changed since is not shown: a form would save it again. */
+/** Only to show it: a form asks through its own ViewModel, which does not start from an old answer. */
 @Composable
 inline fun <reified T : Any> NuvoraViewModel.ask(
     key: String,
-    forForm: Boolean = false,
     keep: Boolean = true,
     noinline read: suspend NuvoraApi.() -> T,
-): Asked<T> = ask(key, serializer<T>(), forForm, keep, read)
+): Asked<T> = ask(key, serializer<T>(), keep, read)
 
 @Composable
-fun <T : Any> NuvoraViewModel.ask(question: Question<T>, forForm: Boolean = false): Asked<T> =
-    ask(question.key, question.type, forForm, keep = true, question.read)
+fun <T : Any> NuvoraViewModel.ask(question: Question<T>): Asked<T> =
+    ask(question.key, question.type, keep = true, question.read)
 
 @Composable
 fun <T : Any> NuvoraViewModel.ask(
     key: String,
     type: KSerializer<T>,
-    forForm: Boolean,
     keep: Boolean,
     read: suspend NuvoraApi.() -> T,
 ): Asked<T> {
-    var value by remember(key) {
-        mutableStateOf(if (forForm && !answers.isFresh(key)) null else answers.known<T>(key))
-    }
+    var value by remember(key) { mutableStateOf(answers.known<T>(key)) }
     var error by remember(key) { mutableStateOf<String?>(null) }
     var old by remember(key) { mutableStateOf(false) }
     var tries by remember(key) { mutableIntStateOf(0) }

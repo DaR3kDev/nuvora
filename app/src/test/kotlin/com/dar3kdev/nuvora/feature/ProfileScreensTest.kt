@@ -64,7 +64,6 @@ import com.dar3kdev.nuvora.feature.settings.PersonalizeScreen
 import com.dar3kdev.nuvora.feature.settings.RemindersScreen
 import com.dar3kdev.nuvora.feature.settings.WidgetsScreen
 import com.dar3kdev.nuvora.feature.shared.NuvoraTheme
-import com.dar3kdev.nuvora.feature.shared.Write
 import com.dar3kdev.nuvora.feature.update.UpdateActions
 import com.dar3kdev.nuvora.feature.update.UpdateScreen
 import com.dar3kdev.nuvora.navigation.Place
@@ -106,8 +105,6 @@ class ProfileScreensTest {
     )
     private val pockets = listOf(Pocket("p1", "Viaje", 1_100_000, PocketStatus.Active, "a1", "Banco"))
     private var opened: Screen? = null
-    private var written: String? = null
-    private val write: Write = { notice, _, _ -> written = notice }
 
     private fun show(content: @Composable () -> Unit) = screen.setContent {
         NuvoraTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, content = content) }
@@ -277,7 +274,7 @@ class ProfileScreensTest {
 
     @Test
     fun `edits the profile`() {
-        show { ProfileEditor(user, FormState(), write, {}) }
+        show { ProfileEditor(user, FormState(), { _, _, _ -> }, {}) }
         picture("perfil-editar")
     }
 
@@ -287,7 +284,7 @@ class ProfileScreensTest {
         val devices = listOf(
             Device("1", "Android", true, true, now - 90_000_000, now), Device("2", "Chrome en Windows", false, false, now - 900_000_000, now - 90_000_000),
         )
-        show { DevicesScreen(devices, FormState(), write, {}, {}) }
+        show { DevicesScreen(devices, FormState(), {}, {}, {}) }
         screen.onNodeWithText("Chrome en Windows").assertIsDisplayed()
         picture("dispositivos")
     }

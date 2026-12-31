@@ -53,13 +53,12 @@ import com.dar3kdev.nuvora.design.Mood
 import com.dar3kdev.nuvora.design.RabbitFace
 import com.dar3kdev.nuvora.domain.Account
 import com.dar3kdev.nuvora.domain.Month
-import com.dar3kdev.nuvora.domain.MovementType
 import com.dar3kdev.nuvora.domain.Streak
 import com.dar3kdev.nuvora.feature.accounts.AccountEditor
 import com.dar3kdev.nuvora.feature.accounts.AccountsRoute
 import com.dar3kdev.nuvora.feature.budgets.BudgetEditor
-import com.dar3kdev.nuvora.feature.budgets.BudgetsScreen
-import com.dar3kdev.nuvora.feature.categories.CategoriesScreen
+import com.dar3kdev.nuvora.feature.budgets.BudgetsRoute
+import com.dar3kdev.nuvora.feature.categories.CategoriesRoute
 import com.dar3kdev.nuvora.feature.categories.CategoryEditor
 import com.dar3kdev.nuvora.feature.debts.DebtsRoute
 import com.dar3kdev.nuvora.feature.help.HelpScreen
@@ -73,18 +72,17 @@ import com.dar3kdev.nuvora.feature.movements.MovementsRoute
 import com.dar3kdev.nuvora.feature.pockets.PocketEditor
 import com.dar3kdev.nuvora.feature.pockets.PocketsRoute
 import com.dar3kdev.nuvora.feature.profile.DeleteAccountScreen
-import com.dar3kdev.nuvora.feature.profile.DevicesScreen
-import com.dar3kdev.nuvora.feature.profile.MonthStartScreen
-import com.dar3kdev.nuvora.feature.profile.PasswordScreen
+import com.dar3kdev.nuvora.feature.profile.DevicesRoute
 import com.dar3kdev.nuvora.feature.profile.ProfileEditor
+import com.dar3kdev.nuvora.feature.profile.ProfileRoute
 import com.dar3kdev.nuvora.feature.profile.ProfileScreen
 import com.dar3kdev.nuvora.feature.profile.RecoveryCodeScreen
 import com.dar3kdev.nuvora.feature.recurring.RecurringEditor
-import com.dar3kdev.nuvora.feature.recurring.RecurringScreen
+import com.dar3kdev.nuvora.feature.recurring.RecurringRoute
 import com.dar3kdev.nuvora.feature.reports.CompareScreen
 import com.dar3kdev.nuvora.feature.reports.MonthSummaryScreen
 import com.dar3kdev.nuvora.feature.salary.SalaryEditor
-import com.dar3kdev.nuvora.feature.salary.SalaryScreen
+import com.dar3kdev.nuvora.feature.salary.SalaryRoute
 import com.dar3kdev.nuvora.feature.session.ArrivalScreen
 import com.dar3kdev.nuvora.feature.session.KeepCodeScreen
 import com.dar3kdev.nuvora.feature.session.LockScreen
@@ -101,7 +99,6 @@ import com.dar3kdev.nuvora.feature.shared.Asked
 import com.dar3kdev.nuvora.feature.shared.Loaded
 import com.dar3kdev.nuvora.feature.shared.LocalPreferences
 import com.dar3kdev.nuvora.feature.shared.WaitingActions
-import com.dar3kdev.nuvora.feature.shared.Write
 import com.dar3kdev.nuvora.feature.shared.ask
 import com.dar3kdev.nuvora.feature.update.UpdateActions
 import com.dar3kdev.nuvora.feature.update.UpdateScreen
@@ -280,8 +277,6 @@ private fun Opened(
 ) {
     val book = state.book ?: return
     val form = FormState(state.saving, state.saveError)
-    val write: Write = { notice, onSaved, action -> model.write(notice, onSaved, action) }
-    val account: Write = { notice, onSaved, action -> model.change(notice, onSaved, action) }
     // Also what a form does once it is saved, when it may no longer be open.
     val back: () -> Unit = { navigator.close(key) }
     val open = navigator::open
@@ -292,39 +287,12 @@ private fun Opened(
             MovementsRoute(screen, key, model, book, state.user?.monthStart ?: 1, navigator)
         is Screen.Account, is Screen.AccountEditor -> AccountsRoute(screen, key, model, book, state.loading, navigator)
         is Screen.Pocket, is Screen.PocketEditor, is Screen.PocketMove -> PocketsRoute(screen, key, model, book, navigator)
-        Screen.Categories -> CategoriesScreen(book.categories, open, back)
-        is Screen.CategoryEditor -> CategoryEditor(
-            book.categories.find { it.id == screen.id }, model.salary(now).value?.plan?.parts.orEmpty(), form, write, back,
-        )
-        Screen.RecurringList -> Loaded(model.ask(Questions.recurring), "Movimientos que se repiten", back) {
-            RecurringScreen(it, open, back)
-        }
-        is Screen.RecurringEditor -> Loaded(
-            model.ask(Questions.recurring, forForm = true), "Movimiento que se repite", back,
-        ) { all -> RecurringEditor(all.find { it.id == screen.id }, book, form, write, open, back) }
-        Screen.Budgets -> {
-            var month by rememberSaveable { mutableStateOf(now.key) }
-            BudgetsScreen(Month(month), model.budgets(Month(month)), { month = it.key }, open, back)
-        }
-        is Screen.BudgetEditor -> {
-            val history = model.history(now.shift(-1)).value
-            Loaded(model.budgets(now, forForm = true), "Presupuesto", back) {
-                BudgetEditor(screen.id, it, book, history, form, write, open, back)
-            }
-        }
+        Screen.Categories, is Screen.CategoryEditor -> CategoriesRoute(screen, key, model, book, now, navigator)
+        Screen.RecurringList, is Screen.RecurringEditor -> RecurringRoute(screen, key, model, book, navigator)
+        Screen.Budgets, is Screen.BudgetEditor -> BudgetsRoute(screen, key, model, book, now, navigator)
         Screen.Debts, is Screen.Debt, is Screen.DebtEditor, is Screen.Payment ->
             DebtsRoute(screen, model, book.accounts, navigator)
-        Screen.Salary -> {
-            var month by rememberSaveable { mutableStateOf(now.key) }
-            SalaryScreen(Month(month), model.salary(Month(month)), { month = it.key }, open, back)
-        }
-        Screen.SalaryEditor -> {
-            val income = model.summary(now).value?.income ?: 0
-            Loaded(model.salary(now, forForm = true), "Reparto del salario", back) {
-                val expenses = book.categories.filter { it.type == MovementType.Expense }
-                SalaryEditor(it.plan, income, expenses, book.pockets, form, write, back)
-            }
-        }
+        Screen.Salary, Screen.SalaryEditor -> SalaryRoute(screen, key, model, book, now, navigator)
         Screen.Compare -> Loaded(model.history(now), "Comparar meses", back) { CompareScreen(it, back) }
         Screen.MonthSummary -> {
             val last = now.shift(-1)
@@ -343,14 +311,10 @@ private fun Opened(
             val updates by phone.updater.state.collectAsState()
             ProfileScreen(it, lock.settings != null, updates.release?.version, state.waiting.isNotEmpty(), open, model::signOut, back)
         }
-        Screen.ProfileEditor -> state.user?.let { ProfileEditor(it, form, account, back) }
-        Screen.Password -> PasswordScreen(form, account, back)
+        Screen.ProfileEditor, Screen.Password, Screen.MonthStart -> ProfileRoute(screen, key, model, state.user, navigator)
         Screen.RecoveryCode -> RecoveryCodeScreen(form, model::createCode, back)
         Screen.DeleteAccount -> DeleteAccountScreen(form, model::deleteUser, back, open)
-        Screen.MonthStart -> MonthStartScreen(state.user?.monthStart ?: 1, form, account, back)
-        Screen.Devices -> Loaded(model.ask("devices", keep = false) { devices() }, "Dispositivos", back) {
-            DevicesScreen(it, form, write, open, back)
-        }
+        Screen.Devices -> DevicesRoute(key, model, navigator)
         Screen.Security -> state.user?.let { SecurityScreen(model.lock, it.id, model::say, back) }
         Screen.Personalize -> PersonalizeScreen(
             book.openAccounts, book.pockets, model.preferences::change, open, back, state.user, book.summary.available,
@@ -396,18 +360,16 @@ private fun Opened(
 private fun currentMonth(state: State) = Month.of(LocalDate.now(), state.user?.monthStart ?: 1)
 
 @Composable
-private fun NuvoraViewModel.budgets(month: Month, forForm: Boolean = false) =
-    ask(Questions.budgets(month), forForm)
+private fun NuvoraViewModel.budgets(month: Month) = ask(Questions.budgets(month))
 
 @Composable
-private fun NuvoraViewModel.salary(month: Month, forForm: Boolean = false) =
-    ask(Questions.salary(month), forForm)
+private fun NuvoraViewModel.salary(month: Month) = ask(Questions.salary(month))
 
 @Composable
 private fun NuvoraViewModel.summary(month: Month) = ask(Questions.summary(month))
 
 @Composable
-private fun NuvoraViewModel.history(month: Month) = ask("history-${month.key}") { history(month) }
+private fun NuvoraViewModel.history(month: Month) = ask(Questions.history(month))
 
 /** For how many days of the new month the last one is still news. */
 private const val NEWS_DAYS = 7
@@ -462,7 +424,7 @@ private fun homeExtras(state: State, model: NuvoraViewModel): HomeExtras {
         closed = last.takeIf { closed != null && (closed.income > 0 || closed.expense > 0) },
         guide = !preferences.guideHidden && !finished,
         hasExpense = hasExpense,
-        onQuietDay = { model.write("Listo, hoy también cuenta", {}) { markQuiet("$today") } },
+        onQuietDay = { model.markQuiet("$today") },
         onClosedSeen = { model.preferences.change { copy(summarySeen = last.key) } },
         onGuideHidden = { model.preferences.change { copy(guideHidden = true) } },
     )

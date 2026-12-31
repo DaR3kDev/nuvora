@@ -61,7 +61,6 @@ import com.dar3kdev.nuvora.feature.session.SignInScreen
 import com.dar3kdev.nuvora.feature.shared.Asked
 import com.dar3kdev.nuvora.feature.shared.NuvoraTheme
 import com.dar3kdev.nuvora.feature.shared.WaitingActions
-import com.dar3kdev.nuvora.feature.shared.Write
 import com.dar3kdev.nuvora.navigation.Kind
 import com.dar3kdev.nuvora.navigation.Screen
 import com.dar3kdev.nuvora.navigation.Section
@@ -124,7 +123,6 @@ class ScreensTest {
     private var written: String? = null
     private var sent = false
     private var discarded: String? = null
-    private val write: Write = { notice, _, _ -> written = notice }
     private val movement = MovementActions(
         { _, input, category -> written = "${input.amount} en $category" }, { _, input, target -> written = "${input.amount} a $target" }, { _, _ -> },
     )
