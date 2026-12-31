@@ -41,7 +41,7 @@ fun fold(text: String): String =
 fun decode(bytes: ByteArray): String = try {
     "${Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes))}"
 } catch (_: CharacterCodingException) {
-    String(bytes, Charsets.ISO_8859_1)
+    String(bytes, charset("windows-1252"))
 }
 
 /** The cells of a CSV. A quoted one can have separators, line breaks and doubled quotes. */

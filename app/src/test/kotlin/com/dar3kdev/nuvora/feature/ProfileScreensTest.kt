@@ -1,10 +1,16 @@
 package com.dar3kdev.nuvora.feature
 
 import android.graphics.Bitmap
+import android.net.Uri
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -20,6 +26,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.core.app.ActivityOptionsCompat
+import com.dar3kdev.nuvora.ExportDraft
 import com.dar3kdev.nuvora.ImportDraft
 import com.dar3kdev.nuvora.UpdateState
 import com.dar3kdev.nuvora.data.Exported
@@ -67,7 +75,9 @@ import com.dar3kdev.nuvora.platform.Preferences
 import com.dar3kdev.nuvora.widgets.Topic
 import com.dar3kdev.nuvora.widgets.WidgetContent
 import com.dar3kdev.nuvora.widgets.WidgetSettings
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.OutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -75,6 +85,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -352,7 +364,8 @@ class ProfileScreensTest {
             open("extracto.csv", readTable("Fecha;Descripción;Valor\n2026-01-02;Tienda;-45.000\n2026-01-03;Nómina;2.000.000\nTotal;;1")!!)
         }
         var sent = emptyList<ImportedRow>()
-        val actions = ImportActions({ sent = it }, {}, {})
+        var undone = false
+        val actions = ImportActions({ sent = it }, { undone = true }, {})
         show { ImportScreen(draft, accounts, categories, FormState(), actions, {}, {}) }
         picture("importar")
         // No category of theirs is for any income: it has to be chosen.
@@ -361,6 +374,8 @@ class ProfileScreensTest {
         touch("Importar 2 movimientos")
         assertEquals(listOf("c1", "s"), sent.map { it.categoryId })
         draft.added = listOf("1")
+        touch("Deshacer lo importado")
+        assertTrue(undone)
         draft.sent = 2
         screen.onNodeWithText("1 ya estaba y no se repitió").assertIsDisplayed()
         picture("importar-listo")
@@ -369,10 +384,69 @@ class ProfileScreensTest {
     @Test
     fun `downloads everything`() {
         var said = ""
-        show { ExportScreen(FormState(), { it(Exported(0, "")) }, { said = it }, {}) }
+        val draft = ExportDraft()
+        show { ExportScreen(draft, FormState(), { draft.ready = Exported(0, "") }, { said = it }, {}) }
         picture("descargar")
         touch("Descargar")
+        screen.waitForIdle()
         assertEquals("Todavía no tienes movimientos para descargar", said)
+    }
+
+    /** Chooses files at once, or later. */
+    private class Chooser(var answer: Uri?) : ActivityResultRegistryOwner {
+        var code: Int? = null
+        override val activityResultRegistry = object : ActivityResultRegistry() {
+            override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
+                code = requestCode
+                if (answer != null) dispatchResult(requestCode, answer)
+            }
+        }
+    }
+
+    private val target = Uri.parse("content://files/nuvora.csv")
+
+    private fun download(draft: ExportDraft, chooser: Chooser, file: OutputStream?): () -> String {
+        var said = ""
+        shadowOf(RuntimeEnvironment.getApplication().contentResolver).registerOutputStreamSupplier(target) { file ?: throw SecurityException("No") }
+        show {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides chooser) {
+                ExportScreen(draft, FormState(), { draft.ready = Exported(2, "uno,dos") }, { said = it }, {})
+            }
+        }
+        return { said }
+    }
+
+    @Test
+    fun `writes the file that was chosen`() {
+        val (draft, file) = ExportDraft() to ByteArrayOutputStream()
+        val said = download(draft, Chooser(target), file)
+        touch("Descargar")
+        screen.waitUntil(5_000) { said().isNotEmpty() }
+        assertEquals("Archivo listo, con 2 movimientos" to "uno,dos", said() to "$file")
+        assertNull(draft.ready)
+    }
+
+    @Test
+    fun `asks again for the file when the app was closed while choosing`() {
+        val (draft, file) = ExportDraft() to ByteArrayOutputStream()
+        val chooser = Chooser(null)
+        val said = download(draft, chooser, file)
+        touch("Descargar")
+        screen.waitForIdle()
+        // What was in memory is gone.
+        draft.ready = null
+        screen.runOnUiThread { chooser.activityResultRegistry.dispatchResult(chooser.code!!, target) }
+        screen.waitForIdle()
+        screen.waitUntil(5_000) { said().isNotEmpty() }
+        assertEquals("uno,dos", "$file")
+    }
+
+    @Test
+    fun `says when the file cannot be written`() {
+        val said = download(ExportDraft(), Chooser(target), null)
+        touch("Descargar")
+        screen.waitUntil(5_000) { said().isNotEmpty() }
+        assertEquals("No se pudo guardar el archivo. Inténtalo de nuevo.", said())
     }
 
     @Test

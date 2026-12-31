@@ -9,6 +9,7 @@ import com.dar3kdev.nuvora.domain.TransactionInput
 import java.io.File
 import java.time.Duration
 import java.time.LocalDate
+import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -121,6 +122,62 @@ class NuvoraViewModelTest {
         untilLoaded()
         assertNull(model.state.value.code)
         assertTrue(model.state.value.notice!!.contains("falta tu código"))
+    }
+
+    @Test
+    fun `the recovery code comes back until the person keeps it`() {
+        model.signUp("ana", "clave-de-prueba")
+        untilLoaded()
+        assertFalse(folder.listFiles()!!.any { "UNO-DOS" in it.readText() })
+        reopen()
+        until("the code") { code == "UNO-DOS" }
+        model.codeKept()
+        until("forgotten") { !File(folder, "recovery-code").exists() }
+        reopen()
+        until("last seen") { book != null }
+        assertNull(model.state.value.code)
+
+        model.createCode("clave-de-prueba")
+        until("another") { code != null && !saving }
+        model.signOut()
+        until("out") { !signedIn && !saving }
+        until("nothing left") { !File(folder, "recovery-code").exists() }
+    }
+
+    @Test
+    fun `what fails late is not of the next form`() {
+        signIn()
+        val route = "DELETE /api/transactions/t"
+        val answer = CountDownLatch(1)
+        server.held[route] = answer
+        server.answers[route] = 409 to """{"error":"No se puede."}"""
+        model.write("Listo", {}) { deleteTransaction("t") }
+        until("saving") { saving }
+        model.leaveForm()
+        answer.countDown()
+        until("answered") { !saving }
+        assertNull(model.state.value.saveError)
+        assertEquals("Lo último no se completó. No se puede.", model.state.value.notice)
+
+        model.write("Listo", {}) { deleteTransaction("t") }
+        until("answered here") { saveError != null && !saving }
+        assertEquals("No se puede.", model.state.value.saveError)
+    }
+
+    @Test
+    fun `an import that stops halfway can be finished or undone later`() {
+        signIn()
+        val draft = model.draftFor(1)
+        draft.added = listOf("1")
+        assertTrue(model.draftFor(2) === draft)
+        model.undoImport()
+        until("undone") { !saving }
+        assertFalse(model.draftFor(3) === draft)
+
+        val left = model.draftFor(4).apply { added = listOf("2") }
+        model.signOut()
+        until("out") { !signedIn && !saving }
+        assertFalse(model.draftFor(4) === left)
     }
 
     @Test

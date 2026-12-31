@@ -18,6 +18,9 @@ import kotlinx.serialization.json.Json
 
 private const val FRESH_MS = 30_000L
 
+/** How many of the ones that do not stay on the phone are remembered, such as searches. */
+private const val MAX_PASSING = 20
+
 /**
  * What the screens that are not always open asked the server. It is remembered to show it again at
  * once, and it stays on the phone to see it without a connection.
@@ -27,6 +30,9 @@ class Answers(private val api: NuvoraApi, private val files: PhoneFiles) {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val memory = mutableMapOf<String, Kept>()
+
+    /** The keys of the ones that do not stay on the phone, from the oldest. */
+    private val passing = LinkedHashSet<String>()
 
     /** What someone asked cannot reach the disk after deleting what was theirs. */
     private val disk = Mutex()
@@ -65,6 +71,14 @@ class Answers(private val api: NuvoraApi, private val files: PhoneFiles) {
         // Someone else can have signed in meanwhile.
         if (asker == owner) {
             memory[key] = Kept(value, SystemClock.elapsedRealtime())
+            if (!keep) {
+                passing -= key
+                passing += key
+                if (passing.size > MAX_PASSING) passing.first().let {
+                    passing -= it
+                    memory -= it
+                }
+            }
             if (keep) {
                 try {
                     onDisk(asker) { files.write(name, json.encodeToString(type, value)) }
@@ -98,6 +112,7 @@ class Answers(private val api: NuvoraApi, private val files: PhoneFiles) {
     suspend fun clear() {
         owner++
         memory.clear()
+        passing.clear()
         withContext(NonCancellable) {
             disk.withLock { withContext(Dispatchers.IO) { files.clear() } }
         }

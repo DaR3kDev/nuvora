@@ -44,6 +44,7 @@ class ImportFileTest {
             plan.rows.map { "${it.type} ${it.amount} ${it.date} ${it.note}" },
         )
         assertEquals(listOf(1), plan.skipped.values.toList())
+        assertEquals("€ – ñ", decode(byteArrayOf(0x80.toByte(), 0x20, 0x96.toByte(), 0x20, 0xF1.toByte())))
     }
 
     @Test

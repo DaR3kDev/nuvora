@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dar3kdev.nuvora.data.ApiException
-import com.dar3kdev.nuvora.data.Exported
 import com.dar3kdev.nuvora.data.NuvoraApi
 import com.dar3kdev.nuvora.data.OfflineException
 import com.dar3kdev.nuvora.data.Outbox
@@ -103,6 +102,7 @@ data class State(
 )
 
 private const val LAST_SEEN = "last-seen.json"
+private const val CODE = "recovery-code"
 private const val FRESH_MS = 60_000L
 private const val SETTLE_MS = 800L
 
@@ -128,8 +128,12 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
     /** Where a notice or a widget wants to go, until the screens can take there. */
     var arriving by mutableStateOf<Place?>(null)
     private var draft = 0 to ImportDraft()
+    private var exporting = 0 to ExportDraft()
 
-    /** What was last seen is written and deleted in order. */
+    /** Grows when a form closes: what fails later is not of the next one. */
+    private var forms = 0
+
+    /** What was last seen, and the code, are written and deleted in order. */
     private val disk = Mutex()
     private var loading: Job? = null
     private var sending: Job? = null
@@ -143,7 +147,10 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
 
     init {
         viewModelScope.launch { outbox.items.collect { items -> mutable.update { it.copy(waiting = items) } } }
-        if (api.hasSession) viewModelScope.launch { showLastSeen() }
+        if (api.hasSession) {
+            viewModelScope.launch { showLastSeen() }
+            viewModelScope.launch { showCode() }
+        }
         viewModelScope.launch { keepOutside() }
     }
 
@@ -212,7 +219,8 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
         enter(api.recover(user, code, password))
     }
 
-    private fun enter(code: String? = null) {
+    private suspend fun enter(code: String? = null) {
+        if (code != null) keep(code)
         // The password was just typed: asking for the PIN too would be redundant.
         lock.unlock()
         mutable.value = blank(signedIn = true).copy(code = code)
@@ -221,10 +229,30 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun createCode(password: String) = save {
         val code = api.createRecoveryCode(password)
+        keep(code)
         mutable.update { it.copy(code = code) }
     }
 
-    fun codeKept() = mutable.update { it.copy(code = null) }
+    fun codeKept() {
+        mutable.update { it.copy(code = null) }
+        viewModelScope.launch(NonCancellable) { onDisk { copies.delete(CODE) } }
+    }
+
+    /** Until the person says they kept it: Android can close the app while they write it down somewhere else. */
+    private suspend fun keep(code: String) = onDisk {
+        try {
+            copies.write(CODE, code)
+        } catch (_: IOException) {
+            // Without space it lasts while the app is open.
+        }
+    }
+
+    private suspend fun showCode() {
+        val code = onDisk { copies.read(CODE) } ?: return
+        mutable.update { if (it.signedIn && it.code == null) it.copy(code = code) else it }
+    }
+
+    private suspend fun <T> onDisk(action: () -> T): T = disk.withLock { withContext(Dispatchers.IO) { action() } }
 
     /** Changes something of the person, and with it maybe their month. */
     fun change(notice: String, onSaved: () -> Unit, action: suspend NuvoraApi.() -> Unit) = save {
@@ -261,6 +289,8 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch { clean() }
         // They are of the accounts of who leaves.
         preferences.change { copy(lastAccountId = "", usualAccountId = "", pocketLooks = emptyMap()) }
+        draft = 0 to ImportDraft()
+        exporting = 0 to ExportDraft()
         loadedAt = null
         scheduled = false
     }
@@ -268,7 +298,10 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
     /** Deletes what the last person saw. It is done to the end, and again before someone signs in. */
     private suspend fun clean() = withContext(NonCancellable) {
         answers.clear()
-        disk.withLock { withContext(Dispatchers.IO) { copies.delete(LAST_SEEN) } }
+        onDisk {
+            copies.delete(LAST_SEEN)
+            copies.delete(CODE)
+        }
     }
 
     /** The month it asks for, or the one on screen. The one of today gives way to the next by itself. */
@@ -370,9 +403,9 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
         finish(if (kept) "Guardado en este teléfono, por enviar" else notice, onSaved)
     }
 
-    /** The file of one opening of its screen: another opening starts without it. */
+    /** The file of one opening of its screen: another opening starts without it, unless it can still be finished or undone. */
     fun draftFor(opening: Int): ImportDraft {
-        if (draft.first != opening) draft = opening to ImportDraft()
+        if (draft.first != opening) draft = opening to (draft.second.takeIf(ImportDraft::isHalfDone) ?: ImportDraft())
         return draft.second
     }
 
@@ -394,7 +427,16 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
         finish("Importación deshecha") {}
     }
 
-    fun export(onReady: (Exported) -> Unit) = save { onReady(api.export()) }
+    fun exportFor(opening: Int): ExportDraft {
+        if (exporting.first != opening) exporting = opening to ExportDraft()
+        return exporting.second
+    }
+
+    fun export() {
+        // Who leaves before it is ready does not get it in the next one.
+        val file = exporting.second
+        save { file.ready = api.export() }
+    }
 
     private fun changed() {
         answers.expire()
@@ -466,16 +508,29 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun say(notice: String) = mutable.update { it.copy(notice = notice) }
     fun forgetNotice() = mutable.update { it.copy(notice = null) }
-    fun forgetSaveError() = mutable.update { it.copy(saveError = null) }
+
+    /** Its form is no longer open, nor what went wrong in it. */
+    fun leaveForm() {
+        forms++
+        mutable.update { it.copy(saveError = null) }
+    }
+
+    /** Their form is closed, so it has no place to say it. */
+    fun failedLate(reason: String) {
+        if (state.value.signedIn) say("Lo último no se completó. $reason")
+    }
 
     private fun save(action: suspend () -> Unit) {
         if (state.value.saving) return
+        val form = forms
         viewModelScope.launch {
             mutable.update { it.copy(saving = true, saveError = null) }
             try {
                 action()
             } catch (reason: ApiException) {
-                if (!ended(reason)) mutable.update { it.copy(saveError = reason.message) }
+                if (!ended(reason)) {
+                    if (form == forms) mutable.update { it.copy(saveError = reason.message) } else failedLate(reason.message.orEmpty())
+                }
             } finally {
                 mutable.update { it.copy(saving = false) }
             }

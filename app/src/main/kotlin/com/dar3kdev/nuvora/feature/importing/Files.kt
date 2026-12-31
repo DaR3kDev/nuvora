@@ -1,20 +1,25 @@
 package com.dar3kdev.nuvora.feature.importing
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.dar3kdev.nuvora.ExportDraft
 import com.dar3kdev.nuvora.ImportDraft
 import com.dar3kdev.nuvora.data.Exported
 import com.dar3kdev.nuvora.design.CardBox
@@ -69,17 +74,39 @@ private fun open(context: Context, file: Uri): Pair<String, Table> {
         context.contentResolver.openInputStream(file)?.use { it.readNBytesUpTo(MAX_FILE_BYTES + 1) }
     } catch (_: IOException) {
         null
-    } catch (_: SecurityException) {
+    } catch (_: RuntimeException) {
+        // Each app that keeps files fails in its own way.
         null
     } ?: throw BadFile("No se pudo abrir el archivo. Inténtalo de nuevo.")
     if (bytes.size > MAX_FILE_BYTES) throw BadFile("El archivo es demasiado grande. Descárgalo por partes, mes a mes.")
     val table = readTable(decode(bytes))
         ?: throw BadFile("No es un archivo CSV. En Excel, guárdalo como «CSV» e inténtalo de nuevo.")
     if (table.rows.size > MAX_FILE_ROWS) throw BadFile("Tiene más de $MAX_FILE_ROWS filas. Descárgalo por partes, mes a mes.")
-    val name = context.contentResolver.query(file, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-        if (it.moveToFirst()) it.getString(0) else null
+    val name = try {
+        context.contentResolver.query(file, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
+    } catch (_: RuntimeException) {
+        null
     }
     return (name ?: "Tu archivo") to table
+}
+
+private fun save(context: Context, file: Uri, exported: Exported): Boolean = try {
+    context.contentResolver.openOutputStream(file, "wt")?.use { it.write(exported.csv.toByteArray()) } != null
+} catch (_: IOException) {
+    false
+} catch (_: RuntimeException) {
+    false
+}
+
+/** Few phones have no app to choose files. */
+private fun <T> ActivityResultLauncher<T>.launchOrSay(input: T, say: (String) -> Unit): Boolean = try {
+    launch(input)
+    true
+} catch (_: ActivityNotFoundException) {
+    say("Tu teléfono no tiene una app para elegir archivos.")
+    false
 }
 
 private fun java.io.InputStream.readNBytesUpTo(limit: Int): ByteArray {
@@ -118,7 +145,7 @@ fun ImportScreen(
         }
     }
     // Phones call a CSV by many names.
-    val pick = { picking.launch(arrayOf("*/*")) }
+    val pick: () -> Unit = { picking.launchOrSay(arrayOf("*/*"), actions.say) }
     Page("Importar movimientos", onBack) {
         val table = draft.table
         val sent = draft.sent
@@ -151,7 +178,7 @@ fun ImportScreen(
                 val plan = remember(table, draft.columns, choices, accounts, categories) {
                     toMovements(table, draft.columns, accounts, categories, choices)
                 }
-                Import(draft, table, plan, choices, accounts, categories, form, actions.send, pick)
+                Import(draft, table, plan, choices, accounts, categories, form, actions, pick)
             }
         }
     }
@@ -166,7 +193,7 @@ private fun Import(
     accounts: List<Account>,
     categories: List<Category>,
     form: FormState,
-    onSend: (List<ImportedRow>) -> Unit,
+    actions: ImportActions,
     onPick: () -> Unit,
 ) {
     val rows = plan.rows
@@ -226,8 +253,11 @@ private fun Import(
     MainButton(
         if (form.saving) "Importando…" else "Importar ${count(rows.size, "movimiento", "movimientos")}",
         enabled = !form.saving && missing == null,
-    ) { onSend(rows) }
-    SecondButton("Elegir otro archivo", enabled = !form.saving, onClick = onPick)
+    ) { actions.send(rows) }
+    if (draft.isHalfDone && !form.saving) {
+        Quiet("${count(draft.added.size, "movimiento ya quedó guardado", "movimientos ya quedaron guardados")}. Toca Importar para seguir con el resto.")
+        SecondButton("Deshacer lo importado", onClick = actions.undo)
+    } else SecondButton("Elegir otro archivo", enabled = !form.saving, onClick = onPick)
 }
 
 private const val SHOWN = 5
@@ -263,28 +293,39 @@ private fun Preview(plan: ImportPlan, accounts: List<Account>, categories: List<
 }
 
 @Composable
-fun ExportScreen(form: FormState, onAsk: ((Exported) -> Unit) -> Unit, say: (String) -> Unit, onBack: () -> Unit) {
+fun ExportScreen(draft: ExportDraft, form: FormState, onAsk: () -> Unit, say: (String) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var ready by remember { mutableStateOf<Exported?>(null) }
+    // Android can close the app while the person chooses: then it is asked for again.
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    var target by rememberSaveable { mutableStateOf<Uri?>(null) }
     val saving = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { file ->
-        val exported = ready
-        ready = null
-        if (file != null && exported != null) {
-            scope.launch {
-                val saved = withContext(Dispatchers.IO) {
-                    try {
-                        context.contentResolver.openOutputStream(file, "wt")?.use { it.write(exported.csv.toByteArray()) } != null
-                    } catch (_: IOException) {
-                        false
-                    }
-                }
-                say(
-                    if (saved) "Archivo listo, con ${count(exported.count, "movimiento", "movimientos")}"
-                    else "No se pudo guardar el archivo. Inténtalo de nuevo.",
-                )
+        choosing = false
+        target = file
+        if (file == null) draft.ready = null
+        else if (draft.ready == null) onAsk()
+    }
+    val ready = draft.ready
+    LaunchedEffect(ready, target) {
+        if (ready == null || choosing) return@LaunchedEffect
+        val file = target
+        if (file == null && ready.count > 0) {
+            choosing = true
+            if (!saving.launchOrSay("nuvora-${LocalDate.now()}.csv", say)) {
+                choosing = false
+                draft.ready = null
             }
+            return@LaunchedEffect
         }
+        say(
+            when {
+                file == null || ready.count == 0 -> "Todavía no tienes movimientos para descargar"
+                withContext(Dispatchers.IO) { save(context, file, ready) } ->
+                    "Archivo listo, con ${count(ready.count, "movimiento", "movimientos")}"
+                else -> "No se pudo guardar el archivo. Inténtalo de nuevo."
+            },
+        )
+        target = null
+        draft.ready = null
     }
     Page("Descargar datos", onBack) {
         Text(
@@ -292,15 +333,7 @@ fun ExportScreen(form: FormState, onAsk: ((Exported) -> Unit) -> Unit, say: (Str
                 "o en Hojas de cálculo de Google.",
         )
         if (form.error != null) ErrorText(form.error)
-        MainButton(if (form.saving) "Un momento…" else "Descargar", enabled = !form.saving) {
-            onAsk {
-                if (it.count == 0) say("Todavía no tienes movimientos para descargar")
-                else {
-                    ready = it
-                    saving.launch("nuvora-${LocalDate.now()}.csv")
-                }
-            }
-        }
+        MainButton(if (form.saving) "Un momento…" else "Descargar", enabled = !form.saving, onClick = onAsk)
         Quiet("El archivo no tiene contraseña: guárdalo donde solo tú puedas verlo.")
     }
 }

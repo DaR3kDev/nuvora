@@ -125,5 +125,5 @@ Cada paso se publica solo y deja la app funcionando.
 3. **Mover carpetas (hecho)** a `domain`, `data`, `design` y `feature`, sin cambiar código.
 4. **Una funcionalidad de prueba (hecho):** Deudas, con su ViewModel y sin `NuvoraApi` en la pantalla. El resultado está en el
    [ADR 0003](adr/0003-mvvm-con-stateflow.md#resultado-con-deudas).
-5. **Sacar el estado de Compose (hecho)** de `Saved`, `Answers`, `AppLock` y `Updater`. Quedan `ImportDraft`, el borrador del CSV,
-   y `arriving`, en `NuvoraViewModel`: solo los usa la pantalla.
+5. **Sacar el estado de Compose (hecho)** de `Saved`, `Answers`, `AppLock` y `Updater`. Quedan `ImportDraft` y `ExportDraft`, los
+   archivos que entran y salen, y `arriving`, en `NuvoraViewModel`: solo los usa la pantalla.

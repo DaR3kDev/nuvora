@@ -40,6 +40,7 @@ class DebtsViewModelTest {
     /** What the rest of the app is told. */
     private val told = mutableListOf<String>()
     private val refused = mutableListOf<ApiException>()
+    private val late = mutableListOf<String>()
     private var done = 0
 
     init {
@@ -55,7 +56,7 @@ class DebtsViewModelTest {
     private fun open(forForm: Boolean = false): DebtsViewModel {
         store.clear()
         store = ViewModelStore()
-        return DebtsViewModel(app.api, app.answers, forForm, { told += it }, { refused += it; it is SignedOutException })
+        return DebtsViewModel(app.api, app.answers, forForm, { told += it }, { refused += it; it is SignedOutException }, { late += it })
             .also { store.put("debts", it) }
     }
 
@@ -92,6 +93,21 @@ class DebtsViewModelTest {
         model.retry()
         until("loaded") { model.state.value.debts != null }
         assertNull(model.state.value.loadError)
+    }
+
+    @Test
+    fun `what fails after leaving is said by the app`() {
+        val model = loaded()
+        val answer = CountDownLatch(1)
+        server.held[PAY] = answer
+        server.answers[PAY] = 409 to """{"error":"Ya está pagada."}"""
+        model.pay(300)
+        until("asked") { server.timesAsked(PAY) == 1 }
+        store.clear()
+        answer.countDown()
+        until("said") { late.isNotEmpty() }
+        assertEquals(listOf("Ya está pagada."), late)
+        assertEquals(0, done)
     }
 
     @Test

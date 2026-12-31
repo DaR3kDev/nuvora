@@ -9,7 +9,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -139,6 +142,19 @@ class PlanningScreensTest {
         picture("buscar")
         screen.onNodeWithText("Taxi").performClick()
         assertEquals(Screen.Movement(Kind.Expense, "t2"), opened)
+    }
+
+    @Test
+    fun `what was found stays while the next search is on its way`() {
+        show {
+            SearchScreen({ if (it.text == "taxi") Asked(Found(listOf(taxi), 1, 0, 12_000, emptyList())) else Asked(null) }, open, {})
+        }
+        val field = screen.onNodeWithText("Mercado, taxi, 25.000")
+        field.performTextInput("taxi")
+        screen.waitUntil(5_000) { screen.onAllNodesWithText("Taxi").fetchSemanticsNodes().isNotEmpty() }
+        screen.onNode(hasSetTextAction() and hasText("taxi")).performTextInput("s")
+        screen.mainClock.advanceTimeBy(1_000)
+        screen.onNodeWithText("Taxi").assertExists()
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.dar3kdev.nuvora.feature.movements
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,9 +11,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.dar3kdev.nuvora.design.Choice
 import com.dar3kdev.nuvora.design.Choices
 import com.dar3kdev.nuvora.design.Empty
@@ -66,7 +70,12 @@ fun SearchScreen(search: @Composable (SearchQuery) -> Asked<Found>, onOpen: (Scr
         }
         if (!asked.isEmpty) {
             val answer = search(asked)
-            answer.value?.let { Results(it, onOpen) } ?: Missing(answer)
+            // The ones before stay while the next ones come: the screen does not blink at every word.
+            var last by remember { mutableStateOf<Found?>(null) }
+            LaunchedEffect(answer.value) { if (answer.value != null) last = answer.value }
+            val found = answer.value ?: last.takeIf { answer.error == null }
+            if (found == null) Missing(answer)
+            else Column(Modifier.alpha(if (answer.value == null) 0.5f else 1f), Arrangement.spacedBy(24.dp)) { Results(found, onOpen) }
         }
     }
 }

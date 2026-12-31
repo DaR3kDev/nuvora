@@ -149,7 +149,7 @@ private fun SignedOut(state: State, model: NuvoraViewModel) {
         door = Door.SignIn
     }
     val back = {
-        model.forgetSaveError()
+        model.leaveForm()
         door = Door.Arrival
     }
     BackHandler(door != Door.Arrival) { back() }
@@ -167,7 +167,7 @@ private fun SignedOut(state: State, model: NuvoraViewModel) {
             }
             Door.SignIn -> SignInScreen(
                 state.saving, state.saveError,
-                SignInActions(model::signIn, model::signUp, model::recover, model::forgetSaveError), first, back,
+                SignInActions(model::signIn, model::signUp, model::recover, model::leaveForm), first, back,
             )
         }
     }
@@ -191,7 +191,7 @@ private fun SignedIn(state: State, lock: LockState, model: NuvoraViewModel) {
         model.forgetNotice()
     }
     // What went wrong in one form is not of the next one.
-    LaunchedEffect(opening?.key) { model.forgetSaveError() }
+    LaunchedEffect(opening?.key) { model.leaveForm() }
     val arriving = model.arriving
     LaunchedEffect(arriving, book != null) {
         if (arriving == null || book == null) return@LaunchedEffect
@@ -442,7 +442,7 @@ private fun Opened(
             model.draftFor(key), book.openAccounts, book.categories, form,
             ImportActions(model::importRows, model::undoImport, model::say), open, back,
         )
-        Screen.ExportData -> ExportScreen(form, model::export, model::say, back)
+        Screen.ExportData -> ExportScreen(model.exportFor(key), form, model::export, model::say, back)
     }
 }
 

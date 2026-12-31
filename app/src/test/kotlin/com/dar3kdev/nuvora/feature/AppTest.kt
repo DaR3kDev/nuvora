@@ -185,6 +185,25 @@ class AppTest {
         }
     }
 
+    @Test
+    fun `leaving while the file is prepared does not close the app`() = open(Place(screen = Screen.ExportData)) { activity ->
+        val route = "GET /api/export"
+        val answer = CountDownLatch(1)
+        app.server.answers[route] = 200 to """{"count":1,"csv":"a"}"""
+        app.server.held[route] = answer
+        touch("Descargar")
+        until("asked") { app.server.timesAsked(route) == 1 }
+        touchIcon("Volver")
+        gone("Descargar datos")
+        answer.countDown()
+        until("answered") {
+            var saving = true
+            activity.onActivity { saving = ViewModelProvider(it)[NuvoraViewModel::class.java].state.value.saving }
+            !saving
+        }
+        see("Libre para gastar")
+    }
+
     private fun touch(text: String) {
         see(text)
         screen.onAllNodesWithText(text).onLast().performClick()

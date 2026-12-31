@@ -18,7 +18,7 @@ import com.dar3kdev.nuvora.navigation.Screen
 fun DebtsRoute(screen: Screen, app: NuvoraViewModel, accounts: List<Account>, navigator: Navigator) {
     val isForm = screen is Screen.DebtEditor || screen is Screen.Payment
     val model = viewModel(rememberViewModelStoreOwner()) {
-        DebtsViewModel(app.phone.api, app.answers, isForm, app::afterChange, app::ended)
+        DebtsViewModel(app.phone.api, app.answers, isForm, app::afterChange, app::ended, app::failedLate)
     }
     val state by model.state.collectAsStateWithLifecycle()
     val form = FormState(state.saving, state.saveError)

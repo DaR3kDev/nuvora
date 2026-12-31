@@ -22,7 +22,7 @@ de esas sigue entrando.
 
 Nuvora no pide correo, así que una contraseña olvidada solo se cambia con el **código de recuperación**:
 
-- Se muestra una sola vez, al crear la cuenta. Quien ya tenía una lo crea en Perfil › Código de recuperación.
+- Se muestra al crear la cuenta, hasta que se toca «Ya lo guardé»; después no se puede volver a ver. Quien ya tenía una lo crea en Perfil › Código de recuperación.
 - En «Olvidé mi contraseña» se escribe con el usuario y una contraseña nueva. Los demás dispositivos tienen que
   volver a entrar, y Nuvora entrega otro código, porque cada uno sirve una vez.
 - Crear uno nuevo anula el anterior. **Sin la contraseña ni el código no hay forma de entrar.**
@@ -101,7 +101,8 @@ muestra cómo quedarían antes de guardar.
 - Si el archivo no dice la cuenta, la categoría o si algo es gasto o ingreso, se elige una vez para todos.
 - Importar el mismo archivo otra vez en la misma cuenta no repite nada. Lo que ya se había anotado a mano sí se repetiría.
 - Los ingresos importados no se reparten en las cajitas.
-- Se puede deshacer justo después de importar, antes de salir de la pantalla.
+- Se puede deshacer justo después de importar, antes de salir de la pantalla. Si se corta a la mitad, al volver a la
+  pantalla se puede seguir o deshacer, mientras no se cierre la app.
 - Admite hasta 5.000 filas. Un archivo de Excel (.xlsx) hay que guardarlo antes como CSV.
 
 ## Archivar una cuenta

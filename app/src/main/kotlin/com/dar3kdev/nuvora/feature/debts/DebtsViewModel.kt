@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -41,6 +42,8 @@ class DebtsViewModel(
     private val onChanged: (notice: String) -> Unit,
     /** Whether it was because the session ended, and then the app leaves. */
     private val onRefused: (ApiException) -> Boolean,
+    /** What could not be saved, when its form is no longer there to say it. */
+    private val onFailedLate: (reason: String) -> Unit,
 ) : ViewModel() {
     private val question = Questions.debts
     private val mutable = MutableStateFlow(
@@ -100,7 +103,9 @@ class DebtsViewModel(
                 ensureActive()
                 onDone()
             } catch (reason: ApiException) {
-                if (!onRefused(reason)) mutable.update { it.copy(saveError = reason.message) }
+                if (!onRefused(reason)) {
+                    if (isActive) mutable.update { it.copy(saveError = reason.message) } else onFailedLate(reason.message.orEmpty())
+                }
             } finally {
                 mutable.update { it.copy(saving = false) }
             }
