@@ -14,6 +14,7 @@ import com.dar3kdev.nuvora.platform.saved
 import com.dar3kdev.nuvora.widgets.WidgetBoard
 import com.dar3kdev.nuvora.widgets.WidgetSettings
 import java.io.File
+import java.time.LocalDate
 
 open class NuvoraApp : Application(), Configuration.Provider {
     /** The works in the background start when they are first needed, not with the app. */
@@ -40,6 +41,9 @@ open class NuvoraApp : Application(), Configuration.Provider {
     val board by lazy { WidgetBoard(this) }
     val outside by lazy { Outside(this) }
     val updater by lazy { Updater(this) }
+
+    /** Asked each time: the app can stay open from one month to the next. */
+    open fun today(): LocalDate = LocalDate.now()
 
     override fun onCreate() {
         super.onCreate()

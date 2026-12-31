@@ -69,7 +69,9 @@ import com.dar3kdev.nuvora.domain.rules.formatMoney
 import com.dar3kdev.nuvora.domain.rules.formatPercent
 import com.dar3kdev.nuvora.domain.rules.goalPercent
 import com.dar3kdev.nuvora.domain.rules.parsePercent
+import com.dar3kdev.nuvora.feature.shared.Asked
 import com.dar3kdev.nuvora.feature.shared.Change
+import com.dar3kdev.nuvora.feature.shared.Missing
 import com.dar3kdev.nuvora.feature.shared.NoAccounts
 import com.dar3kdev.nuvora.feature.shared.PocketBox
 import com.dar3kdev.nuvora.feature.shared.PocketLooks
@@ -197,9 +199,7 @@ fun PocketScreen(
     pocket: Pocket?,
     /** All of them: its tone depends on how full the others are. */
     pockets: List<Pocket>,
-    /** Nothing while it is on its way. */
-    history: List<PocketMovement>?,
-    offline: Boolean,
+    history: Asked<List<PocketMovement>>,
     form: FormState,
     onOpen: (Screen) -> Unit,
     write: Write,
@@ -211,6 +211,7 @@ fun PocketScreen(
         return
     }
     val (id, name) = pocket
+    val movements = history.value
     var deleting by remember { mutableStateOf(false) }
     Page(
         name,
@@ -243,15 +244,15 @@ fun PocketScreen(
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Title("Historial")
-            if (history == null) Quiet(if (offline) "Sin conexión no se puede ver el historial." else "Cargando…")
-            else if (history.isEmpty()) Quiet("Aquí verás cada aporte, retiro y traslado.")
-            else CardBox { for (one in history) HistoryRow(one, id) }
+            if (movements == null) Missing(history)
+            else if (movements.isEmpty()) Quiet("Aquí verás cada aporte, retiro y traslado.")
+            else CardBox { for (one in movements) HistoryRow(one, id) }
         }
         if (pocket.status != PocketStatus.Archived) {
             Folded("Aspecto", "Su color y su icono") { PocketLooks(id, change) }
         }
         Folded("Estado", titleOf(pocket.status)) {
-            val kept = if (history?.isNotEmpty() == true) " Como ya tiene movimientos, no se puede eliminar." else ""
+            val kept = if (movements?.isNotEmpty() == true) " Como ya tiene movimientos, no se puede eliminar." else ""
             Quiet(hintOf(pocket.status) + kept)
             if (form.error != null) ErrorText(form.error)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -261,7 +262,7 @@ fun PocketScreen(
                     }
                 }
                 // One that has held money keeps its history: it can only be archived.
-                if (history?.isEmpty() == true) {
+                if (movements?.isEmpty() == true) {
                     SecondButton("Eliminar", enabled = !form.saving) { deleting = true }
                 }
             }

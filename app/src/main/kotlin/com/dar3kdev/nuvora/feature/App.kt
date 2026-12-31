@@ -102,6 +102,7 @@ import com.dar3kdev.nuvora.feature.settings.RemindersScreen
 import com.dar3kdev.nuvora.feature.settings.WidgetsScreen
 import com.dar3kdev.nuvora.feature.settings.rememberNoticePermission
 import com.dar3kdev.nuvora.feature.settings.test
+import com.dar3kdev.nuvora.feature.shared.Asked
 import com.dar3kdev.nuvora.feature.shared.Loaded
 import com.dar3kdev.nuvora.feature.shared.LocalPreferences
 import com.dar3kdev.nuvora.feature.shared.WaitingActions
@@ -286,7 +287,8 @@ private fun Opened(
     val form = FormState(state.saving, state.saveError)
     val write: Write = { notice, onSaved, action -> model.write(notice, onSaved, action) }
     val account: Write = { notice, onSaved, action -> model.change(notice, onSaved, action) }
-    val back = navigator::back
+    // Also what a form does once it is saved, when it may no longer be open.
+    val back: () -> Unit = { navigator.close(key) }
     val open = navigator::open
     val phone = model.phone
     val now = currentMonth(state)
@@ -326,20 +328,19 @@ private fun Opened(
             )
         }
         is Screen.AccountEditor -> AccountEditor(
-            book.accounts.find { it.id == screen.id }, form, write, back, navigator::home,
+            book.accounts.find { it.id == screen.id }, form, write, back,
+            // The screen of that account has nothing left to show.
+            onDeleted = { if (navigator.close(key)) navigator.home() },
         )
         is Screen.Pocket -> {
             val pocket = book.pockets.find { it.id == screen.id }
-            // Also after each change, which leaves another balance or another book.
-            LaunchedEffect(screen.id, book) { if (pocket != null) model.loadHistory(pocket.id) }
-            val history = state.history?.takeIf { it.first == screen.id }?.second
-            PocketScreen(
-                pocket, book.pockets, history, state.offline, form, navigator::open, write, model.preferences::change, back,
-            )
+            val history = if (pocket == null) Asked(emptyList())
+            else model.ask("pocket-${pocket.id}", keep = false) { pocketMovements(pocket.id) }
+            PocketScreen(pocket, book.pockets, history, form, open, write, model.preferences::change, back)
         }
         is Screen.PocketEditor -> PocketEditor(
             book.pockets.find { it.id == screen.id }, book.openAccounts, form, write, open, back,
-            onCreated = { navigator.replace(Screen.Pocket(it)) },
+            onCreated = { navigator.replace(key, Screen.Pocket(it)) },
         )
         is Screen.PocketMove -> PocketMoveEditor(screen, book, form, write, back)
         Screen.Search -> SearchScreen(

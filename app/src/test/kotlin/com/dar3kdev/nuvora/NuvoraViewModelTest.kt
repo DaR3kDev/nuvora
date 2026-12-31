@@ -3,10 +3,12 @@ package com.dar3kdev.nuvora
 import android.os.Looper
 import androidx.lifecycle.ViewModelStore
 import com.dar3kdev.nuvora.data.Waiting
+import com.dar3kdev.nuvora.domain.Month
 import com.dar3kdev.nuvora.domain.MovementType
 import com.dar3kdev.nuvora.domain.TransactionInput
 import java.io.File
 import java.time.Duration
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -150,6 +152,39 @@ class NuvoraViewModelTest {
             !loading && server.timesAsked(SUMMARY) > times
         }
         assertEquals(times + 1, server.timesAsked(SUMMARY))
+    }
+
+    /** The app comes back after a while. */
+    private fun comeBack(day: LocalDate) {
+        app.day = day
+        val before = model.state.value.book
+        ShadowSystemClock.advanceBy(Duration.ofHours(12))
+        until("read again") {
+            // It does nothing while the previous one ends, nor after reading.
+            model.refresh()
+            book !== before && !loading
+        }
+    }
+
+    private fun month() = model.state.value.book?.month?.key
+
+    @Test
+    fun `a new month shows up by itself, unless another one was chosen`() {
+        app.day = LocalDate.of(2026, 12, 31)
+        signIn()
+        assertEquals("2026-12", month())
+        comeBack(LocalDate.of(2027, 1, 1))
+        assertEquals("2027-01", month())
+
+        model.load(Month("2026-11"))
+        until("the chosen one") { book?.month?.key == "2026-11" && !loading }
+        comeBack(LocalDate.of(2027, 1, 2))
+        assertEquals("2026-11", month())
+
+        model.load(Month("2027-01"))
+        until("back to today") { book?.month?.key == "2027-01" && !loading }
+        comeBack(LocalDate.of(2027, 2, 1))
+        assertEquals("2027-02", month())
     }
 
     @Test

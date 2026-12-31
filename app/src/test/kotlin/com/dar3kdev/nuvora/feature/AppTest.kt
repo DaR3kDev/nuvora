@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
@@ -27,10 +29,12 @@ import com.dar3kdev.nuvora.navigation.Screen
 import com.dar3kdev.nuvora.navigation.opening
 import com.dar3kdev.nuvora.phoneKeys
 import java.security.Security
+import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -136,6 +140,49 @@ class AppTest {
         see("Hay una versión nueva de Nuvora")
         app.updater.postpone()
         until("gone") { screen.onAllNodesWithText("Hay una versión nueva de Nuvora").fetchSemanticsNodes().isEmpty() }
+    }
+
+    private fun gone(text: String) = until("gone: $text") { screen.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty() }
+
+    @Test
+    fun `what is saved late closes its form, and no other screen`() = open(Place(screen = Screen.CategoryEditor())) { activity ->
+        see("Nueva categoría")
+        screen.onNodeWithText("Nombre").performTextInput("Mascotas")
+        val answer = CountDownLatch(1)
+        app.server.held["POST /api/categories"] = answer
+        screen.onNodeWithText("Guardar").performClick()
+        see("Guardando…")
+        touchIcon("Volver")
+        touchIcon("Perfil")
+        see("Seguridad y datos")
+        answer.countDown()
+        see("Categoría creada: Mascotas")
+        activity.onActivity { assertFalse(ViewModelProvider(it)[NuvoraViewModel::class.java].state.value.saving) }
+        screen.waitForIdle()
+        screen.onNodeWithText("Seguridad y datos").assertExists()
+    }
+
+    @Test
+    fun `what is saved closes its form`() = open(Place(screen = Screen.CategoryEditor())) {
+        see("Nueva categoría")
+        screen.onNodeWithText("Nombre").performTextInput("Mascotas")
+        screen.onNodeWithText("Guardar").performClick()
+        gone("Nueva categoría")
+        see("Libre para gastar")
+    }
+
+    @Test
+    fun `the history of a pocket says when it fails, and can be asked again`() {
+        val route = "GET /api/pockets/p1/movements"
+        app.server.answers["GET /api/pockets"] =
+            200 to """[{"id":"p1","name":"Viaje","accountId":"a1","accountName":"Efectivo","balance":10,"status":"active"}]"""
+        app.server.answers[route] = 500 to "{}"
+        open(Place(screen = Screen.Pocket("p1"))) {
+            see("Reintentar")
+            app.server.answers -= route
+            screen.onNodeWithText("Reintentar").performScrollTo().performClick()
+            see("Aquí verás cada aporte, retiro y traslado.")
+        }
     }
 
     private fun touch(text: String) {

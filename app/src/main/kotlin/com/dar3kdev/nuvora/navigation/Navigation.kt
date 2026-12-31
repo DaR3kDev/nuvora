@@ -88,13 +88,21 @@ class Navigator(opened: List<Opening> = emptyList()) {
         stack.removeLastOrNull()
     }
 
-    /** Goes back to what was before the current one, not to it. */
-    fun replace(screen: Screen) {
-        back()
-        open(screen)
+    /**
+     * Closes that one and none other: what it saved can end after the person left, with another screen
+     * open. Then there is nothing to close. Says whether it was the one on top.
+     */
+    fun close(key: Int): Boolean {
+        val wasOnTop = current?.key == key
+        stack.removeAll { it.key == key }
+        return wasOnTop
     }
 
-    /** After deleting what the previous screen shows. */
+    /** Goes back to what was before that one, not to it. */
+    fun replace(key: Int, screen: Screen) {
+        if (close(key)) open(screen)
+    }
+
     fun home() = stack.clear()
 }
 

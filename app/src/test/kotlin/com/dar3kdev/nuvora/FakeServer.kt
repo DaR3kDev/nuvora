@@ -3,6 +3,7 @@ package com.dar3kdev.nuvora
 import com.dar3kdev.nuvora.data.NuvoraApi
 import com.dar3kdev.nuvora.data.SessionStore
 import java.security.Security
+import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -69,6 +70,8 @@ class FakeServer : AutoCloseable {
 class FakeServerApp : NuvoraApp() {
     val server by lazy(::FakeServer)
     private var cookies = emptyList<String>()
+    var day: LocalDate = LocalDate.now()
+    override fun today() = day
 
     init {
         Security.addProvider(FakeProvider())

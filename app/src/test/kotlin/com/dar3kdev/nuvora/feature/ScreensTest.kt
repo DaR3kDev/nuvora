@@ -56,6 +56,7 @@ import com.dar3kdev.nuvora.feature.pockets.PocketMoveEditor
 import com.dar3kdev.nuvora.feature.pockets.PocketScreen
 import com.dar3kdev.nuvora.feature.session.SignInActions
 import com.dar3kdev.nuvora.feature.session.SignInScreen
+import com.dar3kdev.nuvora.feature.shared.Asked
 import com.dar3kdev.nuvora.feature.shared.Create
 import com.dar3kdev.nuvora.feature.shared.NuvoraTheme
 import com.dar3kdev.nuvora.feature.shared.WaitingActions
@@ -395,7 +396,7 @@ class ScreensTest {
             PocketMovement("m1", PocketMoveType.Deposit, "manual", 500_000, "p1", note = "Prima", date = today),
             PocketMovement("m2", PocketMoveType.Withdrawal, "manual", 50_000, null, note = "", date = "2026-12-10"),
         )
-        show { PocketScreen(book.pockets[0], book.pockets, history, false, FormState(), { opened = it }, write, {}, {}) }
+        show { PocketScreen(book.pockets[0], book.pockets, Asked(history), FormState(), { opened = it }, write, {}, {}) }
         picture("cajita")
         screen.onNodeWithText("Retirar").performClick()
         assertEquals(Screen.PocketMove("p1", PocketMoveType.Withdrawal), opened)

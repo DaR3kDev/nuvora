@@ -23,14 +23,12 @@ import com.dar3kdev.nuvora.domain.ImportedRow
 import com.dar3kdev.nuvora.domain.Month
 import com.dar3kdev.nuvora.domain.Movement
 import com.dar3kdev.nuvora.domain.Pocket
-import com.dar3kdev.nuvora.domain.PocketMovement
 import com.dar3kdev.nuvora.domain.Summary
 import com.dar3kdev.nuvora.domain.Transaction
 import com.dar3kdev.nuvora.domain.Transfer
 import com.dar3kdev.nuvora.domain.User
 import com.dar3kdev.nuvora.navigation.Place
 import java.io.IOException
-import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -93,8 +91,6 @@ data class State(
     /** New movements that are only on this phone, from the oldest. */
     val waiting: List<Waiting> = emptyList(),
     val sending: Boolean = false,
-    /** Of the pocket that is open, by its id. */
-    val history: Pair<String, List<PocketMovement>>? = null,
     val loading: Boolean = false,
     val loadError: String? = null,
     /** Something is being saved: its button waits. */
@@ -141,6 +137,9 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
     /** Nothing until something was read from the server since the app opened. */
     private var loadedAt: Long? = null
     private var scheduled = false
+
+    /** Whether the month on screen is the one of today, and not one that the person went to see. */
+    private var followsToday = true
 
     init {
         viewModelScope.launch { outbox.items.collect { items -> mutable.update { it.copy(waiting = items) } } }
@@ -272,7 +271,7 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
         disk.withLock { withContext(Dispatchers.IO) { copies.delete(LAST_SEEN) } }
     }
 
-    /** The month it asks for, or the one on screen. */
+    /** The month it asks for, or the one on screen. The one of today gives way to the next by itself. */
     fun load(month: Month? = null) {
         loading?.cancel()
         loading = viewModelScope.launch {
@@ -282,8 +281,8 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
                 val opening = loadedAt == null
                 val user = state.value.user?.takeUnless { opening } ?: api.user()
                 val shown = month
-                    ?: state.value.book?.month?.takeUnless { opening }
-                    ?: Month.of(LocalDate.now(), user.monthStart ?: 1)
+                    ?: state.value.book?.month?.takeUnless { opening || followsToday }
+                    ?: monthOfToday(user)
                 show(user, read(shown))
                 recordScheduled(user, shown)
                 sendWaiting()
@@ -299,10 +298,13 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    private fun monthOfToday(user: User) = Month.of(phone.today(), user.monthStart ?: 1)
+
     private suspend fun show(user: User, book: Book) {
-        val today = "${LocalDate.now()}"
+        val today = "${phone.today()}"
         outbox.open(user.id)
         loadedAt = SystemClock.elapsedRealtime()
+        followsToday = book.month == monthOfToday(user)
         mutable.update { it.copy(user = user, book = book, readOn = today, offline = false, loading = false) }
         disk.withLock {
             if (!state.value.signedIn) return
@@ -343,19 +345,6 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
     fun reload() {
         answers.expire()
         load()
-    }
-
-    fun loadHistory(pocketId: String) {
-        viewModelScope.launch {
-            try {
-                val movements = api.pocketMovements(pocketId)
-                mutable.update { it.copy(history = pocketId to movements) }
-            } catch (_: OfflineException) {
-                mutable.update { it.copy(offline = true) }
-            } catch (reason: ApiException) {
-                if (!ended(reason)) mutable.update { it.copy(loadError = reason.message) }
-            }
-        }
     }
 
     /** Changes something on the server and then reads everything again. */
