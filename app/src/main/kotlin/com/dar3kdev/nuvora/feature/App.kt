@@ -33,8 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -71,9 +69,7 @@ import com.dar3kdev.nuvora.feature.home.home
 import com.dar3kdev.nuvora.feature.importing.ExportScreen
 import com.dar3kdev.nuvora.feature.importing.ImportActions
 import com.dar3kdev.nuvora.feature.importing.ImportScreen
-import com.dar3kdev.nuvora.feature.movements.Limits
-import com.dar3kdev.nuvora.feature.movements.MovementEditor
-import com.dar3kdev.nuvora.feature.movements.SearchScreen
+import com.dar3kdev.nuvora.feature.movements.MovementsRoute
 import com.dar3kdev.nuvora.feature.pockets.PocketEditor
 import com.dar3kdev.nuvora.feature.pockets.PocketsRoute
 import com.dar3kdev.nuvora.feature.profile.DeleteAccountScreen
@@ -292,36 +288,10 @@ private fun Opened(
     val phone = model.phone
     val now = currentMonth(state)
     when (screen) {
-        is Screen.Movement -> {
-            var kind by rememberSaveable { mutableStateOf(screen.kind) }
-            var round by rememberSaveable { mutableIntStateOf(0) }
-            val preferences = LocalPreferences.current
-            val earlier = model.ask(Questions.transactions(now.shift(-1))).value.orEmpty()
-            key(round) {
-                MovementEditor(
-                    screen.copy(kind = kind), book, listOf(preferences.usualAccountId, preferences.lastAccountId),
-                    form, write, model::create, model::rememberAccount, back,
-                    limits = { day ->
-                        val month = Month.of(LocalDate.parse(day), state.user?.monthStart ?: 1)
-                        Limits(month, model.budgets(month).value.orEmpty(), model.salary(month).value)
-                    },
-                    earlier = earlier,
-                    onOpen = open,
-                    onCreated = {
-                        // One that came with its account was for that alone.
-                        if (preferences.keepAdding && screen.accountId == null) {
-                            kind = it
-                            round++
-                        } else back()
-                    },
-                )
-            }
-        }
+        is Screen.Movement, Screen.Search ->
+            MovementsRoute(screen, key, model, book, state.user?.monthStart ?: 1, navigator)
         is Screen.Account, is Screen.AccountEditor -> AccountsRoute(screen, key, model, book, state.loading, navigator)
         is Screen.Pocket, is Screen.PocketEditor, is Screen.PocketMove -> PocketsRoute(screen, key, model, book, navigator)
-        Screen.Search -> SearchScreen(
-            { query -> model.ask("search-$query", keep = false) { search(query) } }, open, back,
-        )
         Screen.Categories -> CategoriesScreen(book.categories, open, back)
         is Screen.CategoryEditor -> CategoryEditor(
             book.categories.find { it.id == screen.id }, model.salary(now).value?.plan?.parts.orEmpty(), form, write, back,

@@ -52,13 +52,13 @@ import com.dar3kdev.nuvora.domain.Transfer
 import com.dar3kdev.nuvora.domain.User
 import com.dar3kdev.nuvora.feature.accounts.AccountEditor
 import com.dar3kdev.nuvora.feature.accounts.AccountScreen
+import com.dar3kdev.nuvora.feature.movements.MovementActions
 import com.dar3kdev.nuvora.feature.movements.MovementEditor
 import com.dar3kdev.nuvora.feature.pockets.PocketMoveEditor
 import com.dar3kdev.nuvora.feature.pockets.PocketScreen
 import com.dar3kdev.nuvora.feature.session.SignInActions
 import com.dar3kdev.nuvora.feature.session.SignInScreen
 import com.dar3kdev.nuvora.feature.shared.Asked
-import com.dar3kdev.nuvora.feature.shared.Create
 import com.dar3kdev.nuvora.feature.shared.NuvoraTheme
 import com.dar3kdev.nuvora.feature.shared.WaitingActions
 import com.dar3kdev.nuvora.feature.shared.Write
@@ -125,7 +125,9 @@ class ScreensTest {
     private var sent = false
     private var discarded: String? = null
     private val write: Write = { notice, _, _ -> written = notice }
-    private val create: Create = { notice, _, _ -> written = notice }
+    private val movement = MovementActions(
+        { _, input, category -> written = "${input.amount} en $category" }, { _, input, target -> written = "${input.amount} a $target" }, { _, _ -> },
+    )
 
     private fun show(content: @Composable () -> Unit) = screen.setContent {
         NuvoraTheme { Surface(color = MaterialTheme.colorScheme.background, content = content) }
@@ -233,19 +235,19 @@ class ScreensTest {
 
     @Test
     fun `starts a payment with its amount`() {
-        show { MovementEditor(Screen.Movement(Kind.Transfer, accountId = "a3", amount = 120_000), book, emptyList(), FormState(), write, create, {}, {}) }
+        show { MovementEditor(Screen.Movement(Kind.Transfer, accountId = "a3", amount = 120_000), book, emptyList(), FormState(), movement, {}) }
         screen.onAllNodesWithText("Efectivo")[0].performClick()
         screen.onAllNodesWithText("Transferir")[1].performClick()
-        assertEquals("Transferencia guardada: $\u00A0120.000 a Visa", written)
+        assertEquals("120000 a Visa", written)
     }
 
     @Test
     fun `offers what was usual the month before`() {
         val bus = (10..12).map { Transaction("b$it", MovementType.Expense, 3_200, "2026-11-$it", "Bus", "a1", "Efectivo", "c2", "Transporte", "transport") }
-        show { MovementEditor(Screen.Movement(), book, emptyList(), FormState(), write, create, {}, {}, earlier = bus) }
+        show { MovementEditor(Screen.Movement(), book, emptyList(), FormState(), movement, {}, earlier = bus) }
         screen.onNodeWithText("Bus, $\u00A03.200").performScrollTo().performClick()
         screen.onNodeWithText("Guardar").performClick()
-        assertEquals("Gasto guardado: $\u00A03.200 en Transporte", written)
+        assertEquals("3200 en Transporte", written)
     }
 
     @Test
@@ -319,7 +321,7 @@ class ScreensTest {
     @Test
     @Config(qualifiers = "w851dp-h393dp-land-xhdpi")
     fun `a form fits in a phone on its side`() {
-        show { MovementEditor(Screen.Movement(), book, emptyList(), FormState(), write, create, {}, {}) }
+        show { MovementEditor(Screen.Movement(), book, emptyList(), FormState(), movement, {}) }
         picture("lado-gasto")
     }
 
@@ -363,7 +365,7 @@ class ScreensTest {
 
     @Test
     fun `writes an expense down only when it is complete`() {
-        show { MovementEditor(Screen.Movement(), book, emptyList(), FormState(), write, create, {}, {}) }
+        show { MovementEditor(Screen.Movement(), book, emptyList(), FormState(), movement, {}) }
         screen.onNodeWithText("Guardar").performClick()
         screen.onNodeWithText("Escribe un valor mayor que cero.").assertIsDisplayed()
         screen.onNodeWithText("Valor").performTextInput("35000")
@@ -376,19 +378,19 @@ class ScreensTest {
         picture("gasto")
         assertEquals(null, written)
         screen.onNodeWithText("Guardar").performClick()
-        assertEquals("Gasto guardado: $\u00A035.000 en Mercado", written)
+        assertEquals("35000 en Mercado", written)
     }
 
     @Test
     fun `transfers between accounts`() {
-        show { MovementEditor(Screen.Movement(Kind.Transfer, accountId = "a3"), book, emptyList(), FormState(), write, create, {}, {}) }
+        show { MovementEditor(Screen.Movement(Kind.Transfer, accountId = "a3"), book, emptyList(), FormState(), movement, {}) }
         screen.onNodeWithText("Valor").performTextInput("100000")
         // First where it comes from, and then where it goes.
         screen.onAllNodesWithText("Efectivo")[0].performClick()
         picture("transferencia")
         // The first one is the type.
         screen.onAllNodesWithText("Transferir")[1].performClick()
-        assertEquals("Transferencia guardada: $\u00A0100.000 a Visa", written)
+        assertEquals("100000 a Visa", written)
     }
 
     @Test

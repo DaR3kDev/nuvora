@@ -75,15 +75,20 @@ abstract class FeatureViewModel<T : Any>(
         }
     }
 
-    protected fun change(notice: String, onDone: () -> Unit, action: suspend NuvoraApi.() -> Unit) {
+    protected fun change(notice: String, onDone: () -> Unit, action: suspend NuvoraApi.() -> Unit) = change(onDone) {
+        action()
+        notice
+    }
+
+    /** With `action` telling what to say, when it depends on how it went. */
+    protected fun change(onDone: () -> Unit, action: suspend NuvoraApi.() -> String) {
         if (state.value.saving) return
         viewModelScope.launch {
             mutable.update { it.copy(saving = true, saveError = null) }
             try {
                 // Leaving the screen does not stop it: the server may have it already, and the balances change.
                 withContext(NonCancellable) {
-                    link.api.action()
-                    link.onChanged(notice)
+                    link.onChanged(link.api.action())
                 }
                 // Who already left has nowhere to go back from.
                 ensureActive()

@@ -63,6 +63,12 @@ necesita del resto de la app va junto en `AppLink`.
 Una cuenta muestra dos respuestas: qué pagar de la tarjeta y las deudas. `AccountsViewModel` (20 líneas) lee la primera, que
 solo usa Cuentas. Las deudas son de otra funcionalidad: `AccountsRoute` las toma de `Answers` con `ask`, como lo ya leído.
 
+## Resultado con Movimientos
+
+Un movimiento nuevo sin conexión espera en el teléfono. Eso sigue en `NuvoraViewModel.sendOrKeep`, junto a lo pendiente:
+`MovementsViewModel` solo lo llama y dice si se guardó en el servidor o en el teléfono. Buscar no guarda nada, así que no tiene
+ViewModel.
+
 ## Cuándo revisarla
 
 Si una funcionalidad necesita leer dos respuestas suyas a la vez: `FeatureViewModel` solo lleva una.

@@ -2,10 +2,12 @@ package com.dar3kdev.nuvora
 
 import android.os.Looper
 import androidx.lifecycle.ViewModelStore
+import com.dar3kdev.nuvora.data.Record
 import com.dar3kdev.nuvora.data.Waiting
 import com.dar3kdev.nuvora.domain.Month
 import com.dar3kdev.nuvora.domain.MovementType
 import com.dar3kdev.nuvora.domain.TransactionInput
+import com.dar3kdev.nuvora.feature.movements.MovementsViewModel
 import java.io.File
 import java.time.Duration
 import java.time.LocalDate
@@ -74,13 +76,16 @@ class NuvoraViewModelTest {
         untilLoaded()
     }
 
-    private fun expense(id: String) =
-        Waiting(id, "Mercado", TransactionInput(MovementType.Expense, 1_000, "c", "a", "2026-12-30", ""))
+    /** Why the last form could not save. */
+    private var refused: String? = null
 
     private fun create(id: String): () -> Boolean {
         var saved = false
-        model.create("Guardado", { saved = true }, expense(id))
-        until("saved $id") { !saving }
+        val form = MovementsViewModel(model.link, model::sendOrKeep)
+        val input = TransactionInput(MovementType.Expense, 1_000, "c", "a", "2026-12-30", "")
+        form.save(Record(id, isNew = true), input, "Mercado") { saved = true }
+        until("saved $id") { !form.state.value.saving }
+        refused = form.state.value.saveError
         return { saved }
     }
 
@@ -273,7 +278,7 @@ class NuvoraViewModelTest {
         folder.deleteRecursively()
         folder.writeText("")
         assertFalse(create("m1")())
-        assertNotNull(model.state.value.saveError)
+        assertNotNull(refused)
         assertTrue(waiting().isEmpty())
     }
 

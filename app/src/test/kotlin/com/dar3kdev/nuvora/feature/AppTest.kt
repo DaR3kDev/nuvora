@@ -172,6 +172,21 @@ class AppTest {
     }
 
     @Test
+    fun `what is saved while the phone turns closes its form`() = open(Place(screen = Screen.CategoryEditor())) { activity ->
+        see("Nueva categoría")
+        screen.onNodeWithText("Nombre").performTextInput("Mascotas")
+        val answer = CountDownLatch(1)
+        app.server.held["POST /api/categories"] = answer
+        screen.onNodeWithText("Guardar").performClick()
+        see("Guardando…")
+        activity.recreate()
+        see("Guardando…")
+        answer.countDown()
+        gone("Nueva categoría")
+        see("Libre para gastar")
+    }
+
+    @Test
     fun `the history of a pocket says when it fails, and can be asked again`() {
         val route = "GET /api/pockets/p1/movements"
         app.server.answers["GET /api/pockets"] =

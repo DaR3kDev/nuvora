@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dar3kdev.nuvora.domain.DebtKind
 import com.dar3kdev.nuvora.domain.PocketMoveType
 import kotlinx.serialization.SerialName
@@ -110,11 +112,17 @@ class Navigator(opened: List<Opening> = emptyList()) {
     fun home() = stack.clear()
 }
 
-/** Android can close the app while it is not on screen: it opens again where it was. */
-private val saver = Saver<Navigator, String>(
+/** Turning the phone draws everything again, with the same one: what is saved meanwhile still closes its form. */
+class NavigatorKeeper : ViewModel() {
+    var navigator: Navigator? = null
+}
+
+/** Android can also close the app while it is not on screen: it opens again where it was. */
+private fun saver(keeper: NavigatorKeeper) = Saver<Navigator, String>(
     save = { Json.encodeToString(it.all) },
-    restore = { Navigator(Json.decodeFromString<List<Opening>>(it)) },
+    restore = { text -> keeper.navigator ?: Navigator(Json.decodeFromString<List<Opening>>(text)).also { keeper.navigator = it } },
 )
 
 @Composable
-fun rememberNavigator() = rememberSaveable(saver = saver) { Navigator() }
+fun rememberNavigator(keeper: NavigatorKeeper = viewModel()) =
+    rememberSaveable(saver = saver(keeper)) { Navigator().also { keeper.navigator = it } }

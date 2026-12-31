@@ -108,6 +108,7 @@ domain ──► nada
 - **Leer y guardar:** lo común está en `FeatureViewModel`. Cada una solo dice qué pregunta, qué guarda y qué avisa.
 - **Leer un `StateFlow` en una pantalla:** con `collectAsState`. Con `.value` se dibuja una vez y no cambia más: solo sirve dentro de
   una acción, como tocar un botón.
+- **Girar el teléfono:** la navegación es la misma después, para que lo que se estaba guardando cierre su formulario.
 - **Lo que se escribe en un formulario** se queda en la pantalla, con `rememberSaveable`.
 - **Suspender:** lo que tarda es `suspend` y se puede llamar desde el hilo de la pantalla.
 - **Escribir en disco:** de a una por archivo (`Mutex`) y hasta el final (`NonCancellable`): cerrar sesión o salir no la deja a medias.
@@ -129,5 +130,5 @@ Cada paso se publica solo y deja la app funcionando.
    [ADR 0003](adr/0003-mvvm-con-stateflow.md#resultado-con-deudas).
 5. **Sacar el estado de Compose (hecho)** de `Saved`, `Answers`, `AppLock` y `Updater`. Quedan `ImportDraft` y `ExportDraft`, los
    archivos que entran y salen, y `arriving`, en `NuvoraViewModel`: solo los usa la pantalla.
-6. **Las demás funcionalidades, de a una.** Cajitas y Cuentas (hecho) usan `FeatureViewModel`, igual que Deudas. Siguen las que guardan con
-   `Write`, que recibe a `NuvoraApi` en la pantalla.
+6. **Las demás funcionalidades, de a una.** Cajitas, Cuentas y Movimientos (hecho) usan `FeatureViewModel`, igual que
+   Deudas. Siguen las que guardan con `Write`, que recibe a `NuvoraApi` en la pantalla.

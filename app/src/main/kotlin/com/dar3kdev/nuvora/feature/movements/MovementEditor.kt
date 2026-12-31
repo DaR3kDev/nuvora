@@ -1,7 +1,5 @@
 package com.dar3kdev.nuvora.feature.movements
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -11,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.dar3kdev.nuvora.Book
-import com.dar3kdev.nuvora.data.Waiting
+import com.dar3kdev.nuvora.data.Record
 import com.dar3kdev.nuvora.design.Choice
 import com.dar3kdev.nuvora.design.Choices
 import com.dar3kdev.nuvora.design.DateField
@@ -23,14 +21,8 @@ import com.dar3kdev.nuvora.design.MoneyField
 import com.dar3kdev.nuvora.design.NoteField
 import com.dar3kdev.nuvora.design.Page
 import com.dar3kdev.nuvora.design.Segments
-import com.dar3kdev.nuvora.domain.Account
 import com.dar3kdev.nuvora.domain.AccountType
-import com.dar3kdev.nuvora.domain.Budget
-import com.dar3kdev.nuvora.domain.Category
-import com.dar3kdev.nuvora.domain.Month
 import com.dar3kdev.nuvora.domain.MovementType
-import com.dar3kdev.nuvora.domain.PartKind
-import com.dar3kdev.nuvora.domain.SalaryMonth
 import com.dar3kdev.nuvora.domain.Transaction
 import com.dar3kdev.nuvora.domain.TransactionInput
 import com.dar3kdev.nuvora.domain.TransferInput
@@ -38,9 +30,7 @@ import com.dar3kdev.nuvora.domain.rules.checkMovement
 import com.dar3kdev.nuvora.domain.rules.checkTransfer
 import com.dar3kdev.nuvora.domain.rules.formatMoney
 import com.dar3kdev.nuvora.feature.shared.CategoryGrid
-import com.dar3kdev.nuvora.feature.shared.Create
 import com.dar3kdev.nuvora.feature.shared.NoAccounts
-import com.dar3kdev.nuvora.feature.shared.Write
 import com.dar3kdev.nuvora.feature.shared.categoriesFor
 import com.dar3kdev.nuvora.feature.shared.money
 import com.dar3kdev.nuvora.feature.shared.rememberRecord
@@ -50,6 +40,13 @@ import java.time.LocalDate
 
 private val installmentChoices = listOf(1, 2, 3, 6, 12, 18, 24, 36, 48)
 
+/** With the names of what was chosen, to say what was done. */
+class MovementActions(
+    val save: (Record, TransactionInput, category: String?) -> Unit,
+    val transfer: (Record, TransferInput, target: String?) -> Unit,
+    val delete: (id: String, Kind) -> Unit,
+)
+
 /** An expense, an income or a transfer, new or to correct. */
 @Composable
 fun MovementEditor(
@@ -57,17 +54,13 @@ fun MovementEditor(
     book: Book,
     usualAccountIds: List<String>,
     form: FormState,
-    write: Write,
-    create: Create,
-    onAccountUsed: (String) -> Unit,
+    actions: MovementActions,
     onBack: () -> Unit,
     /** What limits the expenses of a month. */
     limits: @Composable (day: String) -> Limits = { Limits() },
     /** Of the month before, to know what is usual also on the first days. */
     earlier: List<Transaction> = emptyList(),
     onOpen: (Screen) -> Unit = {},
-    /** After writing a new one. */
-    onCreated: (Kind) -> Unit = { onBack() },
 ) {
     // As they were when it opened: reading them again after saving must not change the form.
     val saved = remember { book.transactions.find { it.id == screen.id } }
@@ -110,47 +103,23 @@ fun MovementEditor(
         if (kind == Kind.Transfer) checkTransfer(amount, fromId, toId, date, note)
         else checkMovement(amount, categoryId, accountId, date, note)
 
-    fun describe(value: Long, id: String): String {
-        val category = book.categories.find { it.id == id }?.name
-        return if (category == null) formatMoney(value) else "${formatMoney(value)} en $category"
+    fun nameOf(id: String) = book.categories.find { it.id == id }?.name
+
+    fun save() = if (kind == Kind.Transfer) {
+        actions.transfer(record, TransferInput(amount, fromId, toId, date, note.trim()), accounts.find { it.id == toId }?.name)
+    } else {
+        val input = TransactionInput(type, amount, categoryId, accountId, date, note.trim(), if (withCard) installments else 1)
+        actions.save(record, input, nameOf(categoryId))
     }
 
-    fun save() {
-        if (kind == Kind.Transfer) {
-            val input = TransferInput(amount, fromId, toId, date, note.trim())
-            val target = accounts.find { it.id == toId }?.name
-            val said = "Transferencia guardada: ${formatMoney(amount)} a $target"
-            if (record.isNew) {
-                create(said, { onCreated(kind) }, Waiting(record.id, input.note.ifEmpty { "Transferencia" }, transfer = input))
-            } else {
-                write(said, onBack) { save(record, input) }
-            }
-        } else {
-            onAccountUsed(accountId)
-            val input = TransactionInput(
-                type, amount, categoryId, accountId, date, note.trim(), if (withCard) installments else 1,
-            )
-            val said = (if (type == MovementType.Income) "Ingreso guardado: " else "Gasto guardado: ") + describe(amount, categoryId)
-            if (record.isNew) {
-                val title = input.note.ifEmpty { book.categories.find { it.id == categoryId }?.name.orEmpty() }
-                create(said, { onCreated(kind) }, Waiting(record.id, title, transaction = input))
-            } else {
-                write(said, onBack) { save(record, input) }
-            }
+    val deletion = if (record.isNew) null else {
+        val lost = saved?.let { "${describe(it.amount, nameOf(it.categoryId))}. " }.orEmpty()
+        val (title, detail) = when (savedKind) {
+            Kind.Transfer -> "¿Eliminar esta transferencia?" to "El saldo de las dos cuentas se corrige solo."
+            Kind.Income -> "¿Eliminar este ingreso?" to "${lost}El saldo de la cuenta se corrige solo."
+            Kind.Expense -> "¿Eliminar este gasto?" to "${lost}El saldo de la cuenta se corrige solo."
         }
-    }
-
-    val lost = saved?.let { "${describe(it.amount, it.categoryId)}. " }.orEmpty()
-    val deletion = if (record.isNew) null else when (savedKind) {
-        Kind.Transfer -> Deletion("¿Eliminar esta transferencia?", "El saldo de las dos cuentas se corrige solo.") {
-            write("Transferencia eliminada", onBack) { deleteTransfer(record.id) }
-        }
-        Kind.Income -> Deletion("¿Eliminar este ingreso?", "${lost}El saldo de la cuenta se corrige solo.") {
-            write("Ingreso eliminado", onBack) { deleteTransaction(record.id) }
-        }
-        Kind.Expense -> Deletion("¿Eliminar este gasto?", "${lost}El saldo de la cuenta se corrige solo.") {
-            write("Gasto eliminado", onBack) { deleteTransaction(record.id) }
-        }
+        Deletion(title, detail) { actions.delete(record.id, savedKind) }
     }
 
     FormPage(
@@ -229,57 +198,3 @@ fun MovementEditor(
 /** With two accounts, the one that is not the chosen one. */
 private fun onlyOther(ids: List<String>, chosen: String): String =
     if (chosen.isEmpty()) "" else ids.filter { it != chosen }.singleOrNull().orEmpty()
-
-class Limits(val month: Month? = null, val budgets: List<Budget> = emptyList(), val salary: SalaryMonth? = null)
-
-/** What an expense leaves in its budget and in its part of the salary, before saving it. */
-@Composable
-private fun Hints(limits: Limits, before: Limits, saved: Transaction?, categories: List<Category>, categoryId: String, amount: Long) {
-    // The saved amount is already counted. It is being replaced, not added.
-    val counted = saved?.amount?.takeIf { saved.type == MovementType.Expense && limits.month == before.month } ?: 0
-    fun partOf(id: String?) = categories.find { it.id == id }?.salaryPartId
-    val part = limits.salary?.takeIf { it.total > 0 }?.parts?.find { it.id == partOf(categoryId) }
-    if (part != null) {
-        val left = part.left + (if (partOf(saved?.categoryId) == part.id) counted else 0) - amount
-        val text = when {
-            part.kind == PartKind.Save ->
-                if (left > 0) "te faltarían ${formatMoney(left)} este mes para tu meta." else "con esto cumples la meta del mes."
-            left < 0 -> "te pasarías por ${formatMoney(-left)} de los ${formatMoney(part.assigned)} del mes."
-            else -> "te quedarían ${formatMoney(left)} de ${formatMoney(part.assigned)} del mes."
-        }
-        Hint("${part.name}: $text", left < 0 && part.kind == PartKind.Spend)
-    }
-    val budget = limits.budgets.find { it.id == categoryId } ?: return
-    val next = budget.copy(spent = budget.spent - (if (saved?.categoryId == categoryId) counted else 0) + amount)
-    val text = if (next.exceeded) "te pasarías por ${money(-next.left)}"
-    else "te quedarían ${money(next.left)}" + if (next.near) ", ya cerca del tope" else ""
-    Hint("Presupuesto de ${budget.name}: $text", next.exceeded)
-}
-
-@Composable
-private fun Hint(text: String, alert: Boolean) = Text(
-    text,
-    color = MaterialTheme.colorScheme.run { if (alert) error else onSurfaceVariant },
-    style = MaterialTheme.typography.bodyMedium,
-)
-
-/** The account to start with: the only one, or the first of `usual` that is still open. */
-fun usualAccount(accounts: List<Account>, usual: List<String>): String =
-    accounts.singleOrNull()?.id ?: usual.find { id -> accounts.any { it.id == id } }.orEmpty()
-
-/** On how many days something has to repeat to be a habit. */
-private const val TIMES = 3
-
-/**
- * What is paid again and again for the same value, like the bus. The most repeated goes first.
- * `movements` go from the newest.
- */
-fun frequentExpenses(movements: List<Transaction>) = movements
-    // Something that repeats by itself does not have to be written.
-    .filter { it.type == MovementType.Expense && it.installments == 1 && !it.id.endsWith("_${it.date}") }
-    .groupBy { listOf(it.amount, it.categoryId, it.accountId, it.note.lowercase()) }.values
-    .map { same -> same.first() to same.distinctBy { it.date }.size }
-    .filter { it.second >= TIMES }
-    .sortedByDescending { it.second }
-    .take(4)
-    .map { it.first }

@@ -389,21 +389,18 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
         finish(notice, onSaved)
     }
 
-    /** A new movement. Without a connection it stays on the phone and is sent later. */
-    fun create(notice: String, onSaved: () -> Unit, item: Waiting) = save {
-        val kept = try {
-            api.create(item)
-            false
-        } catch (reason: OfflineException) {
-            try {
-                outbox.add(item)
-            } catch (_: IOException) {
-                // Without space it was not saved: the form stays open and says why.
-                throw reason
-            }
-            true
+    /** A new movement. Without a connection it stays on the phone and is sent later: says whether it did. */
+    suspend fun sendOrKeep(item: Waiting): Boolean = try {
+        api.create(item)
+        false
+    } catch (reason: OfflineException) {
+        try {
+            outbox.add(item)
+        } catch (_: IOException) {
+            // Without space it was not saved: the form stays open and says why.
+            throw reason
         }
-        finish(if (kept) "Guardado en este teléfono, por enviar" else notice, onSaved)
+        true
     }
 
     /** The file of one opening of its screen: another opening starts without it, unless it can still be finished or undone. */
