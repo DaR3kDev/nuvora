@@ -9,11 +9,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.dar3kdev.nuvora.FeatureState
 import com.dar3kdev.nuvora.NuvoraViewModel
 import com.dar3kdev.nuvora.Question
 import com.dar3kdev.nuvora.data.ApiException
 import com.dar3kdev.nuvora.data.NuvoraApi
 import com.dar3kdev.nuvora.design.ErrorText
+import com.dar3kdev.nuvora.design.FormState
 import com.dar3kdev.nuvora.design.Loading
 import com.dar3kdev.nuvora.design.LocalNote
 import com.dar3kdev.nuvora.design.Page
@@ -23,6 +25,10 @@ import kotlinx.serialization.serializer
 
 /** An answer of the server, or why there is none. Without both, it is on its way. */
 class Asked<T : Any>(val value: T?, val error: String? = null, val old: Boolean = false, val retry: () -> Unit = {})
+
+fun <T : Any> FeatureState<T>.asked(retry: () -> Unit) = Asked(value, loadError, old, retry)
+
+val FeatureState<*>.form get() = FormState(saving, saveError)
 
 /** With `forForm`, an answer that may have changed since is not shown: a form would save it again. */
 @Composable

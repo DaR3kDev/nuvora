@@ -122,6 +122,9 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
     val preferences = phone.preferences
     val answers = phone.answers
     val lock = phone.lock
+
+    /** For the features that have their own ViewModel. */
+    val link = AppLink(api, answers, ::afterChange, ::ended, ::failedLate)
     private val mutable = MutableStateFlow(blank(signedIn = api.hasSession))
     val state = mutable.asStateFlow()
 
@@ -235,7 +238,7 @@ class NuvoraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun codeKept() {
         mutable.update { it.copy(code = null) }
-        viewModelScope.launch(NonCancellable) { onDisk { copies.delete(CODE) } }
+        viewModelScope.launch { withContext(NonCancellable) { onDisk { copies.delete(CODE) } } }
     }
 
     /** Until the person says they kept it: Android can close the app while they write it down somewhere else. */

@@ -392,26 +392,27 @@ class ScreensTest {
 
     @Test
     fun `shows a pocket and moves its money`() {
+        var chosen: PocketStatus? = null
         val history = listOf(
             PocketMovement("m1", PocketMoveType.Deposit, "manual", 500_000, "p1", note = "Prima", date = today),
             PocketMovement("m2", PocketMoveType.Withdrawal, "manual", 50_000, null, note = "", date = "2026-12-10"),
         )
-        show { PocketScreen(book.pockets[0], book.pockets, Asked(history), FormState(), { opened = it }, write, {}, {}) }
+        show { PocketScreen(book.pockets[0], book.pockets, Asked(history), FormState(), { opened = it }, { chosen = it }, {}, {}, {}) }
         picture("cajita")
         screen.onNodeWithText("Retirar").performClick()
         assertEquals(Screen.PocketMove("p1", PocketMoveType.Withdrawal), opened)
         screen.onNodeWithText("Estado").performScrollTo().performClick()
         screen.onNodeWithText("Pausar").performScrollTo().performClick()
-        assertEquals("Cajita en pausa", written)
+        assertEquals(PocketStatus.Paused, chosen)
     }
 
     @Test
     fun `does not take more than the pocket has`() {
-        show { PocketMoveEditor(Screen.PocketMove("p2", PocketMoveType.Withdrawal), book, FormState(), write, {}) }
+        show { PocketMoveEditor(Screen.PocketMove("p2", PocketMoveType.Withdrawal), book, FormState(), { _, _, _ -> sent = true }, {}) }
         screen.onNodeWithText("Valor").performTextInput("900000")
         screen.onNodeWithText("Retirar").performClick()
         screen.onNodeWithText("«Emergencias» solo tiene $\u00A0550.000.").assertIsDisplayed()
-        assertEquals(null, written)
+        assertEquals(false, sent)
     }
 
     @Test

@@ -68,7 +68,8 @@ app/
   notices/      Los avisos
   widgets/      Los widgets de la pantalla de inicio
   platform/     Lo que toca Android: preferencias, bloqueo y claves
-  (raíz)        Lo que une todo: MainActivity, NuvoraApp, NuvoraViewModel, Answers, Outside, Updater
+  (raíz)        Lo que une todo: MainActivity, NuvoraApp, NuvoraViewModel, FeatureViewModel, Answers, Outside,
+                Updater
 ```
 
 Todas esas carpetas salen de pantallas que ya existen.
@@ -104,6 +105,7 @@ domain ──► nada
 - **Nombres:** `DebtsScreen`, `DebtsViewModel`, `DebtsState`. Las funciones, por lo que hacen: `checkDebt`, `formatMoney`.
 - **Estado:** una `data class` que no cambia. El ViewModel tiene un `MutableStateFlow` privado y expone un `StateFlow`.
 - **Cuánto dura:** el ViewModel de una funcionalidad vive mientras su pantalla está abierta. Lo crea su `Route`, como `DebtsRoute`.
+- **Leer y guardar:** lo común está en `FeatureViewModel`. Cada una solo dice qué pregunta, qué guarda y qué avisa.
 - **Leer un `StateFlow` en una pantalla:** con `collectAsState`. Con `.value` se dibuja una vez y no cambia más: solo sirve dentro de
   una acción, como tocar un botón.
 - **Lo que se escribe en un formulario** se queda en la pantalla, con `rememberSaveable`.
@@ -127,3 +129,5 @@ Cada paso se publica solo y deja la app funcionando.
    [ADR 0003](adr/0003-mvvm-con-stateflow.md#resultado-con-deudas).
 5. **Sacar el estado de Compose (hecho)** de `Saved`, `Answers`, `AppLock` y `Updater`. Quedan `ImportDraft` y `ExportDraft`, los
    archivos que entran y salen, y `arriving`, en `NuvoraViewModel`: solo los usa la pantalla.
+6. **Las demás funcionalidades, de a una.** Cajitas (hecho): usa `FeatureViewModel`, igual que Deudas. Siguen las que guardan con
+   `Write`, que recibe a `NuvoraApi` en la pantalla.

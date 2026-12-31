@@ -2,6 +2,7 @@ package com.dar3kdev.nuvora.feature.debts
 
 import android.os.Looper
 import androidx.lifecycle.ViewModelStore
+import com.dar3kdev.nuvora.AppLink
 import com.dar3kdev.nuvora.FakeServerApp
 import com.dar3kdev.nuvora.data.ApiException
 import com.dar3kdev.nuvora.data.Record
@@ -42,6 +43,8 @@ class DebtsViewModelTest {
     private val refused = mutableListOf<ApiException>()
     private val late = mutableListOf<String>()
     private var done = 0
+    private val link =
+        AppLink(app.api, app.answers, { told += it }, { refused += it; it is SignedOutException }, { late += it })
 
     init {
         server.answers[READ] = 200 to LAURA
@@ -56,7 +59,7 @@ class DebtsViewModelTest {
     private fun open(forForm: Boolean = false): DebtsViewModel {
         store.clear()
         store = ViewModelStore()
-        return DebtsViewModel(app.api, app.answers, forForm, { told += it }, { refused += it; it is SignedOutException }, { late += it })
+        return DebtsViewModel(link, forForm)
             .also { store.put("debts", it) }
     }
 
@@ -70,15 +73,15 @@ class DebtsViewModelTest {
         }
     }
 
-    private fun loaded(forForm: Boolean = false) = open(forForm).also { model -> until("loaded") { model.state.value.debts != null } }
+    private fun loaded(forForm: Boolean = false) = open(forForm).also { model -> until("loaded") { model.state.value.value != null } }
 
     private fun DebtsViewModel.pay(amount: Long, id: String = "p2", isNew: Boolean = true) =
-        save(state.value.debts!!.single(), Record(id, isNew), PaymentInput(amount, null, "2026-12-30")) { done++ }
+        save(state.value.value!!.single(), Record(id, isNew), PaymentInput(amount, null, "2026-12-30")) { done++ }
 
     @Test
     fun `reads the debts, and another screen has them at once`() {
-        assertEquals("Laura", loaded().state.value.debts?.single()?.person)
-        assertEquals("Laura", open().state.value.debts?.single()?.person)
+        assertEquals("Laura", loaded().state.value.value?.single()?.person)
+        assertEquals("Laura", open().state.value.value?.single()?.person)
         until("quiet") { true }
         assertEquals(1, server.timesAsked(READ))
     }
@@ -88,10 +91,10 @@ class DebtsViewModelTest {
         server.answers[READ] = 500 to """{"error":"Algo falló."}"""
         val model = open()
         until("failed") { model.state.value.loadError != null }
-        assertNull(model.state.value.debts)
+        assertNull(model.state.value.value)
         server.answers[READ] = 200 to LAURA
         model.retry()
-        until("loaded") { model.state.value.debts != null }
+        until("loaded") { model.state.value.value != null }
         assertNull(model.state.value.loadError)
     }
 
@@ -117,15 +120,15 @@ class DebtsViewModelTest {
         app.answers.expire()
         val model = open()
         until("old") { model.state.value.old }
-        assertEquals("Laura", model.state.value.debts?.single()?.person)
+        assertEquals("Laura", model.state.value.value?.single()?.person)
     }
 
     @Test
     fun `a form waits for the debts of now`() {
         loaded()
         app.answers.expire()
-        assertEquals("Laura", open().state.value.debts?.single()?.person)
-        assertNull(open(forForm = true).state.value.debts)
+        assertEquals("Laura", open().state.value.value?.single()?.person)
+        assertNull(open(forForm = true).state.value.value)
     }
 
     @Test
@@ -133,7 +136,7 @@ class DebtsViewModelTest {
         val model = loaded()
         server.answers[READ] = 200 to "[]"
         app.answers.expire()
-        until("read again") { model.state.value.debts?.isEmpty() == true }
+        until("read again") { model.state.value.value?.isEmpty() == true }
     }
 
     @Test

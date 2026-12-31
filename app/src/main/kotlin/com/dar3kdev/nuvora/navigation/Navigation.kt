@@ -6,6 +6,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.dar3kdev.nuvora.domain.DebtKind
 import com.dar3kdev.nuvora.domain.PocketMoveType
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -34,7 +35,10 @@ sealed interface Screen {
     @Serializable data class AccountEditor(val id: String? = null) : Screen
     @Serializable data class Pocket(val id: String) : Screen
     @Serializable data class PocketEditor(val id: String? = null) : Screen
-    @Serializable data class PocketMove(val id: String, val type: PocketMoveType) : Screen
+
+    /** Saved with another name: `type` is where JSON says which screen it is. */
+    @Serializable data class PocketMove(val id: String, @SerialName("move") val type: PocketMoveType) : Screen
+
     @Serializable data object Search : Screen
     @Serializable data object Categories : Screen
     @Serializable data class CategoryEditor(val id: String? = null) : Screen

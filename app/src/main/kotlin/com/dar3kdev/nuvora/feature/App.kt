@@ -75,8 +75,7 @@ import com.dar3kdev.nuvora.feature.movements.Limits
 import com.dar3kdev.nuvora.feature.movements.MovementEditor
 import com.dar3kdev.nuvora.feature.movements.SearchScreen
 import com.dar3kdev.nuvora.feature.pockets.PocketEditor
-import com.dar3kdev.nuvora.feature.pockets.PocketMoveEditor
-import com.dar3kdev.nuvora.feature.pockets.PocketScreen
+import com.dar3kdev.nuvora.feature.pockets.PocketsRoute
 import com.dar3kdev.nuvora.feature.profile.DeleteAccountScreen
 import com.dar3kdev.nuvora.feature.profile.DevicesScreen
 import com.dar3kdev.nuvora.feature.profile.MonthStartScreen
@@ -332,17 +331,7 @@ private fun Opened(
             // The screen of that account has nothing left to show.
             onDeleted = { if (navigator.close(key)) navigator.home() },
         )
-        is Screen.Pocket -> {
-            val pocket = book.pockets.find { it.id == screen.id }
-            val history = if (pocket == null) Asked(emptyList())
-            else model.ask("pocket-${pocket.id}", keep = false) { pocketMovements(pocket.id) }
-            PocketScreen(pocket, book.pockets, history, form, open, write, model.preferences::change, back)
-        }
-        is Screen.PocketEditor -> PocketEditor(
-            book.pockets.find { it.id == screen.id }, book.openAccounts, form, write, open, back,
-            onCreated = { navigator.replace(key, Screen.Pocket(it)) },
-        )
-        is Screen.PocketMove -> PocketMoveEditor(screen, book, form, write, back)
+        is Screen.Pocket, is Screen.PocketEditor, is Screen.PocketMove -> PocketsRoute(screen, key, model, book, navigator)
         Screen.Search -> SearchScreen(
             { query -> model.ask("search-$query", keep = false) { search(query) } }, open, back,
         )

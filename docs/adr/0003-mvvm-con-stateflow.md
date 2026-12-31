@@ -49,6 +49,15 @@ Había un solo `NuvoraViewModel`, de unas 500 líneas, que lleva la sesión, la 
 Conviene dejar Deudas así y no cambiar las demás de una vez. La segunda que lo necesite saca primero esas 45 líneas a un
 sitio común.
 
+## Resultado con Cajitas
+
+Lo común salió a `FeatureViewModel`: leer una respuesta, volver a pedirla y guardar una sola vez. Lo que cada funcionalidad
+necesita del resto de la app va junto en `AppLink`.
+
+- **Más corto que repetirlo:** el ViewModel de Deudas bajó de unas 120 líneas a 29, y el de Cajitas tiene 37.
+- **Las cajitas siguen en el `Book`**, porque Inicio, Cuentas y los widgets también las usan. `PocketsViewModel` solo lee el
+  historial y guarda los cambios.
+
 ## Cuándo revisarla
 
-Con la segunda funcionalidad: si lo común no queda más corto que repetirlo, no se sigue.
+Si una funcionalidad necesita leer dos respuestas a la vez: `FeatureViewModel` solo lleva una.

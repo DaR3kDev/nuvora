@@ -6,10 +6,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dar3kdev.nuvora.NuvoraViewModel
-import com.dar3kdev.nuvora.design.FormState
 import com.dar3kdev.nuvora.domain.Account
-import com.dar3kdev.nuvora.feature.shared.Asked
 import com.dar3kdev.nuvora.feature.shared.Loaded
+import com.dar3kdev.nuvora.feature.shared.asked
+import com.dar3kdev.nuvora.feature.shared.form
 import com.dar3kdev.nuvora.navigation.Navigator
 import com.dar3kdev.nuvora.navigation.Screen
 
@@ -17,18 +17,16 @@ import com.dar3kdev.nuvora.navigation.Screen
 @Composable
 fun DebtsRoute(screen: Screen, app: NuvoraViewModel, accounts: List<Account>, navigator: Navigator) {
     val isForm = screen is Screen.DebtEditor || screen is Screen.Payment
-    val model = viewModel(rememberViewModelStoreOwner()) {
-        DebtsViewModel(app.phone.api, app.answers, isForm, app::afterChange, app::ended, app::failedLate)
-    }
+    val model = viewModel(rememberViewModelStoreOwner()) { DebtsViewModel(app.link, isForm) }
     val state by model.state.collectAsStateWithLifecycle()
-    val form = FormState(state.saving, state.saveError)
+    val form = state.form
     val back = navigator::back
     val title = when (screen) {
         Screen.Debts -> "Deudas y préstamos"
         is Screen.Payment -> "Abono"
         else -> "Deuda"
     }
-    Loaded(Asked(state.debts, state.loadError, state.old, model::retry), title, back) { debts ->
+    Loaded(state.asked(model::retry), title, back) { debts ->
         when (screen) {
             is Screen.Debt -> DebtScreen(debts.find { it.id == screen.id }, accounts, navigator::open, back)
             is Screen.DebtEditor -> DebtEditor(
