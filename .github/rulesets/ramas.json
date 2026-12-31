@@ -26,10 +26,8 @@
         "do_not_enforce_on_create": true,
         "required_status_checks": [
           { "context": "Reglas" },
-          { "context": "Formato y tipos" },
           { "context": "Pruebas" },
-          { "context": "Compilar (web)" },
-          { "context": "Compilar (android)" }
+          { "context": "Compilar" }
         ]
       }
     }

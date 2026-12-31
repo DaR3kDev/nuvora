@@ -1,14 +1,14 @@
 [
   {
-    "label": "Iniciar la app",
-    "command": "bun run start"
+    "label": "Compilar",
+    "command": "./gradlew.bat :app:assembleRelease"
   },
   {
-    "label": "Revisar tipos",
-    "command": "bunx tsc --noEmit"
+    "label": "Probar",
+    "command": "./gradlew.bat :core:test :app:testDebugUnitTest"
   },
   {
-    "label": "Revisar formato",
-    "command": "bun run lint"
+    "label": "Instalar en el teléfono",
+    "command": "./gradlew.bat :app:installRelease"
   }
 ]

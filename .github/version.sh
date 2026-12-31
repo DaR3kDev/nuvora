@@ -1,12 +1,10 @@
 #!/bin/sh
-# Escribe la versión de la app; falla si package.json y app.json no dicen la misma.
+# Escribe la versión de la app, que está en gradle.properties.
 set -eu
 cd "$(dirname "$0")/.."
-read_version() { sed -n 's/^ *"version": "\([^"]*\)".*/\1/p' "$1" | head -n 1; }
-package=$(read_version package.json)
-app=$(read_version app.json)
-if [ -z "$app" ] || [ "$package" != "$app" ]; then
-    echo "::error::package.json dice $package y app.json dice $app" >&2
+version=$(sed -n 's/^nuvora.version=\([0-9.]*\).*/\1/p' gradle.properties)
+if [ -z "$version" ]; then
+    echo "::error::Falta nuvora.version en gradle.properties" >&2
     exit 1
 fi
-printf '%s\n' "$app"
+printf '%s\n' "$version"

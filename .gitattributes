@@ -1,2 +1,2 @@
-# Windows would change the line endings, and Biome would reject every file.
+# Windows would change the line endings, and the scripts would not run in the CI.
 * text=auto eol=lf

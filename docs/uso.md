@@ -4,8 +4,8 @@
 
 ## Primeros pasos
 
-La primera vez, antes de entrar, cinco secciones cuentan para qué sirve Nuvora. Se pasan con «Siguiente» o deslizando,
-y se pueden omitir. Se vuelven a ver en Perfil › Cómo funciona › Ver la bienvenida.
+La primera vez, «Empezar» cuenta un día de Rosa en cinco pasos, para ver para qué sirve Nuvora. Se avanza con el botón o
+deslizando, y se puede omitir. Se vuelve a ver en Perfil › Cómo funciona › Ver la bienvenida.
 
 Con una cuenta nueva, Inicio muestra tres pasos: crear una cuenta, registrar un movimiento y crear una cajita.
 Cada uno se marca solo al hacerlo, y la guía se va al terminar o al tocar «Ocultar».
@@ -15,15 +15,14 @@ Cada uno se marca solo al hacerlo, y la guía se va al terminar o al tocar «Ocu
 ## Usuario y contraseña
 
 Para entrar bastan un usuario y una contraseña. El usuario tiene entre 3 y 30 letras, números, puntos o guiones, y
-no distingue mayúsculas. Quien se registró antes con un correo sigue entrando con él, y puede
-elegir un usuario en Perfil.
+no distingue mayúsculas.
 
 Al crear la cuenta o cambiar la contraseña no se aceptan las más usadas, como `12345678` o `colombia123`. Quien ya tiene una
 de esas sigue entrando.
 
 Nuvora no pide correo, así que una contraseña olvidada solo se cambia con el **código de recuperación**:
 
-- Se muestra una sola vez, al crear la cuenta. Quien ya tenía una lo crea en Perfil › Código de recuperación.
+- Se muestra al crear la cuenta, hasta que se toca «Ya lo guardé»; después no se puede volver a ver. Quien ya tenía una lo crea en Perfil › Código de recuperación.
 - En «Olvidé mi contraseña» se escribe con el usuario y una contraseña nueva. Los demás dispositivos tienen que
   volver a entrar, y Nuvora entrega otro código, porque cada uno sirve una vez.
 - Crear uno nuevo anula el anterior. **Sin la contraseña ni el código no hay forma de entrar.**
@@ -102,7 +101,8 @@ muestra cómo quedarían antes de guardar.
 - Si el archivo no dice la cuenta, la categoría o si algo es gasto o ingreso, se elige una vez para todos.
 - Importar el mismo archivo otra vez en la misma cuenta no repite nada. Lo que ya se había anotado a mano sí se repetiría.
 - Los ingresos importados no se reparten en las cajitas.
-- Se puede deshacer justo después de importar, antes de salir de la pantalla.
+- Se puede deshacer justo después de importar, antes de salir de la pantalla. Si se corta a la mitad, al volver a la
+  pantalla se puede seguir o deshacer, mientras no se cierre la app.
 - Admite hasta 5.000 filas. Un archivo de Excel (.xlsx) hay que guardarlo antes como CSV.
 
 ## Archivar una cuenta
@@ -200,17 +200,17 @@ si se gastó más o menos que el mes anterior y cuántos presupuestos se cumplie
 
 ## Bloqueo de la app
 
-Se activa en Perfil, solo en Android y iOS. Es independiente del desbloqueo del teléfono: acepta la
+Se activa en Perfil, solo en Android. Es independiente del desbloqueo del teléfono: acepta la
 huella o el rostro, o un PIN propio de Nuvora, pero no el PIN del teléfono.
 
-- Android o iOS comprueban la huella o el rostro. Nuvora solo recibe si coincidió.
+- Android comprueba la huella o el rostro. Nuvora solo recibe si coincidió.
+- Si alguien agrega otra huella o rostro al teléfono, Nuvora deja de aceptarlos y pide su PIN. Luego se activan otra vez en Perfil.
 - El PIN se guarda como hash en el almacenamiento seguro del teléfono y no se envía al servidor.
 - Desde el quinto PIN incorrecto hay que esperar, cada vez más. Con diez, el PIN deja de servir: se entra con
   la huella o el rostro, o cerrando la sesión y usando la contraseña.
 - Quien olvida el PIN cierra la sesión y entra con su contraseña.
 - Con el bloqueo activo, Android no permite capturas de pantalla: es la forma de ocultar el contenido
   en la lista de apps recientes.
-- En iPhone, Face ID no funciona en Expo Go. Necesita un development build.
 
 ## Actualizar la app
 

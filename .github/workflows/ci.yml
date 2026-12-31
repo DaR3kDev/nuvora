@@ -34,37 +34,25 @@ jobs:
             developer | hotfix/* | dependabot/*) ;;
             *) echo "::error::Abre este pull request hacia developer, no hacia main"; exit 1 ;;
           esac
-      - name: Las versiones coinciden y están en el CHANGELOG
+      - name: La versión está en el CHANGELOG
         run: sh .github/release.sh "$(sh .github/version.sh)" > /dev/null
-
-  quality:
-    name: Formato y tipos
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/prepare
-      - run: bun run lint
-      - run: bunx tsc --noEmit
 
   test:
     name: Pruebas
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/prepare
-      - run: bun run test
+      # Lint solo detiene por errores, no por advertencias.
+      - run: sh ./gradlew --continue :core:test :app:testDebugUnitTest :app:lintDebug
 
   build:
-    name: Compilar (${{ matrix.platform }})
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: [web, android]
+    name: Compilar
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/prepare
-      - run: bunx expo export --platform ${{ matrix.platform }}
+      # Sin la firma de verdad: comprueba que la versión que se publica compila.
+      - run: sh ./gradlew :app:assembleRelease

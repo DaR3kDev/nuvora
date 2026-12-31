@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How thick the lines of the icons are. The person chooses it. -->
+    <attr name="iconLine" format="float" />
+    <style name="IconsThin">
+        <item name="iconLine">1.2</item>
+    </style>
+    <style name="IconsNormal">
+        <item name="iconLine">1.75</item>
+    </style>
+    <style name="IconsThick">
+        <item name="iconLine">2.2</item>
+    </style>
+</resources>

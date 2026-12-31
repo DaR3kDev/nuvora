@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_balance">Libre para gastar</string>
+    <string name="widget_balance_detail">Lo libre para gastar y lo que hay en cada cajita.</string>
+    <string name="widget_payments">Próximos pagos</string>
+    <string name="widget_payments_detail">Lo que se repite, tus deudas y tus tarjetas, por fecha.</string>
+    <string name="widget_salary">Reparto del salario</string>
+    <string name="widget_salary_detail">Cuánto aportar o gastar en cada parte y cómo vas.</string>
+    <string name="widget_expenses">Gastos del mes</string>
+    <string name="widget_expenses_detail">El total del mes y cuánto te queda en cada categoría.</string>
+    <string name="widget_goals">Metas de ahorro</string>
+    <string name="widget_goals_detail">El avance de tus cajitas con meta.</string>
+    <string name="widget_favorites">Cajitas favoritas</string>
+    <string name="widget_favorites_detail">El saldo de las cajitas que elijas.</string>
+    <string name="widget_actions">Anotar movimiento</string>
+    <string name="widget_actions_detail">Accesos rápidos para registrar un gasto o un ingreso.</string>
+</resources>

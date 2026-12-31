@@ -2,6 +2,24 @@
 
 Lo que cambia para quien usa Nuvora. La página de cada versión en GitHub sale de aquí.
 
+## 3.0.0
+
+- La app de Android está hecha de nuevo, solo para Android. Tiene las mismas pantallas y ocupa mucho menos: la descarga
+  pasa de 111 MB a unos 4 MB.
+- La app ahora es un paisaje que cambia con la hora: amanecer, día, atardecer y noche. Cada sección es un tramo del mismo
+  camino, y el conejo te sigue de una a otra. Tócalo y salta. El sol y la luna cruzan el cielo, y de noche se encienden
+  los faroles. También con el tema oscuro.
+- Nueva pantalla de llegada, con el paisaje a la hora en que abres la app.
+- La bienvenida ahora es un día de Rosa: el sol avanza contigo y ves cómo cambia su dinero con cada decisión.
+- Si agregas o quitas una huella en el teléfono, Nuvora te pide el PIN antes de volver a abrir con ella.
+- Al actualizar no pierdes nada: siguen tu sesión, el PIN, los ajustes, los recordatorios, los widgets y lo que anotaste
+  sin conexión y aún no se había enviado.
+- Al guardar, el aviso dice qué quedó: el valor y la categoría, o la cuenta a la que pasó el dinero.
+- «Lo de siempre» también recuerda lo que repetiste el mes pasado.
+- Se entra con el usuario, ya no con el correo. Si te registraste con un correo, elige antes un usuario en Perfil.
+- Necesita Android 8 o más nuevo. En Android 7 sigue funcionando la 2.2.0.
+- En tabletas y teléfonos plegables, el contenido va en una sola columna en el centro.
+
 ## 2.2.0
 
 - Recordatorios con un conejo que cambia de cara y de mensaje: te invita a anotar los gastos una, dos o tres veces al
