@@ -1,5 +1,5 @@
 #!/bin/sh
-# Antes de subir: nada directo a main ni a developer, y solo lo que pasa las comprobaciones.
+# Antes de subir: nada directo a main ni a developer, y solo lo que pasa las pruebas.
 # Se activa una vez por equipo: git config core.hooksPath .githooks
 none=0000000000000000000000000000000000000000
 check=
@@ -13,17 +13,14 @@ while read -r _ local_sha remote_ref _; do
     # Borrar una rama no necesita comprobaciones.
     [ "$local_sha" = "$none" ] && continue
     base=$(git merge-base "$local_sha" origin/developer 2>/dev/null) || base=
-    if [ -z "$base" ] || ! git diff --quiet "$base" "$local_sha" -- \
-        '*.ts' '*.tsx' '*.js' '*.mjs' '*.json' '*.css' '*.sql' bun.lock; then
+    if [ -z "$base" ] || ! git diff --quiet "$base" "$local_sha" -- app core gradle '*.kts' gradle.properties; then
         check=1
     fi
 done
 [ -z "$check" ] && exit 0
 
-echo "Comprobando antes de subir (formato, tipos y pruebas)…" >&2
-bun run lint &&
-    bunx tsc --noEmit &&
-    bun run test || {
+echo "Probando antes de subir…" >&2
+./gradlew :core:test :app:testDebugUnitTest --quiet || {
     echo "No se subió nada: corrige lo de arriba y vuelve a intentarlo." >&2
     exit 1
 }

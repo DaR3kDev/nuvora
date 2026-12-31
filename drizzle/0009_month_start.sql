@@ -1,1 +1,0 @@
-ALTER TABLE `auth_users` ADD `month_start` integer DEFAULT 1 NOT NULL;

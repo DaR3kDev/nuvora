@@ -1,7 +1,6 @@
-# Publica una versión al subir su etiqueta: vX.Y.Z, con el mismo número que app.json.
-# Actualiza la base de datos y el servidor, compila el APK y lo deja en la página de versiones.
-# El APK se compila aquí y no en Expo, que da pocas compilaciones gratis al mes. Expo solo presta la firma.
-# Necesita el secreto EXPO_TOKEN. Los de la base de datos siguen solo en Expo.
+# Publica una versión al subir su etiqueta: vX.Y.Z, con el mismo número que gradle.properties.
+# Compila el APK y lo deja en la página de versiones. El servidor se publica aparte.
+# Necesita los secretos ANDROID_CREDENTIALS y ANDROID_KEYSTORE: ver docs/publicar.md.
 name: Publicar versión
 
 on:
@@ -14,9 +13,6 @@ permissions:
 concurrency:
   group: release
   cancel-in-progress: false
-
-env:
-  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
 jobs:
   version:
@@ -31,7 +27,7 @@ jobs:
         run: |
           app=$(sh .github/version.sh)
           if [ "${GITHUB_REF_NAME#v}" != "$app" ]; then
-            echo "::error::La etiqueta ($GITHUB_REF_NAME) no coincide con app.json ($app)"
+            echo "::error::La etiqueta ($GITHUB_REF_NAME) no coincide con gradle.properties ($app)"
             exit 1
           fi
       - name: La versión sale de main
@@ -40,40 +36,26 @@ jobs:
             echo "::error::La etiqueta apunta a un commit que no está en main"
             exit 1
           fi
-      - name: Hay permiso para publicar en Expo
+      # Se comprueba antes de compilar.
+      - name: Está la firma de la app
         run: |
-          if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::Falta el secreto EXPO_TOKEN en GitHub"
+          if [ -z "$CREDENTIALS" ] || [ -z "$KEYSTORE" ]; then
+            echo "::error::Faltan los secretos ANDROID_CREDENTIALS y ANDROID_KEYSTORE: ver docs/publicar.md"
             exit 1
           fi
+        env:
+          CREDENTIALS: ${{ secrets.ANDROID_CREDENTIALS }}
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
 
   ci:
     needs: version
     uses: ./.github/workflows/ci.yml
 
-  # Antes que el APK: la app nueva necesita las rutas nuevas, y la vieja funciona con ellas.
-  server:
-    name: Base de datos y servidor
-    needs: ci
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/prepare
-      # Se compila primero: si falla, producción queda como estaba.
-      - run: bunx expo export --platform web
-      - run: bunx eas-cli@28.5.0 env:exec production "bun run db:migrate" --non-interactive
-      - run: bunx eas-cli@28.5.0 deploy --prod --environment production --no-source-maps --non-interactive
-      # La versión nueva puede tardar en llegar a todas partes.
-      - name: El servidor responde
-        run: curl --fail --silent --show-error --max-time 20 --retry 18 --retry-delay 10 --retry-all-errors https://nuvora.expo.app/api/auth/ok
-
   publish:
     name: APK y página de la versión
-    needs: server
+    needs: ci
     runs-on: ubuntu-latest
-    # Compilar tarda unos 25 minutos.
-    timeout-minutes: 90
+    timeout-minutes: 45
     permissions:
       contents: write # crear la release
     steps:
@@ -82,7 +64,17 @@ jobs:
           persist-credentials: false # lo que se ejecuta al compilar no puede escribir en el repositorio
       - uses: ./.github/actions/prepare
       - name: Compilar el APK
-        run: bunx eas-cli@28.5.0 build --local --profile preview --platform android --non-interactive --output "$RUNNER_TEMP/Nuvora.apk"
+        run: |
+          printf '%s' "$CREDENTIALS" > credentials.json
+          keystore=$(jq -r .android.keystore.keystorePath credentials.json)
+          mkdir -p "$(dirname "$keystore")"
+          printf '%s' "$KEYSTORE" | base64 --decode --ignore-garbage > "$keystore"
+          # Sin guardar la configuración: ahí quedarían las claves.
+          sh ./gradlew :app:assembleRelease -Pcredentials=credentials.json --no-configuration-cache
+          mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Nuvora.apk"
+        env:
+          CREDENTIALS: ${{ secrets.ANDROID_CREDENTIALS }}
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
       # Con otra firma, Android no deja actualizar: habría que desinstalar la app.
       - name: Comprobar la versión y la firma
         run: |

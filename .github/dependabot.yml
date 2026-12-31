@@ -3,36 +3,19 @@
 # (Los arreglos de seguridad los abre GitHub siempre contra main.)
 version: 2
 updates:
-  - package-ecosystem: bun
+  - package-ecosystem: gradle
     directory: /
     target-branch: developer
     schedule:
-      interval: weekly
-      day: monday
-      time: "08:00"
-      timezone: America/Bogota
-    open-pull-requests-limit: 5
+      interval: monthly
     # Unos días de margen: una versión recién publicada puede traer fallos o retirarse.
     cooldown:
       default-days: 7
-      semver-major-days: 21
     commit-message:
       prefix: deps
-    # Cada SDK de Expo fija la versión de estos. Se actualizan con `bunx expo install --fix`.
-    ignore:
-      - dependency-name: "expo*"
-      - dependency-name: "@expo/*"
-      - dependency-name: "react"
-      - dependency-name: "react-dom"
-      - dependency-name: "@types/react"
-      - dependency-name: "react-native*"
-      - dependency-name: "@react-native*"
-      - dependency-name: "typescript"
     groups:
-      # Lo pequeño junto; cada cambio de versión mayor, en su propio pull request.
-      menores:
+      todas:
         patterns: ["*"]
-        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directories:
@@ -41,10 +24,11 @@ updates:
     target-branch: developer
     schedule:
       interval: monthly
+    # Unos días de margen: una versión recién publicada puede traer fallos o retirarse.
     cooldown:
       default-days: 7
     commit-message:
       prefix: ci
     groups:
-      acciones:
+      todas:
         patterns: ["*"]

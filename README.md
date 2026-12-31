@@ -80,18 +80,17 @@ registraste.
 
 ## Desarrollo
 
-Nuvora está hecha en TypeScript con [Expo](https://expo.dev), y guarda los datos en [Turso](https://turso.tech). Necesitas
-[Bun](https://bun.sh) y [Node.js](https://nodejs.org).
+Nuvora está hecha en [Kotlin](https://kotlinlang.org) con Jetpack Compose. El servidor está en [nuvora-api](https://github.com/DaR3kDev/nuvora-api).
 
 ```sh
 git clone https://github.com/DaR3kDev/nuvora.git
 cd nuvora
-bun install
+./gradlew :app:assembleRelease
 ```
 
-Copia `.env.example` como `.env`, complétalo y ejecuta `bun run db:migrate` y `bun run start`.
-
-- [Preparar, comprobar y subir cambios](docs/desarrollo.md), con la arquitectura del proyecto.
+- [Preparar, compilar y probar](docs/desarrollo.md), con la estructura del proyecto.
+- [Arquitectura](docs/arquitectura.md) y sus [decisiones](docs/adr/README.md).
+- [Diseño](docs/diseno.md): los paisajes, el conejo y los componentes.
 - [Publicar una versión](docs/publicar.md).
 - [Widgets de Android](docs/widgets.md).
 

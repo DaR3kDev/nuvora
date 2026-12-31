@@ -1,0 +1,54 @@
+# ADR-0003: MVVM con StateFlow y coroutines
+
+**Fecha:** 2026-12-30
+**Estado:** propuesta
+**Deciden:** DaR3kDev
+
+## Contexto
+
+Había un solo `NuvoraViewModel`, de unas 500 líneas, que lleva la sesión, la carga, lo pendiente, la conexión, el CSV y los avisos. Expone un `StateFlow`, pero `Answers`, `Saved`,
+`AppLock` y `Updater` guardaban su estado con el de Compose, fuera de la interfaz. Los datos ya usan `suspend` y `Flow`.
+
+## Decisión
+
+- Cada funcionalidad que carga o guarda tiene su ViewModel, con un solo `StateFlow` de estado. Las que solo muestran, no.
+- Queda un ViewModel general para la sesión y los datos comunes (`Book`), que varias pantallas usan.
+- Fuera de la interfaz, el estado es `StateFlow`. El de Compose queda para lo que vive en la pantalla.
+- Lo que se hace una vez es `suspend`; lo que cambia con el tiempo es `Flow`. Cada clase de `data` elige su hilo.
+
+## Alternativas
+
+### MVI, con acciones y un reductor
+
+- **A favor:** un solo camino para cada cambio, fácil de rastrear.
+- **En contra:** una clase por cada acción y más pasos para guardar un formulario.
+- **Por qué no:** los formularios de la app son simples: validar, enviar y volver.
+
+### Seguir con un solo ViewModel
+
+- **A favor:** al guardar algo, todo se vuelve a leer desde un sitio.
+- **En contra:** crece con cada función, y mezcla temas que no cambian juntos.
+- **Por qué no:** es el archivo más difícil de cambiar con seguridad.
+
+## Consecuencias
+
+- **Mejora:** ViewModels pequeños que se prueban solos, y pantallas sin `NuvoraApi`.
+- **Cuesta:** guardar en una funcionalidad debe avisar a las demás. Ese aviso queda en `data`, como hoy lo hace
+  `Answers.version`.
+- **Riesgo:** partirlo de una vez puede dañar el envío sin conexión. Lo cuida `NuvoraViewModelTest`, y se empieza solo con Deudas.
+
+## Resultado con Deudas
+
+`DebtsViewModel` carga y guarda; `DebtsRoute` lo une con las cuatro pantallas, que ya no conocen `NuvoraApi`.
+
+- **Mejor:** cargar, guardar y fallar se prueban sin dibujar pantallas. El error de un formulario no pasa a otro, y salir
+  mientras guarda no cierra una pantalla de más.
+- **Peor:** son unas 150 líneas más. De ellas, unas 45 (volver a pedir, guardar una sola vez) repiten lo que ya hacen `ask` y
+  `NuvoraViewModel`.
+
+Conviene dejar Deudas así y no cambiar las demás de una vez. La segunda que lo necesite saca primero esas 45 líneas a un
+sitio común.
+
+## Cuándo revisarla
+
+Con la segunda funcionalidad: si lo común no queda más corto que repetirlo, no se sigue.
