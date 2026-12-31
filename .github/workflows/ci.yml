@@ -44,7 +44,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/prepare
-      - run: sh ./gradlew :core:test :app:testDebugUnitTest
+      # Lint solo detiene por errores, no por advertencias.
+      - run: sh ./gradlew --continue :core:test :app:testDebugUnitTest :app:lintDebug
 
   build:
     name: Compilar

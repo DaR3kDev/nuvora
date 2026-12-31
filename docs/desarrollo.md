@@ -19,6 +19,7 @@ cambió el código.
 ./gradlew :app:assembleRelease                 # app/build/outputs/apk/release
 ./gradlew :app:installRelease                  # en un teléfono conectado
 ./gradlew :core:test :app:testDebugUnitTest    # deja una imagen de cada pantalla en app/build/screens
+./gradlew :app:lintDebug                       # errores que el compilador no ve; el CI también lo pasa
 ```
 
 Sin la firma publicada se compila una app de prueba, «Nuvora 3», que se instala al lado de la publicada y no se actualiza
